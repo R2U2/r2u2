@@ -866,6 +866,22 @@
         {
             "script": "simulate/sat_global.cmd",
             "output": "simulate/sat_global.expect"
+        },
+        {
+            "script": "simulate/constraint_eq.cmd",
+            "output": "simulate/constraint_eq.expect"
+        },
+        {
+            "script": "simulate/constraint_bool.cmd",
+            "output": "simulate/constraint_bool.expect"
+        },
+        {
+            "script": "simulate/trace_cache_distinct.cmd",
+            "output": "simulate/trace_cache_distinct.expect"
+        },
+        {
+            "script": "simulate/trace_cache_exhaust.cmd",
+            "output": "simulate/trace_cache_exhaust.expect"
         }
     ]
 }
