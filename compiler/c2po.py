@@ -5,6 +5,7 @@ import c2po.main
 import c2po.command
 import c2po.log
 import c2po.sat
+import c2po.rewrite
 
 parser = argparse.ArgumentParser(description="C2PO - Configuration Compiler for Property Organization")
 parser.add_argument(
@@ -146,6 +147,14 @@ parser.add_argument(
     action=argparse.BooleanOptionalAction, 
     default=True,
     help="enable MLTL rewrite rule optimizations",
+)
+parser.add_argument(
+    "--disable-rewrite",
+    action="append",
+    default=[],
+    metavar="NAME",
+    choices=list(c2po.rewrite.REWRITES),
+    help="do not apply the named MLTL rewrite rule; may be repeated (see --list-rewrites)",
 )
 parser.add_argument(
     "--extops", 
@@ -307,6 +316,7 @@ elif args.spec or args.formula:
             smt_max_time=args.smt_max_time,
             smt_max_memory=args.smt_max_memory,
             smt_solver_path=args.smt_solver,
+            disabled_rewrites=args.disable_rewrite,
         )
     finally:
         if formula_file is not None:

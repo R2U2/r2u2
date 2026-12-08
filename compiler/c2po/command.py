@@ -28,7 +28,16 @@ class ReturnCode(enum.Enum):
         return self.value >= 1
 
 
-class CommandOption(TypedDict):
+class _CommandOptionRequired(TypedDict):
+    name: str
+    description: str
+    required: bool
+    type: type
+    default: Optional[Any]
+    choices: Optional[list[Any]]
+
+
+class CommandOption(_CommandOptionRequired, total=False):
     """A CommandOption is an option for a command.
 
     Values:
@@ -37,14 +46,10 @@ class CommandOption(TypedDict):
         - `type`: The type of the option
         - `default`: The default value of the option, optional and will be used if the option is not provided. The type of the default value must be the same as `type`.
         - `choices`: The choices of the option, optional and will be used if the option is provided. The type of the choices must be the same as `type`. If `default` is provided, it must be in `choices`.
+        - `multiple`: Optional, defaults to False. If True, the option may be given more than once and its value is the list of all values given (an empty list if it is not given). Only valid for non-required, non-boolean options, and `default` must be None.
     """
 
-    name: str
-    description: str
-    required: bool
-    type: type
-    default: Optional[Any]
-    choices: Optional[list[Any]]
+    multiple: bool
 
 
 class CommandGuard(NamedTuple):
@@ -154,7 +159,21 @@ class Command:
 
             name = option["name"] if option["required"] else ("--" + option["name"])
 
-            if option["type"] is bool:
+            if option.get("multiple", False):
+                if option["required"] or option["type"] is bool or option["default"] is not None:
+                    raise ValueError(
+                        f"Option {option['name']} allows multiple values, so it must be non-required, non-boolean, and have no default"
+                    )
+                # A fresh list per parse: argparse's "append" action would mutate a list default.
+                self.argparser.add_argument(
+                    name,
+                    help=option["description"],
+                    type=option["type"],
+                    action="append",
+                    default=None,
+                    choices=option["choices"],
+                )
+            elif option["type"] is bool:
                 # All boolean options are optional therefore we use BooleanOptionalAction
                 # This allows specifying both "--<name>" and "--no-<name>"
                 self.argparser.add_argument(
@@ -211,10 +230,15 @@ class Command:
         argparse does this automatically for non-positional arguments, so we do it for positional arguments as well.
         For example, "--mission-time" becomes "mission_time".
         """
-        return {
+        parsed = {
             name.replace("-", "_"): value
             for name, value in vars(self.argparser.parse_args(args)).items()
         }
+        for option in self.options:
+            name = option["name"].replace("-", "_")
+            if option.get("multiple", False) and parsed.get(name) is None:
+                parsed[name] = []
+        return parsed
 
     def execute(
         self, program: cpt.Program, context: cpt.Context, options: dict[str, Any]

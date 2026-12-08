@@ -283,6 +283,7 @@ def cli(
     smt_max_time: int,
     smt_max_memory: int,
     smt_solver_path: Optional[str],
+    disabled_rewrites: Optional[list[str]] = None,
 ) -> command.ReturnCode:
     """Command line interface for the C2PO compiler."""
     script_lines: list[str] = []
@@ -331,7 +332,9 @@ def cli(
                   f"{f'--smt-solver-path {smt_solver_path}' if smt_solver_path else ''}"
         script_lines.append(cmd)
     elif enable_rewrite:
-        script_lines.append("optimize_rewrites")
+        script_lines.append(
+            " ".join(["optimize_rewrites"] + [f"--disable-rewrite {name}" for name in disabled_rewrites or []])
+        )
 
     if not enable_extops:
         script_lines.append("remove_extended_operators")

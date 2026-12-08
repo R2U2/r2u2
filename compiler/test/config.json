@@ -311,6 +311,10 @@
         {
             "script": "commands/load_plugin.cmd",
             "output": "commands/load_plugin.expect"
+        },
+        {
+            "script": "commands/list_rewrites.cmd",
+            "output": "commands/list_rewrites.expect"
         }
     ],
     "serialize": [
@@ -416,6 +420,14 @@
         {
             "script": "rewrites/or_global.cmd",
             "output": "rewrites/or_global.expect"
+        },
+        {
+            "script": "rewrites/disable.cmd",
+            "output": "rewrites/disable.expect"
+        },
+        {
+            "script": "rewrites/disable_unknown.cmd",
+            "output": "rewrites/disable_unknown.expect"
         }
     ],
     "equiv": [
