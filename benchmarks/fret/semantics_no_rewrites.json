@@ -1,0 +1,866 @@
+{
+  "after,holding,after,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] (G[0,M] ($regular_condition$ -> (((G[<=$duration$] (! $post_condition$)) | (G[0,M] (! $post_condition$))) & (F[<=$duration$+1] $post_condition$))))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,holding,always,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] (G[0,M] ($regular_condition$ -> (G[0,M] $post_condition$)))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,holding,before,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] (G[0,M] ($regular_condition$ -> ($post_condition$ R[0,M] (! $stop_condition$))))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,holding,eventually,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] (G[0,M] ($regular_condition$ -> (F[0,M] $post_condition$)))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,holding,finally,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] (G[0,M] ($regular_condition$ -> TRUE))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,holding,for,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] (G[0,M] ($regular_condition$ -> ((G[<=$duration$] $post_condition$) | (G[0,M] $post_condition$))))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,holding,immediately,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] (G[0,M] ($regular_condition$ -> $post_condition$))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,holding,never,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] (G[0,M] ($regular_condition$ -> (G[0,M] (! $post_condition$))))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,holding,next,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] (G[0,M] ($regular_condition$ -> (F[1,1] $post_condition$)))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,holding,null,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] (G[0,M] ($regular_condition$ -> (F[0,M] $post_condition$)))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,holding,until,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] (G[0,M] ($regular_condition$ -> ($stop_condition$ R[0,M] ($post_condition$ | $stop_condition$))))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,holding,within,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] (G[0,M] ($regular_condition$ -> (F[<=$duration$] $post_condition$)))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,null,after,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] (((G[<=$duration$] (! $post_condition$)) | (G[0,M] (! $post_condition$))) & (F[<=$duration$+1] $post_condition$))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,null,always,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] (G[0,M] $post_condition$)))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,null,before,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] ($post_condition$ R[0,M] (! $stop_condition$))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,null,eventually,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] (F[0,M] $post_condition$)))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,null,finally,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,null,for,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] ((G[<=$duration$] $post_condition$) | (G[0,M] $post_condition$))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,null,immediately,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] $post_condition$))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,null,never,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] (G[0,M] (! $post_condition$))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,null,next,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] (F[1,1] $post_condition$)))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,null,null,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] (F[0,M] $post_condition$)))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,null,until,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] ($stop_condition$ R[0,M] ($post_condition$ | $stop_condition$))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,null,within,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] (F[<=$duration$] $post_condition$)))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,regular,after,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (((G[<=$duration$] (! $post_condition$)) | (G[0,M] (! $post_condition$))) & (F[<=$duration$+1] $post_condition$))))) & ($regular_condition$ -> (((G[<=$duration$] (! $post_condition$)) | (G[0,M] (! $post_condition$))) & (F[<=$duration$+1] $post_condition$))))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,regular,always,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (G[0,M] $post_condition$)))) & ($regular_condition$ -> (G[0,M] $post_condition$)))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,regular,before,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] ($post_condition$ R[0,M] (! $stop_condition$))))) & ($regular_condition$ -> ($post_condition$ R[0,M] (! $stop_condition$))))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,regular,eventually,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (F[0,M] $post_condition$)))) & ($regular_condition$ -> (F[0,M] $post_condition$)))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,regular,finally,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> TRUE)) & ($regular_condition$ -> TRUE))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,regular,for,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] ((G[<=$duration$] $post_condition$) | (G[0,M] $post_condition$))))) & ($regular_condition$ -> ((G[<=$duration$] $post_condition$) | (G[0,M] $post_condition$))))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,regular,immediately,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] $post_condition$))) & ($regular_condition$ -> $post_condition$))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,regular,never,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (G[0,M] (! $post_condition$))))) & ($regular_condition$ -> (G[0,M] (! $post_condition$))))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,regular,next,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (F[1,1] $post_condition$)))) & ($regular_condition$ -> (F[1,1] $post_condition$)))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,regular,null,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (F[0,M] $post_condition$)))) & ($regular_condition$ -> (F[0,M] $post_condition$)))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,regular,until,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] ($stop_condition$ R[0,M] ($post_condition$ | $stop_condition$))))) & ($regular_condition$ -> ($stop_condition$ R[0,M] ($post_condition$ | $stop_condition$))))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "after,regular,within,satisfaction": {
+    "mltlExpanded": "(((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) & (F[1,1] ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (F[<=$duration$] $post_condition$)))) & ($regular_condition$ -> (F[<=$duration$] $post_condition$)))))) | (G[0,M] (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "before,holding,after,satisfaction": {
+    "mltlExpanded": "((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((G[<=$duration$] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))) & ((F[<=$duration$+1] $post_condition$) | (F[<$duration$+1] ((! $scope_mode$) & (F[1,1] $scope_mode$))))))) | $scope_mode$)"
+  },
+  "before,holding,always,satisfaction": {
+    "mltlExpanded": "((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] $post_condition$))) | $scope_mode$)"
+  },
+  "before,holding,before,satisfaction": {
+    "mltlExpanded": "((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (! (((! ((! $stop_condition$) & ($post_condition$ | ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $stop_condition$)))) | $scope_mode$)"
+  },
+  "before,holding,eventually,satisfaction": {
+    "mltlExpanded": "((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$))) | $scope_mode$)"
+  },
+  "before,holding,finally,satisfaction": {
+    "mltlExpanded": "((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) -> $post_condition$)))) | $scope_mode$)"
+  },
+  "before,holding,for,satisfaction": {
+    "mltlExpanded": "((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((G[<=$duration$] $post_condition$) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] $post_condition$)))) | $scope_mode$)"
+  },
+  "before,holding,immediately,satisfaction": {
+    "mltlExpanded": "((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> $post_condition$)) | $scope_mode$)"
+  },
+  "before,holding,never,satisfaction": {
+    "mltlExpanded": "((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$)))) | $scope_mode$)"
+  },
+  "before,holding,next,satisfaction": {
+    "mltlExpanded": "((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) | ((F[1,1] $post_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))))) | $scope_mode$)"
+  },
+  "before,holding,null,satisfaction": {
+    "mltlExpanded": "((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$))) | $scope_mode$)"
+  },
+  "before,holding,until,satisfaction": {
+    "mltlExpanded": "((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((! (((! $stop_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] ((! $post_condition$) & (! $stop_condition$)))) | ((($post_condition$ & ((! $scope_mode$) & (F[1,1] $scope_mode$))) | ((! $scope_mode$) & (F[1,1] $scope_mode$))) R[0,M] $post_condition$)))) | $scope_mode$)"
+  },
+  "before,holding,within,satisfaction": {
+    "mltlExpanded": "((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((F[<=$duration$] $post_condition$) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) | $scope_mode$)"
+  },
+  "before,null,after,satisfaction": {
+    "mltlExpanded": "((((G[<=$duration$] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))) & ((F[<=$duration$+1] $post_condition$) | (F[<$duration$+1] ((! $scope_mode$) & (F[1,1] $scope_mode$))))) | $scope_mode$)"
+  },
+  "before,null,always,satisfaction": {
+    "mltlExpanded": "((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] $post_condition$) | $scope_mode$)"
+  },
+  "before,null,before,satisfaction": {
+    "mltlExpanded": "((! (((! ((! $stop_condition$) & ($post_condition$ | ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $stop_condition$)) | $scope_mode$)"
+  },
+  "before,null,eventually,satisfaction": {
+    "mltlExpanded": "(((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$) | $scope_mode$)"
+  },
+  "before,null,finally,satisfaction": {
+    "mltlExpanded": "((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) -> $post_condition$)) | $scope_mode$)"
+  },
+  "before,null,for,satisfaction": {
+    "mltlExpanded": "(((G[<=$duration$] $post_condition$) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] $post_condition$)) | $scope_mode$)"
+  },
+  "before,null,immediately,satisfaction": {
+    "mltlExpanded": "($post_condition$ | $scope_mode$)"
+  },
+  "before,null,never,satisfaction": {
+    "mltlExpanded": "((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$)) | $scope_mode$)"
+  },
+  "before,null,next,satisfaction": {
+    "mltlExpanded": "((((! $scope_mode$) & (F[1,1] $scope_mode$)) | ((F[1,1] $post_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) | $scope_mode$)"
+  },
+  "before,null,null,satisfaction": {
+    "mltlExpanded": "(((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$) | $scope_mode$)"
+  },
+  "before,null,until,satisfaction": {
+    "mltlExpanded": "(((! (((! $stop_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] ((! $post_condition$) & (! $stop_condition$)))) | ((($post_condition$ & ((! $scope_mode$) & (F[1,1] $scope_mode$))) | ((! $scope_mode$) & (F[1,1] $scope_mode$))) R[0,M] $post_condition$)) | $scope_mode$)"
+  },
+  "before,null,within,satisfaction": {
+    "mltlExpanded": "(((F[<=$duration$] $post_condition$) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$)))) | $scope_mode$)"
+  },
+  "before,regular,after,satisfaction": {
+    "mltlExpanded": "(((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((G[<=$duration$] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))) & ((F[<=$duration$+1] $post_condition$) | (F[<$duration$+1] ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((G[<=$duration$] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))) & ((F[<=$duration$+1] $post_condition$) | (F[<$duration$+1] ((! $scope_mode$) & (F[1,1] $scope_mode$))))))) | $scope_mode$)"
+  },
+  "before,regular,always,satisfaction": {
+    "mltlExpanded": "(((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] $post_condition$)) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] $post_condition$))) | $scope_mode$)"
+  },
+  "before,regular,before,satisfaction": {
+    "mltlExpanded": "(((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (! (((! ((! $stop_condition$) & ($post_condition$ | ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $stop_condition$))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (! (((! ((! $stop_condition$) & ($post_condition$ | ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $stop_condition$)))) | $scope_mode$)"
+  },
+  "before,regular,eventually,satisfaction": {
+    "mltlExpanded": "(((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$))) | $scope_mode$)"
+  },
+  "before,regular,finally,satisfaction": {
+    "mltlExpanded": "(((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) -> $post_condition$))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) -> $post_condition$)))) | $scope_mode$)"
+  },
+  "before,regular,for,satisfaction": {
+    "mltlExpanded": "(((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((G[<=$duration$] $post_condition$) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] $post_condition$))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((G[<=$duration$] $post_condition$) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] $post_condition$)))) | $scope_mode$)"
+  },
+  "before,regular,immediately,satisfaction": {
+    "mltlExpanded": "(((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] $post_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> $post_condition$)) | $scope_mode$)"
+  },
+  "before,regular,never,satisfaction": {
+    "mltlExpanded": "(((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$)))) | $scope_mode$)"
+  },
+  "before,regular,next,satisfaction": {
+    "mltlExpanded": "(((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) | ((F[1,1] $post_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) | ((F[1,1] $post_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))))) | $scope_mode$)"
+  },
+  "before,regular,null,satisfaction": {
+    "mltlExpanded": "(((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$))) | $scope_mode$)"
+  },
+  "before,regular,until,satisfaction": {
+    "mltlExpanded": "(((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((! (((! $stop_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] ((! $post_condition$) & (! $stop_condition$)))) | ((($post_condition$ & ((! $scope_mode$) & (F[1,1] $scope_mode$))) | ((! $scope_mode$) & (F[1,1] $scope_mode$))) R[0,M] $post_condition$))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((! (((! $stop_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] ((! $post_condition$) & (! $stop_condition$)))) | ((($post_condition$ & ((! $scope_mode$) & (F[1,1] $scope_mode$))) | ((! $scope_mode$) & (F[1,1] $scope_mode$))) R[0,M] $post_condition$)))) | $scope_mode$)"
+  },
+  "before,regular,within,satisfaction": {
+    "mltlExpanded": "(((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((F[<=$duration$] $post_condition$) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((F[<=$duration$] $post_condition$) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) | $scope_mode$)"
+  },
+  "in,holding,after,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> (((G[<=$duration$] (! $post_condition$)) | (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))) & ((F[<=$duration$+1] $post_condition$) | (F[<$duration$+1] ($scope_mode$ & (F[1,1] (! $scope_mode$))))))))))) & ($scope_mode$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> (((G[<=$duration$] (! $post_condition$)) | (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))) & ((F[<=$duration$+1] $post_condition$) | (F[<$duration$+1] ($scope_mode$ & (F[1,1] (! $scope_mode$))))))))))"
+  },
+  "in,holding,always,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] $post_condition$)))))) & ($scope_mode$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] $post_condition$)))))"
+  },
+  "in,holding,before,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> (! (((! ((! $stop_condition$) & ($post_condition$ | ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] $stop_condition$))))))) & ($scope_mode$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> (! (((! ((! $stop_condition$) & ($post_condition$ | ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] $stop_condition$))))))"
+  },
+  "in,holding,eventually,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] $post_condition$)))))) & ($scope_mode$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] $post_condition$)))))"
+  },
+  "in,holding,finally,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) -> $post_condition$))))))) & ($scope_mode$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) -> $post_condition$))))))"
+  },
+  "in,holding,for,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> ((G[<=$duration$] $post_condition$) | (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] $post_condition$))))))) & ($scope_mode$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> ((G[<=$duration$] $post_condition$) | (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] $post_condition$))))))"
+  },
+  "in,holding,immediately,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> $post_condition$))))) & ($scope_mode$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> $post_condition$))))"
+  },
+  "in,holding,never,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))))))) & ($scope_mode$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))))))"
+  },
+  "in,holding,next,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) | ((F[1,1] $post_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))))))) & ($scope_mode$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) | ((F[1,1] $post_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))))))"
+  },
+  "in,holding,null,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] $post_condition$)))))) & ($scope_mode$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] $post_condition$)))))"
+  },
+  "in,holding,until,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> ((! (((! $stop_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] ((! $post_condition$) & (! $stop_condition$)))) | ((($post_condition$ & ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | ($scope_mode$ & (F[1,1] (! $scope_mode$)))) R[0,M] $post_condition$))))))) & ($scope_mode$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> ((! (((! $stop_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] ((! $post_condition$) & (! $stop_condition$)))) | ((($post_condition$ & ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | ($scope_mode$ & (F[1,1] (! $scope_mode$)))) R[0,M] $post_condition$))))))"
+  },
+  "in,holding,within,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> ((F[<=$duration$] $post_condition$) | (F[<$duration$] ($scope_mode$ & (F[1,1] (! $scope_mode$)))))))))) & ($scope_mode$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> ((F[<=$duration$] $post_condition$) | (F[<$duration$] ($scope_mode$ & (F[1,1] (! $scope_mode$)))))))))"
+  },
+  "in,null,after,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] (((G[<=$duration$] (! $post_condition$)) | (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))) & ((F[<=$duration$+1] $post_condition$) | (F[<$duration$+1] ($scope_mode$ & (F[1,1] (! $scope_mode$))))))))) & ($scope_mode$ -> (((G[<=$duration$] (! $post_condition$)) | (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))) & ((F[<=$duration$+1] $post_condition$) | (F[<$duration$+1] ($scope_mode$ & (F[1,1] (! $scope_mode$))))))))"
+  },
+  "in,null,always,satisfaction": {
+    "mltlExpanded": "(G[0,M] ($scope_mode$ -> $post_condition$))"
+  },
+  "in,null,before,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] (! (((! ((! $stop_condition$) & ($post_condition$ | ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] $stop_condition$))))) & ($scope_mode$ -> (! (((! ((! $stop_condition$) & ($post_condition$ | ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] $stop_condition$))))"
+  },
+  "in,null,eventually,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] $post_condition$)))) & ($scope_mode$ -> ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] $post_condition$)))"
+  },
+  "in,null,finally,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) -> $post_condition$))))) & ($scope_mode$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) -> $post_condition$))))"
+  },
+  "in,null,for,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] ((G[<=$duration$] $post_condition$) | (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] $post_condition$))))) & ($scope_mode$ -> ((G[<=$duration$] $post_condition$) | (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] $post_condition$))))"
+  },
+  "in,null,immediately,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] $post_condition$))) & ($scope_mode$ -> $post_condition$))"
+  },
+  "in,null,never,satisfaction": {
+    "mltlExpanded": "(G[0,M] ($scope_mode$ -> (! $post_condition$)))"
+  },
+  "in,null,next,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) | ((F[1,1] $post_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))))) & ($scope_mode$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) | ((F[1,1] $post_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))))"
+  },
+  "in,null,null,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] $post_condition$)))) & ($scope_mode$ -> ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] $post_condition$)))"
+  },
+  "in,null,until,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] ((! (((! $stop_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] ((! $post_condition$) & (! $stop_condition$)))) | ((($post_condition$ & ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | ($scope_mode$ & (F[1,1] (! $scope_mode$)))) R[0,M] $post_condition$))))) & ($scope_mode$ -> ((! (((! $stop_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] ((! $post_condition$) & (! $stop_condition$)))) | ((($post_condition$ & ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | ($scope_mode$ & (F[1,1] (! $scope_mode$)))) R[0,M] $post_condition$))))"
+  },
+  "in,null,within,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] ((F[<=$duration$] $post_condition$) | (F[<$duration$] ($scope_mode$ & (F[1,1] (! $scope_mode$)))))))) & ($scope_mode$ -> ((F[<=$duration$] $post_condition$) | (F[<$duration$] ($scope_mode$ & (F[1,1] (! $scope_mode$)))))))"
+  },
+  "in,regular,after,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] ((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] (((G[<=$duration$] (! $post_condition$)) | (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))) & ((F[<=$duration$+1] $post_condition$) | (F[<$duration$+1] ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> (((G[<=$duration$] (! $post_condition$)) | (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))) & ((F[<=$duration$+1] $post_condition$) | (F[<$duration$+1] ($scope_mode$ & (F[1,1] (! $scope_mode$))))))))))) & ($scope_mode$ -> ((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] (((G[<=$duration$] (! $post_condition$)) | (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))) & ((F[<=$duration$+1] $post_condition$) | (F[<$duration$+1] ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> (((G[<=$duration$] (! $post_condition$)) | (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))) & ((F[<=$duration$+1] $post_condition$) | (F[<$duration$+1] ($scope_mode$ & (F[1,1] (! $scope_mode$))))))))))"
+  },
+  "in,regular,always,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] ((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] $post_condition$)) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] $post_condition$)))))) & ($scope_mode$ -> ((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] $post_condition$)) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] $post_condition$)))))"
+  },
+  "in,regular,before,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] ((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] (! (((! ((! $stop_condition$) & ($post_condition$ | ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] $stop_condition$))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> (! (((! ((! $stop_condition$) & ($post_condition$ | ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] $stop_condition$))))))) & ($scope_mode$ -> ((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] (! (((! ((! $stop_condition$) & ($post_condition$ | ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] $stop_condition$))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> (! (((! ((! $stop_condition$) & ($post_condition$ | ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] $stop_condition$))))))"
+  },
+  "in,regular,eventually,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] ((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] $post_condition$)) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] $post_condition$)))))) & ($scope_mode$ -> ((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] $post_condition$)) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] $post_condition$)))))"
+  },
+  "in,regular,finally,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] ((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) -> $post_condition$))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) -> $post_condition$))))))) & ($scope_mode$ -> ((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) -> $post_condition$))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) -> $post_condition$))))))"
+  },
+  "in,regular,for,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] ((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] ((G[<=$duration$] $post_condition$) | (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] $post_condition$))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> ((G[<=$duration$] $post_condition$) | (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] $post_condition$))))))) & ($scope_mode$ -> ((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] ((G[<=$duration$] $post_condition$) | (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] $post_condition$))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> ((G[<=$duration$] $post_condition$) | (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] $post_condition$))))))"
+  },
+  "in,regular,immediately,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] ((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] $post_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> $post_condition$))))) & ($scope_mode$ -> ((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] $post_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> $post_condition$))))"
+  },
+  "in,regular,never,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] ((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))))))) & ($scope_mode$ -> ((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))))))"
+  },
+  "in,regular,next,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] ((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) | ((F[1,1] $post_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) | ((F[1,1] $post_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))))))) & ($scope_mode$ -> ((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) | ((F[1,1] $post_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) | ((F[1,1] $post_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))))))"
+  },
+  "in,regular,null,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] ((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] $post_condition$)) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] $post_condition$)))))) & ($scope_mode$ -> ((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] $post_condition$)) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] $post_condition$)))))"
+  },
+  "in,regular,until,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] ((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] ((! (((! $stop_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] ((! $post_condition$) & (! $stop_condition$)))) | ((($post_condition$ & ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | ($scope_mode$ & (F[1,1] (! $scope_mode$)))) R[0,M] $post_condition$))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> ((! (((! $stop_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] ((! $post_condition$) & (! $stop_condition$)))) | ((($post_condition$ & ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | ($scope_mode$ & (F[1,1] (! $scope_mode$)))) R[0,M] $post_condition$))))))) & ($scope_mode$ -> ((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] ((! (((! $stop_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] ((! $post_condition$) & (! $stop_condition$)))) | ((($post_condition$ & ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | ($scope_mode$ & (F[1,1] (! $scope_mode$)))) R[0,M] $post_condition$))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> ((! (((! $stop_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] ((! $post_condition$) & (! $stop_condition$)))) | ((($post_condition$ & ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | ($scope_mode$ & (F[1,1] (! $scope_mode$)))) R[0,M] $post_condition$))))))"
+  },
+  "in,regular,within,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (F[1,1] ((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] ((F[<=$duration$] $post_condition$) | (F[<$duration$] ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> ((F[<=$duration$] $post_condition$) | (F[<$duration$] ($scope_mode$ & (F[1,1] (! $scope_mode$)))))))))) & ($scope_mode$ -> ((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] ((F[<=$duration$] $post_condition$) | (F[<$duration$] ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> ((F[<=$duration$] $post_condition$) | (F[<$duration$] ($scope_mode$ & (F[1,1] (! $scope_mode$)))))))))"
+  },
+  "notin,holding,after,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((G[<=$duration$] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))) & ((F[<=$duration$+1] $post_condition$) | (F[<$duration$+1] ((! $scope_mode$) & (F[1,1] $scope_mode$)))))))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((G[<=$duration$] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))) & ((F[<=$duration$+1] $post_condition$) | (F[<$duration$+1] ((! $scope_mode$) & (F[1,1] $scope_mode$)))))))))"
+  },
+  "notin,holding,always,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] $post_condition$)))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] $post_condition$)))))"
+  },
+  "notin,holding,before,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (! (((! ((! $stop_condition$) & ($post_condition$ | ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $stop_condition$))))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (! (((! ((! $stop_condition$) & ($post_condition$ | ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $stop_condition$))))))"
+  },
+  "notin,holding,eventually,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)))))"
+  },
+  "notin,holding,finally,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) -> $post_condition$))))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) -> $post_condition$))))))"
+  },
+  "notin,holding,for,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((G[<=$duration$] $post_condition$) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] $post_condition$))))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((G[<=$duration$] $post_condition$) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] $post_condition$))))))"
+  },
+  "notin,holding,immediately,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> $post_condition$))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> $post_condition$))))"
+  },
+  "notin,holding,never,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))))))"
+  },
+  "notin,holding,next,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) | ((F[1,1] $post_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) | ((F[1,1] $post_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))))))"
+  },
+  "notin,holding,null,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)))))"
+  },
+  "notin,holding,until,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((! (((! $stop_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] ((! $post_condition$) & (! $stop_condition$)))) | ((($post_condition$ & ((! $scope_mode$) & (F[1,1] $scope_mode$))) | ((! $scope_mode$) & (F[1,1] $scope_mode$))) R[0,M] $post_condition$))))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((! (((! $stop_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] ((! $post_condition$) & (! $stop_condition$)))) | ((($post_condition$ & ((! $scope_mode$) & (F[1,1] $scope_mode$))) | ((! $scope_mode$) & (F[1,1] $scope_mode$))) R[0,M] $post_condition$))))))"
+  },
+  "notin,holding,within,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((F[<=$duration$] $post_condition$) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$))))))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((F[<=$duration$] $post_condition$) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$))))))))"
+  },
+  "notin,null,after,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((G[<=$duration$] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))) & ((F[<=$duration$+1] $post_condition$) | (F[<$duration$+1] ((! $scope_mode$) & (F[1,1] $scope_mode$)))))))) & ((! $scope_mode$) -> (((G[<=$duration$] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))) & ((F[<=$duration$+1] $post_condition$) | (F[<$duration$+1] ((! $scope_mode$) & (F[1,1] $scope_mode$)))))))"
+  },
+  "notin,null,always,satisfaction": {
+    "mltlExpanded": "(G[0,M] ((! $scope_mode$) -> $post_condition$))"
+  },
+  "notin,null,before,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (! (((! ((! $stop_condition$) & ($post_condition$ | ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $stop_condition$))))) & ((! $scope_mode$) -> (! (((! ((! $stop_condition$) & ($post_condition$ | ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $stop_condition$))))"
+  },
+  "notin,null,eventually,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)))) & ((! $scope_mode$) -> ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)))"
+  },
+  "notin,null,finally,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) -> $post_condition$))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) -> $post_condition$))))"
+  },
+  "notin,null,for,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((G[<=$duration$] $post_condition$) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] $post_condition$))))) & ((! $scope_mode$) -> ((G[<=$duration$] $post_condition$) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] $post_condition$))))"
+  },
+  "notin,null,immediately,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] $post_condition$))) & ((! $scope_mode$) -> $post_condition$))"
+  },
+  "notin,null,never,satisfaction": {
+    "mltlExpanded": "(G[0,M] ($post_condition$ -> $scope_mode$))"
+  },
+  "notin,null,next,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) | ((F[1,1] $post_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) | ((F[1,1] $post_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))))"
+  },
+  "notin,null,null,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)))) & ((! $scope_mode$) -> ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)))"
+  },
+  "notin,null,until,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((! (((! $stop_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] ((! $post_condition$) & (! $stop_condition$)))) | ((($post_condition$ & ((! $scope_mode$) & (F[1,1] $scope_mode$))) | ((! $scope_mode$) & (F[1,1] $scope_mode$))) R[0,M] $post_condition$))))) & ((! $scope_mode$) -> ((! (((! $stop_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] ((! $post_condition$) & (! $stop_condition$)))) | ((($post_condition$ & ((! $scope_mode$) & (F[1,1] $scope_mode$))) | ((! $scope_mode$) & (F[1,1] $scope_mode$))) R[0,M] $post_condition$))))"
+  },
+  "notin,null,within,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((F[<=$duration$] $post_condition$) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$))))))) & ((! $scope_mode$) -> ((F[<=$duration$] $post_condition$) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$))))))"
+  },
+  "notin,regular,after,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((G[<=$duration$] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))) & ((F[<=$duration$+1] $post_condition$) | (F[<$duration$+1] ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((G[<=$duration$] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))) & ((F[<=$duration$+1] $post_condition$) | (F[<$duration$+1] ((! $scope_mode$) & (F[1,1] $scope_mode$)))))))))) & ((! $scope_mode$) -> ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((G[<=$duration$] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))) & ((F[<=$duration$+1] $post_condition$) | (F[<$duration$+1] ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((G[<=$duration$] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))) & ((F[<=$duration$+1] $post_condition$) | (F[<$duration$+1] ((! $scope_mode$) & (F[1,1] $scope_mode$)))))))))"
+  },
+  "notin,regular,always,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] $post_condition$)) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] $post_condition$)))))) & ((! $scope_mode$) -> ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] $post_condition$)) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] $post_condition$)))))"
+  },
+  "notin,regular,before,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (! (((! ((! $stop_condition$) & ($post_condition$ | ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $stop_condition$))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (! (((! ((! $stop_condition$) & ($post_condition$ | ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $stop_condition$))))))) & ((! $scope_mode$) -> ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (! (((! ((! $stop_condition$) & ($post_condition$ | ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $stop_condition$))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (! (((! ((! $stop_condition$) & ($post_condition$ | ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $stop_condition$))))))"
+  },
+  "notin,regular,eventually,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)))))) & ((! $scope_mode$) -> ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)))))"
+  },
+  "notin,regular,finally,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) -> $post_condition$))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) -> $post_condition$))))))) & ((! $scope_mode$) -> ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) -> $post_condition$))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) -> $post_condition$))))))"
+  },
+  "notin,regular,for,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((G[<=$duration$] $post_condition$) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] $post_condition$))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((G[<=$duration$] $post_condition$) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] $post_condition$))))))) & ((! $scope_mode$) -> ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((G[<=$duration$] $post_condition$) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] $post_condition$))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((G[<=$duration$] $post_condition$) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] $post_condition$))))))"
+  },
+  "notin,regular,immediately,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] $post_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> $post_condition$))))) & ((! $scope_mode$) -> ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] $post_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> $post_condition$))))"
+  },
+  "notin,regular,never,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))))))) & ((! $scope_mode$) -> ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))))))"
+  },
+  "notin,regular,next,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) | ((F[1,1] $post_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) | ((F[1,1] $post_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))))))) & ((! $scope_mode$) -> ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) | ((F[1,1] $post_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) | ((F[1,1] $post_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))))))"
+  },
+  "notin,regular,null,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)))))) & ((! $scope_mode$) -> ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)))))"
+  },
+  "notin,regular,until,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((! (((! $stop_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] ((! $post_condition$) & (! $stop_condition$)))) | ((($post_condition$ & ((! $scope_mode$) & (F[1,1] $scope_mode$))) | ((! $scope_mode$) & (F[1,1] $scope_mode$))) R[0,M] $post_condition$))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((! (((! $stop_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] ((! $post_condition$) & (! $stop_condition$)))) | ((($post_condition$ & ((! $scope_mode$) & (F[1,1] $scope_mode$))) | ((! $scope_mode$) & (F[1,1] $scope_mode$))) R[0,M] $post_condition$))))))) & ((! $scope_mode$) -> ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((! (((! $stop_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] ((! $post_condition$) & (! $stop_condition$)))) | ((($post_condition$ & ((! $scope_mode$) & (F[1,1] $scope_mode$))) | ((! $scope_mode$) & (F[1,1] $scope_mode$))) R[0,M] $post_condition$))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((! (((! $stop_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] ((! $post_condition$) & (! $stop_condition$)))) | ((($post_condition$ & ((! $scope_mode$) & (F[1,1] $scope_mode$))) | ((! $scope_mode$) & (F[1,1] $scope_mode$))) R[0,M] $post_condition$))))))"
+  },
+  "notin,regular,within,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((F[<=$duration$] $post_condition$) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((F[<=$duration$] $post_condition$) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$))))))))) & ((! $scope_mode$) -> ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((F[<=$duration$] $post_condition$) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((F[<=$duration$] $post_condition$) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$))))))))"
+  },
+  "null,holding,after,satisfaction": {
+    "mltlExpanded": "(G[0,M] ($regular_condition$ -> (((G[<=$duration$] (! $post_condition$)) | (G[0,M] (! $post_condition$))) & (F[<=$duration$+1] $post_condition$))))"
+  },
+  "null,holding,always,satisfaction": {
+    "mltlExpanded": "(G[0,M] ($regular_condition$ -> (G[0,M] $post_condition$)))"
+  },
+  "null,holding,before,satisfaction": {
+    "mltlExpanded": "(G[0,M] ($regular_condition$ -> ($post_condition$ R[0,M] (! $stop_condition$))))"
+  },
+  "null,holding,eventually,satisfaction": {
+    "mltlExpanded": "(G[0,M] ($regular_condition$ -> (F[0,M] $post_condition$)))"
+  },
+  "null,holding,finally,satisfaction": {
+    "mltlExpanded": "(G[0,M] ($regular_condition$ -> TRUE))"
+  },
+  "null,holding,for,satisfaction": {
+    "mltlExpanded": "(G[0,M] ($regular_condition$ -> ((G[<=$duration$] $post_condition$) | (G[0,M] $post_condition$))))"
+  },
+  "null,holding,immediately,satisfaction": {
+    "mltlExpanded": "(G[0,M] ($regular_condition$ -> $post_condition$))"
+  },
+  "null,holding,never,satisfaction": {
+    "mltlExpanded": "(G[0,M] ($regular_condition$ -> (G[0,M] (! $post_condition$))))"
+  },
+  "null,holding,next,satisfaction": {
+    "mltlExpanded": "(G[0,M] ($regular_condition$ -> (F[1,1] $post_condition$)))"
+  },
+  "null,holding,null,satisfaction": {
+    "mltlExpanded": "(G[0,M] ($regular_condition$ -> (F[0,M] $post_condition$)))"
+  },
+  "null,holding,until,satisfaction": {
+    "mltlExpanded": "(G[0,M] ($regular_condition$ -> ($stop_condition$ R[0,M] ($post_condition$ | $stop_condition$))))"
+  },
+  "null,holding,within,satisfaction": {
+    "mltlExpanded": "(G[0,M] ($regular_condition$ -> (F[<=$duration$] $post_condition$)))"
+  },
+  "null,null,after,satisfaction": {
+    "mltlExpanded": "(((G[<=$duration$] (! $post_condition$)) | (G[0,M] (! $post_condition$))) & (F[<=$duration$+1] $post_condition$))"
+  },
+  "null,null,always,satisfaction": {
+    "mltlExpanded": "(G[0,M] $post_condition$)"
+  },
+  "null,null,before,satisfaction": {
+    "mltlExpanded": "($post_condition$ R[0,M] (! $stop_condition$))"
+  },
+  "null,null,eventually,satisfaction": {
+    "mltlExpanded": "(F[0,M] $post_condition$)"
+  },
+  "null,null,finally,satisfaction": {
+    "mltlExpanded": "TRUE"
+  },
+  "null,null,for,satisfaction": {
+    "mltlExpanded": "((G[<=$duration$] $post_condition$) | (G[0,M] $post_condition$))"
+  },
+  "null,null,immediately,satisfaction": {
+    "mltlExpanded": "$post_condition$"
+  },
+  "null,null,never,satisfaction": {
+    "mltlExpanded": "(G[0,M] (! $post_condition$))"
+  },
+  "null,null,next,satisfaction": {
+    "mltlExpanded": "(F[1,1] $post_condition$)"
+  },
+  "null,null,null,satisfaction": {
+    "mltlExpanded": "(F[0,M] $post_condition$)"
+  },
+  "null,null,until,satisfaction": {
+    "mltlExpanded": "($stop_condition$ R[0,M] ($post_condition$ | $stop_condition$))"
+  },
+  "null,null,within,satisfaction": {
+    "mltlExpanded": "(F[<=$duration$] $post_condition$)"
+  },
+  "null,regular,after,satisfaction": {
+    "mltlExpanded": "((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (((G[<=$duration$] (! $post_condition$)) | (G[0,M] (! $post_condition$))) & (F[<=$duration$+1] $post_condition$))))) & ($regular_condition$ -> (((G[<=$duration$] (! $post_condition$)) | (G[0,M] (! $post_condition$))) & (F[<=$duration$+1] $post_condition$))))"
+  },
+  "null,regular,always,satisfaction": {
+    "mltlExpanded": "((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (G[0,M] $post_condition$)))) & ($regular_condition$ -> (G[0,M] $post_condition$)))"
+  },
+  "null,regular,before,satisfaction": {
+    "mltlExpanded": "((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] ($post_condition$ R[0,M] (! $stop_condition$))))) & ($regular_condition$ -> ($post_condition$ R[0,M] (! $stop_condition$))))"
+  },
+  "null,regular,eventually,satisfaction": {
+    "mltlExpanded": "((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (F[0,M] $post_condition$)))) & ($regular_condition$ -> (F[0,M] $post_condition$)))"
+  },
+  "null,regular,finally,satisfaction": {
+    "mltlExpanded": "((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> TRUE)) & ($regular_condition$ -> TRUE))"
+  },
+  "null,regular,for,satisfaction": {
+    "mltlExpanded": "((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] ((G[<=$duration$] $post_condition$) | (G[0,M] $post_condition$))))) & ($regular_condition$ -> ((G[<=$duration$] $post_condition$) | (G[0,M] $post_condition$))))"
+  },
+  "null,regular,immediately,satisfaction": {
+    "mltlExpanded": "((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] $post_condition$))) & ($regular_condition$ -> $post_condition$))"
+  },
+  "null,regular,never,satisfaction": {
+    "mltlExpanded": "((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (G[0,M] (! $post_condition$))))) & ($regular_condition$ -> (G[0,M] (! $post_condition$))))"
+  },
+  "null,regular,next,satisfaction": {
+    "mltlExpanded": "((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (F[1,1] $post_condition$)))) & ($regular_condition$ -> (F[1,1] $post_condition$)))"
+  },
+  "null,regular,null,satisfaction": {
+    "mltlExpanded": "((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (F[0,M] $post_condition$)))) & ($regular_condition$ -> (F[0,M] $post_condition$)))"
+  },
+  "null,regular,until,satisfaction": {
+    "mltlExpanded": "((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] ($stop_condition$ R[0,M] ($post_condition$ | $stop_condition$))))) & ($regular_condition$ -> ($stop_condition$ R[0,M] ($post_condition$ | $stop_condition$))))"
+  },
+  "null,regular,within,satisfaction": {
+    "mltlExpanded": "((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (F[<=$duration$] $post_condition$)))) & ($regular_condition$ -> (F[<=$duration$] $post_condition$)))"
+  },
+  "onlyAfter,holding,after,satisfaction": {
+    "mltlExpanded": "(($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> (((F[<=$duration$] $post_condition$) | (F[<$duration$] ($scope_mode$ & (F[1,1] (! $scope_mode$))))) | ((G[<=$duration$+1] (! $post_condition$)) | (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))))))"
+  },
+  "onlyAfter,holding,always,satisfaction": {
+    "mltlExpanded": "(($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (! $post_condition$))))"
+  },
+  "onlyAfter,holding,before,satisfaction": {
+    "mltlExpanded": "(($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> ((! (((! $stop_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] ($post_condition$ & (! $stop_condition$)))) | (! (((! ((! $post_condition$) & ($scope_mode$ & (F[1,1] (! $scope_mode$))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] $post_condition$)))))"
+  },
+  "onlyAfter,holding,eventually,satisfaction": {
+    "mltlExpanded": "(($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))))"
+  },
+  "onlyAfter,holding,finally,satisfaction": {
+    "mltlExpanded": "(($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) -> (! $post_condition$)))))"
+  },
+  "onlyAfter,holding,for,satisfaction": {
+    "mltlExpanded": "(($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> ((F[<=$duration$] (! $post_condition$)) | (F[<$duration$] ($scope_mode$ & (F[1,1] (! $scope_mode$)))))))"
+  },
+  "onlyAfter,holding,immediately,satisfaction": {
+    "mltlExpanded": "(($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> (! $post_condition$)))"
+  },
+  "onlyAfter,holding,never,satisfaction": {
+    "mltlExpanded": "(($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] $post_condition$)))"
+  },
+  "onlyAfter,holding,next,satisfaction": {
+    "mltlExpanded": "(($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) | ((F[1,1] (! $post_condition$)) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))))"
+  },
+  "onlyAfter,holding,null,satisfaction": {
+    "mltlExpanded": "(($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))))"
+  },
+  "onlyAfter,holding,until,satisfaction": {
+    "mltlExpanded": "(($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> (! (((! ((! $stop_condition$) & ((! $post_condition$) | ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] $stop_condition$))))"
+  },
+  "onlyAfter,holding,within,satisfaction": {
+    "mltlExpanded": "(($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] ($regular_condition$ -> ((G[<=$duration$] (! $post_condition$)) | (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$)))))"
+  },
+  "onlyAfter,null,after,satisfaction": {
+    "mltlExpanded": "(((F[<=$duration$] $post_condition$) | (F[<$duration$] ($scope_mode$ & (F[1,1] (! $scope_mode$))))) | ((G[<=$duration$+1] (! $post_condition$)) | (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))))"
+  },
+  "onlyAfter,null,always,satisfaction": {
+    "mltlExpanded": "((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (! $post_condition$))"
+  },
+  "onlyAfter,null,before,satisfaction": {
+    "mltlExpanded": "((! (((! $stop_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] ($post_condition$ & (! $stop_condition$)))) | (! (((! ((! $post_condition$) & ($scope_mode$ & (F[1,1] (! $scope_mode$))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] $post_condition$)))"
+  },
+  "onlyAfter,null,eventually,satisfaction": {
+    "mltlExpanded": "(($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))"
+  },
+  "onlyAfter,null,finally,satisfaction": {
+    "mltlExpanded": "(($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) -> (! $post_condition$)))"
+  },
+  "onlyAfter,null,for,satisfaction": {
+    "mltlExpanded": "((F[<=$duration$] (! $post_condition$)) | (F[<$duration$] ($scope_mode$ & (F[1,1] (! $scope_mode$)))))"
+  },
+  "onlyAfter,null,immediately,satisfaction": {
+    "mltlExpanded": "(! $post_condition$)"
+  },
+  "onlyAfter,null,never,satisfaction": {
+    "mltlExpanded": "((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] $post_condition$)"
+  },
+  "onlyAfter,null,next,satisfaction": {
+    "mltlExpanded": "(($scope_mode$ & (F[1,1] (! $scope_mode$))) | ((F[1,1] (! $post_condition$)) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))"
+  },
+  "onlyAfter,null,null,satisfaction": {
+    "mltlExpanded": "(($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))"
+  },
+  "onlyAfter,null,until,satisfaction": {
+    "mltlExpanded": "(! (((! ((! $stop_condition$) & ((! $post_condition$) | ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] $stop_condition$))"
+  },
+  "onlyAfter,null,within,satisfaction": {
+    "mltlExpanded": "((G[<=$duration$] (! $post_condition$)) | (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$)))"
+  },
+  "onlyAfter,regular,after,satisfaction": {
+    "mltlExpanded": "((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] (((F[<=$duration$] $post_condition$) | (F[<$duration$] ($scope_mode$ & (F[1,1] (! $scope_mode$))))) | ((G[<=$duration$+1] (! $post_condition$)) | (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> (((F[<=$duration$] $post_condition$) | (F[<$duration$] ($scope_mode$ & (F[1,1] (! $scope_mode$))))) | ((G[<=$duration$+1] (! $post_condition$)) | (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))))))"
+  },
+  "onlyAfter,regular,always,satisfaction": {
+    "mltlExpanded": "((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (! $post_condition$))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] (! $post_condition$))))"
+  },
+  "onlyAfter,regular,before,satisfaction": {
+    "mltlExpanded": "((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] ((! (((! $stop_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] ($post_condition$ & (! $stop_condition$)))) | (! (((! ((! $post_condition$) & ($scope_mode$ & (F[1,1] (! $scope_mode$))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] $post_condition$)))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> ((! (((! $stop_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] ($post_condition$ & (! $stop_condition$)))) | (! (((! ((! $post_condition$) & ($scope_mode$ & (F[1,1] (! $scope_mode$))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] $post_condition$)))))"
+  },
+  "onlyAfter,regular,eventually,satisfaction": {
+    "mltlExpanded": "((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))))"
+  },
+  "onlyAfter,regular,finally,satisfaction": {
+    "mltlExpanded": "((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) -> (! $post_condition$)))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (($scope_mode$ & (F[1,1] (! $scope_mode$))) -> (! $post_condition$)))))"
+  },
+  "onlyAfter,regular,for,satisfaction": {
+    "mltlExpanded": "((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] ((F[<=$duration$] (! $post_condition$)) | (F[<$duration$] ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> ((F[<=$duration$] (! $post_condition$)) | (F[<$duration$] ($scope_mode$ & (F[1,1] (! $scope_mode$)))))))"
+  },
+  "onlyAfter,regular,immediately,satisfaction": {
+    "mltlExpanded": "((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] (! $post_condition$)) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> (! $post_condition$)))"
+  },
+  "onlyAfter,regular,never,satisfaction": {
+    "mltlExpanded": "((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] $post_condition$)) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) U[0,M] $post_condition$)))"
+  },
+  "onlyAfter,regular,next,satisfaction": {
+    "mltlExpanded": "((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) | ((F[1,1] (! $post_condition$)) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) | ((F[1,1] (! $post_condition$)) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))))"
+  },
+  "onlyAfter,regular,null,satisfaction": {
+    "mltlExpanded": "((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$))))"
+  },
+  "onlyAfter,regular,until,satisfaction": {
+    "mltlExpanded": "((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] (! (((! ((! $stop_condition$) & ((! $post_condition$) | ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] $stop_condition$))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> (! (((! ((! $stop_condition$) & ((! $post_condition$) | ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))) U[0,M] $stop_condition$))))"
+  },
+  "onlyAfter,regular,within,satisfaction": {
+    "mltlExpanded": "((($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$)))))) -> ((F[1,1] ((G[<=$duration$] (! $post_condition$)) | (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$)))) & (! ($scope_mode$ & (F[1,1] (! $scope_mode$))))))) & ($regular_condition$ -> ((G[<=$duration$] (! $post_condition$)) | (($scope_mode$ & (F[1,1] (! $scope_mode$))) R[0,M] (! $post_condition$)))))"
+  },
+  "onlyBefore,holding,after,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] (G[0,M] ($regular_condition$ -> ((F[<=$duration$] $post_condition$) | ((G[<=$duration$+1] (! $post_condition$)) | (G[0,M] (! $post_condition$))))))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> (G[0,M] ($regular_condition$ -> ((F[<=$duration$] $post_condition$) | ((G[<=$duration$+1] (! $post_condition$)) | (G[0,M] (! $post_condition$))))))))"
+  },
+  "onlyBefore,holding,always,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] (G[0,M] ($regular_condition$ -> (F[0,M] (! $post_condition$))))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> (G[0,M] ($regular_condition$ -> (F[0,M] (! $post_condition$))))))"
+  },
+  "onlyBefore,holding,before,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] (G[0,M] ($regular_condition$ -> (($stop_condition$ R[0,M] (! ($post_condition$ & (! $stop_condition$)))) | (! (F[0,M] $post_condition$)))))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> (G[0,M] ($regular_condition$ -> (($stop_condition$ R[0,M] (! ($post_condition$ & (! $stop_condition$)))) | (! (F[0,M] $post_condition$)))))))"
+  },
+  "onlyBefore,holding,eventually,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] (G[0,M] ($regular_condition$ -> (G[0,M] (! $post_condition$))))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> (G[0,M] ($regular_condition$ -> (G[0,M] (! $post_condition$))))))"
+  },
+  "onlyBefore,holding,finally,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] (G[0,M] ($regular_condition$ -> TRUE))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> (G[0,M] ($regular_condition$ -> TRUE))))"
+  },
+  "onlyBefore,holding,for,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] (G[0,M] ($regular_condition$ -> (F[<=$duration$] (! $post_condition$))))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> (G[0,M] ($regular_condition$ -> (F[<=$duration$] (! $post_condition$))))))"
+  },
+  "onlyBefore,holding,immediately,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] (G[0,M] ($regular_condition$ -> (! $post_condition$)))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> (G[0,M] ($regular_condition$ -> (! $post_condition$)))))"
+  },
+  "onlyBefore,holding,never,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] (G[0,M] ($regular_condition$ -> (F[0,M] $post_condition$)))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> (G[0,M] ($regular_condition$ -> (F[0,M] $post_condition$)))))"
+  },
+  "onlyBefore,holding,next,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] (G[0,M] ($regular_condition$ -> (F[1,1] (! $post_condition$))))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> (G[0,M] ($regular_condition$ -> (F[1,1] (! $post_condition$))))))"
+  },
+  "onlyBefore,holding,null,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] (G[0,M] ($regular_condition$ -> (G[0,M] (! $post_condition$))))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> (G[0,M] ($regular_condition$ -> (G[0,M] (! $post_condition$))))))"
+  },
+  "onlyBefore,holding,until,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] (G[0,M] ($regular_condition$ -> (! ($post_condition$ U[0,M] $stop_condition$))))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> (G[0,M] ($regular_condition$ -> (! ($post_condition$ U[0,M] $stop_condition$))))))"
+  },
+  "onlyBefore,holding,within,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] (G[0,M] ($regular_condition$ -> ((G[<=$duration$] (! $post_condition$)) | (G[0,M] (! $post_condition$)))))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> (G[0,M] ($regular_condition$ -> ((G[<=$duration$] (! $post_condition$)) | (G[0,M] (! $post_condition$)))))))"
+  },
+  "onlyBefore,null,after,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] ((F[<=$duration$] $post_condition$) | ((G[<=$duration$+1] (! $post_condition$)) | (G[0,M] (! $post_condition$))))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> ((F[<=$duration$] $post_condition$) | ((G[<=$duration$+1] (! $post_condition$)) | (G[0,M] (! $post_condition$))))))"
+  },
+  "onlyBefore,null,always,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] (F[0,M] (! $post_condition$))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> (F[0,M] (! $post_condition$))))"
+  },
+  "onlyBefore,null,before,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] (($stop_condition$ R[0,M] (! ($post_condition$ & (! $stop_condition$)))) | (! (F[0,M] $post_condition$)))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> (($stop_condition$ R[0,M] (! ($post_condition$ & (! $stop_condition$)))) | (! (F[0,M] $post_condition$)))))"
+  },
+  "onlyBefore,null,eventually,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] (G[0,M] (! $post_condition$))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> (G[0,M] (! $post_condition$))))"
+  },
+  "onlyBefore,null,finally,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] ((! $scope_mode$) & (F[1,1] $scope_mode$))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> TRUE))"
+  },
+  "onlyBefore,null,for,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] (F[<=$duration$] (! $post_condition$))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> (F[<=$duration$] (! $post_condition$))))"
+  },
+  "onlyBefore,null,immediately,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] (! $post_condition$)))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> (! $post_condition$)))"
+  },
+  "onlyBefore,null,never,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] (F[0,M] $post_condition$)))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> (F[0,M] $post_condition$)))"
+  },
+  "onlyBefore,null,next,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] (F[1,1] (! $post_condition$))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> (F[1,1] (! $post_condition$))))"
+  },
+  "onlyBefore,null,null,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] (G[0,M] (! $post_condition$))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> (G[0,M] (! $post_condition$))))"
+  },
+  "onlyBefore,null,until,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] (! ($post_condition$ U[0,M] $stop_condition$))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> (! ($post_condition$ U[0,M] $stop_condition$))))"
+  },
+  "onlyBefore,null,within,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] ((G[<=$duration$] (! $post_condition$)) | (G[0,M] (! $post_condition$)))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> ((G[<=$duration$] (! $post_condition$)) | (G[0,M] (! $post_condition$)))))"
+  },
+  "onlyBefore,regular,after,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] ((F[<=$duration$] $post_condition$) | ((G[<=$duration$+1] (! $post_condition$)) | (G[0,M] (! $post_condition$))))))) & ($regular_condition$ -> ((F[<=$duration$] $post_condition$) | ((G[<=$duration$+1] (! $post_condition$)) | (G[0,M] (! $post_condition$))))))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] ((F[<=$duration$] $post_condition$) | ((G[<=$duration$+1] (! $post_condition$)) | (G[0,M] (! $post_condition$))))))) & ($regular_condition$ -> ((F[<=$duration$] $post_condition$) | ((G[<=$duration$+1] (! $post_condition$)) | (G[0,M] (! $post_condition$))))))))"
+  },
+  "onlyBefore,regular,always,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (F[0,M] (! $post_condition$))))) & ($regular_condition$ -> (F[0,M] (! $post_condition$))))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (F[0,M] (! $post_condition$))))) & ($regular_condition$ -> (F[0,M] (! $post_condition$))))))"
+  },
+  "onlyBefore,regular,before,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (($stop_condition$ R[0,M] (! ($post_condition$ & (! $stop_condition$)))) | (! (F[0,M] $post_condition$)))))) & ($regular_condition$ -> (($stop_condition$ R[0,M] (! ($post_condition$ & (! $stop_condition$)))) | (! (F[0,M] $post_condition$)))))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (($stop_condition$ R[0,M] (! ($post_condition$ & (! $stop_condition$)))) | (! (F[0,M] $post_condition$)))))) & ($regular_condition$ -> (($stop_condition$ R[0,M] (! ($post_condition$ & (! $stop_condition$)))) | (! (F[0,M] $post_condition$)))))))"
+  },
+  "onlyBefore,regular,eventually,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (G[0,M] (! $post_condition$))))) & ($regular_condition$ -> (G[0,M] (! $post_condition$))))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (G[0,M] (! $post_condition$))))) & ($regular_condition$ -> (G[0,M] (! $post_condition$))))))"
+  },
+  "onlyBefore,regular,finally,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> TRUE)) & ($regular_condition$ -> TRUE))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> TRUE)) & ($regular_condition$ -> TRUE))))"
+  },
+  "onlyBefore,regular,for,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (F[<=$duration$] (! $post_condition$))))) & ($regular_condition$ -> (F[<=$duration$] (! $post_condition$))))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (F[<=$duration$] (! $post_condition$))))) & ($regular_condition$ -> (F[<=$duration$] (! $post_condition$))))))"
+  },
+  "onlyBefore,regular,immediately,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (! $post_condition$)))) & ($regular_condition$ -> (! $post_condition$)))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (! $post_condition$)))) & ($regular_condition$ -> (! $post_condition$)))))"
+  },
+  "onlyBefore,regular,never,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (F[0,M] $post_condition$)))) & ($regular_condition$ -> (F[0,M] $post_condition$)))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (F[0,M] $post_condition$)))) & ($regular_condition$ -> (F[0,M] $post_condition$)))))"
+  },
+  "onlyBefore,regular,next,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (F[1,1] (! $post_condition$))))) & ($regular_condition$ -> (F[1,1] (! $post_condition$))))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (F[1,1] (! $post_condition$))))) & ($regular_condition$ -> (F[1,1] (! $post_condition$))))))"
+  },
+  "onlyBefore,regular,null,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (G[0,M] (! $post_condition$))))) & ($regular_condition$ -> (G[0,M] (! $post_condition$))))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (G[0,M] (! $post_condition$))))) & ($regular_condition$ -> (G[0,M] (! $post_condition$))))))"
+  },
+  "onlyBefore,regular,until,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (! ($post_condition$ U[0,M] $stop_condition$))))) & ($regular_condition$ -> (! ($post_condition$ U[0,M] $stop_condition$))))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] (! ($post_condition$ U[0,M] $stop_condition$))))) & ($regular_condition$ -> (! ($post_condition$ U[0,M] $stop_condition$))))))"
+  },
+  "onlyBefore,regular,within,satisfaction": {
+    "mltlExpanded": "(((! $scope_mode$) -> (((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) & (F[1,1] ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] ((G[<=$duration$] (! $post_condition$)) | (G[0,M] (! $post_condition$)))))) & ($regular_condition$ -> ((G[<=$duration$] (! $post_condition$)) | (G[0,M] (! $post_condition$)))))))) | (G[0,M] (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($scope_mode$ -> ((G[0,M] (((! $regular_condition$) & (F[1,1] $regular_condition$)) -> (F[1,1] ((G[<=$duration$] (! $post_condition$)) | (G[0,M] (! $post_condition$)))))) & ($regular_condition$ -> ((G[<=$duration$] (! $post_condition$)) | (G[0,M] (! $post_condition$)))))))"
+  },
+  "onlyIn,holding,after,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((F[<=$duration$] $post_condition$) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$)))) | ((G[<=$duration$+1] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))))))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((F[<=$duration$] $post_condition$) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$)))) | ((G[<=$duration$+1] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))))))))"
+  },
+  "onlyIn,holding,always,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (! $post_condition$))))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (! $post_condition$))))))"
+  },
+  "onlyIn,holding,before,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((! (((! $stop_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] ($post_condition$ & (! $stop_condition$)))) | (! (((! ((! $post_condition$) & ((! $scope_mode$) & (F[1,1] $scope_mode$)))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $post_condition$)))))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((! (((! $stop_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] ($post_condition$ & (! $stop_condition$)))) | (! (((! ((! $post_condition$) & ((! $scope_mode$) & (F[1,1] $scope_mode$)))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $post_condition$)))))))"
+  },
+  "onlyIn,holding,eventually,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))))))"
+  },
+  "onlyIn,holding,finally,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) -> (! $post_condition$)))))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) -> (! $post_condition$)))))))"
+  },
+  "onlyIn,holding,for,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((F[<=$duration$] (! $post_condition$)) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$))))))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((F[<=$duration$] (! $post_condition$)) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$))))))))"
+  },
+  "onlyIn,holding,immediately,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (! $post_condition$)))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (! $post_condition$)))))"
+  },
+  "onlyIn,holding,never,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)))))"
+  },
+  "onlyIn,holding,next,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) | ((F[1,1] (! $post_condition$)) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) | ((F[1,1] (! $post_condition$)) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))))))"
+  },
+  "onlyIn,holding,null,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))))))"
+  },
+  "onlyIn,holding,until,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (! (((! ((! $stop_condition$) & ((! $post_condition$) | ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $stop_condition$))))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> (! (((! ((! $stop_condition$) & ((! $post_condition$) | ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $stop_condition$))))))"
+  },
+  "onlyIn,holding,within,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((G[<=$duration$] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$)))))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] ($regular_condition$ -> ((G[<=$duration$] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$)))))))"
+  },
+  "onlyIn,null,after,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((F[<=$duration$] $post_condition$) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$)))) | ((G[<=$duration$+1] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))))))) & ((! $scope_mode$) -> (((F[<=$duration$] $post_condition$) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$)))) | ((G[<=$duration$+1] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))))))"
+  },
+  "onlyIn,null,always,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (! $post_condition$))))) & ((! $scope_mode$) -> ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (! $post_condition$))))"
+  },
+  "onlyIn,null,before,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((! (((! $stop_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] ($post_condition$ & (! $stop_condition$)))) | (! (((! ((! $post_condition$) & ((! $scope_mode$) & (F[1,1] $scope_mode$)))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $post_condition$)))))) & ((! $scope_mode$) -> ((! (((! $stop_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] ($post_condition$ & (! $stop_condition$)))) | (! (((! ((! $post_condition$) & ((! $scope_mode$) & (F[1,1] $scope_mode$)))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $post_condition$)))))"
+  },
+  "onlyIn,null,eventually,satisfaction": {
+    "mltlExpanded": "(G[0,M] ($post_condition$ -> $scope_mode$))"
+  },
+  "onlyIn,null,finally,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) -> (! $post_condition$)))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) -> (! $post_condition$)))))"
+  },
+  "onlyIn,null,for,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((F[<=$duration$] (! $post_condition$)) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$))))))) & ((! $scope_mode$) -> ((F[<=$duration$] (! $post_condition$)) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$))))))"
+  },
+  "onlyIn,null,immediately,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (! $post_condition$)))) & ((! $scope_mode$) -> (! $post_condition$)))"
+  },
+  "onlyIn,null,never,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)))) & ((! $scope_mode$) -> ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)))"
+  },
+  "onlyIn,null,next,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) | ((F[1,1] (! $post_condition$)) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) | ((F[1,1] (! $post_condition$)) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))))"
+  },
+  "onlyIn,null,null,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))))) & ((! $scope_mode$) -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))))"
+  },
+  "onlyIn,null,until,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] (! (((! ((! $stop_condition$) & ((! $post_condition$) | ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $stop_condition$))))) & ((! $scope_mode$) -> (! (((! ((! $stop_condition$) & ((! $post_condition$) | ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $stop_condition$))))"
+  },
+  "onlyIn,null,within,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((G[<=$duration$] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$)))))) & ((! $scope_mode$) -> ((G[<=$duration$] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$)))))"
+  },
+  "onlyIn,regular,after,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((F[<=$duration$] $post_condition$) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$)))) | ((G[<=$duration$+1] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((F[<=$duration$] $post_condition$) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$)))) | ((G[<=$duration$+1] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))))))))) & ((! $scope_mode$) -> ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((F[<=$duration$] $post_condition$) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$)))) | ((G[<=$duration$+1] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((F[<=$duration$] $post_condition$) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$)))) | ((G[<=$duration$+1] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))))))))"
+  },
+  "onlyIn,regular,always,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (! $post_condition$))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (! $post_condition$))))))) & ((! $scope_mode$) -> ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (! $post_condition$))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] (! $post_condition$))))))"
+  },
+  "onlyIn,regular,before,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((! (((! $stop_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] ($post_condition$ & (! $stop_condition$)))) | (! (((! ((! $post_condition$) & ((! $scope_mode$) & (F[1,1] $scope_mode$)))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $post_condition$)))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((! (((! $stop_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] ($post_condition$ & (! $stop_condition$)))) | (! (((! ((! $post_condition$) & ((! $scope_mode$) & (F[1,1] $scope_mode$)))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $post_condition$)))))))) & ((! $scope_mode$) -> ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((! (((! $stop_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] ($post_condition$ & (! $stop_condition$)))) | (! (((! ((! $post_condition$) & ((! $scope_mode$) & (F[1,1] $scope_mode$)))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $post_condition$)))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((! (((! $stop_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] ($post_condition$ & (! $stop_condition$)))) | (! (((! ((! $post_condition$) & ((! $scope_mode$) & (F[1,1] $scope_mode$)))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $post_condition$)))))))"
+  },
+  "onlyIn,regular,eventually,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))))))) & ((! $scope_mode$) -> ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))))))"
+  },
+  "onlyIn,regular,finally,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) -> (! $post_condition$)))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) -> (! $post_condition$)))))))) & ((! $scope_mode$) -> ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) -> (! $post_condition$)))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $scope_mode$) & (F[1,1] $scope_mode$)) -> (! $post_condition$)))))))"
+  },
+  "onlyIn,regular,for,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((F[<=$duration$] (! $post_condition$)) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((F[<=$duration$] (! $post_condition$)) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$))))))))) & ((! $scope_mode$) -> ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((F[<=$duration$] (! $post_condition$)) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((F[<=$duration$] (! $post_condition$)) | (F[<$duration$] ((! $scope_mode$) & (F[1,1] $scope_mode$))))))))"
+  },
+  "onlyIn,regular,immediately,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (! $post_condition$)) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (! $post_condition$)))))) & ((! $scope_mode$) -> ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (! $post_condition$)) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (! $post_condition$)))))"
+  },
+  "onlyIn,regular,never,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)))))) & ((! $scope_mode$) -> ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((! ((! $scope_mode$) & (F[1,1] $scope_mode$))) U[0,M] $post_condition$)))))"
+  },
+  "onlyIn,regular,next,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) | ((F[1,1] (! $post_condition$)) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) | ((F[1,1] (! $post_condition$)) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))))))) & ((! $scope_mode$) -> ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) | ((F[1,1] (! $post_condition$)) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) | ((F[1,1] (! $post_condition$)) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))))))"
+  },
+  "onlyIn,regular,null,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))))))) & ((! $scope_mode$) -> ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$))))))"
+  },
+  "onlyIn,regular,until,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (! (((! ((! $stop_condition$) & ((! $post_condition$) | ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $stop_condition$))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (! (((! ((! $stop_condition$) & ((! $post_condition$) | ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $stop_condition$))))))) & ((! $scope_mode$) -> ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] (! (((! ((! $stop_condition$) & ((! $post_condition$) | ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $stop_condition$))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> (! (((! ((! $stop_condition$) & ((! $post_condition$) | ((! $scope_mode$) & (F[1,1] $scope_mode$))))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))) U[0,M] $stop_condition$))))))"
+  },
+  "onlyIn,regular,within,satisfaction": {
+    "mltlExpanded": "((G[0,M] ((! ($scope_mode$ & (F[1,1] (! $scope_mode$)))) | (F[1,1] ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((G[<=$duration$] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$)))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((G[<=$duration$] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$)))))))) & ((! $scope_mode$) -> ((((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (((! $regular_condition$) & ((F[1,1] $regular_condition$) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$))))) -> ((F[1,1] ((G[<=$duration$] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$)))) & (! ((! $scope_mode$) & (F[1,1] $scope_mode$)))))) & ($regular_condition$ -> ((G[<=$duration$] (! $post_condition$)) | (((! $scope_mode$) & (F[1,1] $scope_mode$)) R[0,M] (! $post_condition$)))))))"
+  }
+}

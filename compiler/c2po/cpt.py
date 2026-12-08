@@ -1471,6 +1471,14 @@ class Context:
         self.bounds: list[SymbolicIntervalVariable] = []
         self.constraints: list[Expression] = []
 
+        # Global simulation constraints (must hold at every time step)
+        self.simulation_constraints: list[Expression] = []
+
+        # Cache of traces produced by simulate (header + rows) for the current
+        # spec. Cleared when a new program is parsed so successive simulates
+        # against the same spec never repeat a valuation.
+        self.simulation_trace_cache: list[list[list[str]]] = []
+
         # Statistics
         self.stats: stats.Stats = stats.Stats()
 
@@ -1522,6 +1530,8 @@ class Context:
         self.binary = bytes()
         self.bounds.clear()
         self.constraints.clear()
+        self.simulation_constraints.clear()
+        self.simulation_trace_cache.clear()
         self.stats = stats.Stats()
         self.trace_length = -1
         self.is_ft = False
@@ -1602,6 +1612,12 @@ class Context:
         new.binary = self.binary
         new.bounds = [cast(SymbolicIntervalVariable, b.deepcopy(new)) for b in self.bounds]
         new.constraints = [c.deepcopy(new) for c in self.constraints]
+        new.simulation_constraints = [
+            c.deepcopy(new) for c in self.simulation_constraints
+        ]
+        new.simulation_trace_cache = [
+            [row[:] for row in trace] for trace in self.simulation_trace_cache
+        ]
         new.stats = self.stats.deepcopy()
         new.trace_length = self.trace_length
         new.is_ft = self.is_ft

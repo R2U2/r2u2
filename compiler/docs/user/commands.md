@@ -1,8 +1,8 @@
 # C2PO Commands Reference
 
-_Auto-generated on 2026-05-16 by `compiler/scripts/generate_commands_doc.py`._
+_Auto-generated on 2026-12-03 by `compiler/scripts/generate_commands_doc.py`._
 
-Total commands: **63**
+Total commands: **67**
 
 ## Source: `assemble.py`
 
@@ -130,6 +130,7 @@ usage: desugar [-h]
 - `resolve_enum_references`
 - `resolve_struct_accesses`
 - `resolve_array_accesses`
+- `cast_bool_ops_in_numerical_set_aggregation`
 - `unroll_set_aggregation`
 - `resolve_struct_accesses`
 - `unroll_array_accesses`
@@ -178,6 +179,18 @@ usage: help [-h]
 ```
 
 No options.
+
+### `load_plugin`
+
+Load a plugin module that registers additional commands
+
+```text
+usage: load_plugin [-h] plugin
+```
+
+#### Options
+
+- `plugin` (required, type: `str`, default: none) - Dotted module name importable from the Python path, or a path to a .py file or package directory (relative paths in scripts are resolved from the script's directory)
 
 ### `print_c2po`
 
@@ -337,6 +350,16 @@ No options.
 
 ## Source: `desugar.py`
 
+### `cast_bool_ops_in_numerical_set_aggregation`
+
+Casts Boolean operators in the argument of numerical set aggregations (`forexactly`, `foratleast`, `foratmost`) to their bitwise variants.
+
+```text
+usage: cast_bool_ops_in_numerical_set_aggregation [-h]
+```
+
+No options.
+
 ### `convert_function_calls_to_structs`
 
 Converts each function call in `program` that corresponds to a struct instantiation to a `cpt.Struct`.
@@ -426,14 +449,13 @@ Optimize the program via EQSat
 ```text
 usage: optimize_eqsat [-h] [--extraction-method {greedy,ilp}] [--associative | --no-associative]
                       [--commutative | --no-commutative] [--multi-arity | --no-multi-arity]
-                      [--const-folding | --no-const-folding] [--extended | --no-extended]
-                      [--temporal | --no-temporal] [--egglog-max-time EGGLOG_MAX_TIME]
-                      [--egglog-max-memory EGGLOG_MAX_MEMORY] [--egglog-bin EGGLOG_BIN]
-                      [--gurobi-max-time GUROBI_MAX_TIME] [--gurobi-max-memory GUROBI_MAX_MEMORY]
-                      [--num-gurobi-threads NUM_GUROBI_THREADS] [--check-equiv | --no-check-equiv]
-                      [--equiv-smt-encoding-filename EQUIV_SMT_ENCODING_FILENAME] [--theory {uflia,qf_uflia,qf_bv}]
-                      [--smt-max-time SMT_MAX_TIME] [--smt-max-memory SMT_MAX_MEMORY]
-                      [--gurobi-model-filename GUROBI_MODEL_FILENAME]
+                      [--const-folding | --no-const-folding] [--extended | --no-extended] [--temporal | --no-temporal]
+                      [--egglog-max-time EGGLOG_MAX_TIME] [--egglog-max-memory EGGLOG_MAX_MEMORY]
+                      [--egglog-bin EGGLOG_BIN] [--gurobi-max-time GUROBI_MAX_TIME]
+                      [--gurobi-max-memory GUROBI_MAX_MEMORY] [--num-gurobi-threads NUM_GUROBI_THREADS]
+                      [--check-equiv | --no-check-equiv] [--equiv-smt-encoding-filename EQUIV_SMT_ENCODING_FILENAME]
+                      [--theory {uflia,qf_uflia,qf_bv}] [--smt-max-time SMT_MAX_TIME]
+                      [--smt-max-memory SMT_MAX_MEMORY] [--gurobi-model-filename GUROBI_MODEL_FILENAME]
 ```
 
 #### Options
@@ -583,27 +605,6 @@ usage: optimize_rewrites [-h]
 
 No options.
 
-## Source: `sabre.py`
-
-### `generate_sabre_code`
-
-Generate the Sabre code for the program
-
-```text
-usage: generate_sabre_code [-h] [--formula FORMULA] [--word-size {8,16,32,64}] [--nsigs NSIGS]
-                           [--raw-bytes | --no-raw-bytes] [--profile | --no-profile]
-                           output
-```
-
-#### Options
-
-- `output` (required, type: `str`, default: none) - The path to write the Sabre code to. If a directory is provided, the code will be written to a file named after the formula symbol in the directory.
-- `formula` (optional, type: `str`, default: none) - The formula symbol or index to generate the Sabre code for. If not provided, only the first FT formula will be generated.
-- `word-size` (optional, type: `int`, default: `8`, choices: `8, 16, 32, 64`) - The word size to use for the code
-- `nsigs` (optional, type: `int`, default: `-1`) - The number of signals to use for the code. If not provided, the number of signals will be inferred from the formula.
-- `raw-bytes` (optional, type: `bool`, default: `False`) - Whether to use raw bytes mode
-- `profile` (optional, type: `bool`, default: `False`) - Whether to profile the code
-
 ## Source: `sat.py`
 
 ### `check_equiv`
@@ -734,6 +735,45 @@ usage: write_prefix [-h] filename
 #### Options
 
 - `filename` (required, type: `str`, default: none) - The filename to write the prefix representation to
+
+## Source: `simulate.py`
+
+### `add_constraint`
+
+Add a global simulation constraint (C2PO bool expression). All constraints must hold at every time step of subsequent simulate calls
+
+```text
+usage: add_constraint [-h] expression
+```
+
+#### Options
+
+- `expression` (required, type: `str`, default: none) - Constraint expression in quotes, e.g. "x > 5"
+
+### `clear_simulation_cache`
+
+Clear the simulation trace cache, allowing previously generated traces to be repeated
+
+```text
+usage: clear_simulation_cache [-h]
+```
+
+No options.
+
+### `simulate`
+
+Simulate a program and generate a CSV trace (satisfy/violate modes require the z3 Python package)
+
+```text
+usage: simulate [-h] [--len LEN] [--output OUTPUT] [--print | --no-print] {satisfy,violate,random}
+```
+
+#### Options
+
+- `mode` (required, type: `str`, default: none, choices: `satisfy, violate, random`) - Simulation mode: satisfy generates a satisfying trace, violate a violating trace, random unconstrained values
+- `len` (optional, type: `int`, default: `-1`) - Trace length. If negative, uses the maximum worst-case propagation delay plus one
+- `output` (optional, type: `str`, default: none) - Path to write the generated CSV trace
+- `print` (optional, type: `bool`, default: `True`) - Print the generated trace to the console
 
 ## Source: `trace.py`
 

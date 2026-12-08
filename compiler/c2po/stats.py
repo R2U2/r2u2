@@ -1,4 +1,5 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import Any
 
 STATS_FORMAT_MAP: dict[str, str] = {
     "F": "spec_filename",
@@ -35,8 +36,28 @@ STATS_FORMAT_MAP: dict[str, str] = {
     "r2u2min": "r2u2_min_runtime",
     "r2u2max": "r2u2_max_runtime",
     "r2u2status": "r2u2_status",
-    "sabrebytes": "sabre_total_bytes",
 }
+
+# Defaults for statistics registered at runtime (e.g., by plugins) via `register_stat`. These are
+# stored in `Stats.extra` rather than as dataclass fields.
+EXTRA_STAT_DEFAULTS: dict[str, Any] = {}
+
+
+def register_stat(format_key: str, name: str, default: Any) -> None:
+    """Register an additional statistic so that it can be set with `Stats.set_stat` and printed
+    with `print_stats` as `%<format_key>`. Intended for plugins.
+
+    Raises:
+        ValueError: If `format_key` or `name` is already in use.
+    """
+    if format_key in STATS_FORMAT_MAP:
+        if STATS_FORMAT_MAP[format_key] == name and name in EXTRA_STAT_DEFAULTS:
+            return  # re-registering the same stat (e.g., plugin loaded twice) is a no-op
+        raise ValueError(f"stat format key '%{format_key}' is already registered")
+    if name in Stats.__dataclass_fields__ or name in EXTRA_STAT_DEFAULTS:
+        raise ValueError(f"stat '{name}' is already registered")
+    STATS_FORMAT_MAP[format_key] = name
+    EXTRA_STAT_DEFAULTS[name] = default
 
 @dataclass
 class Stats:
@@ -85,7 +106,7 @@ class Stats:
     r2u2_max_runtime: float = 0.0
     r2u2_status: str = "ok"
 
-    sabre_total_bytes: int = 0
+    extra: dict[str, Any] = field(default_factory=dict)
 
     def set_spec_filename(self, filename: str) -> None:
         """Sets the specification filename of the statistics."""
@@ -98,10 +119,24 @@ class Stats:
         self.smt_solver_result = "none"
         self.smt_num_calls = 0
 
+    def get_stat(self, name: str) -> Any:
+        """Returns the value of the statistic `name`, including those registered with `register_stat`."""
+        if name in EXTRA_STAT_DEFAULTS:
+            return self.extra.get(name, EXTRA_STAT_DEFAULTS[name])
+        return getattr(self, name)
+
+    def set_stat(self, name: str, value: Any) -> None:
+        """Sets the value of a statistic registered with `register_stat`."""
+        if name not in EXTRA_STAT_DEFAULTS:
+            raise KeyError(f"stat '{name}' is not registered")
+        self.extra[name] = value
+
     def format(self, format_str: str) -> str:
         """Formats the statistics according to the format string."""
-        for key, value in STATS_FORMAT_MAP.items():
-            format_str = format_str.replace(f"%{key}", str(getattr(self, value)))
+        # Replace longer keys first so that a key that is a prefix of another (e.g., %asmtl and
+        # %asmtltemp) never clobbers it.
+        for key in sorted(STATS_FORMAT_MAP, key=len, reverse=True):
+            format_str = format_str.replace(f"%{key}", str(self.get_stat(STATS_FORMAT_MAP[key])))
         format_str = format_str.replace("\\n", "\n")
         format_str = format_str.replace("\\\"", "\"")
         format_str = format_str.replace("\\t", "\t")
@@ -152,4 +187,5 @@ class Stats:
             r2u2_min_runtime=self.r2u2_min_runtime,
             r2u2_max_runtime=self.r2u2_max_runtime,
             r2u2_status=self.r2u2_status,
+            extra=dict(self.extra),
         )

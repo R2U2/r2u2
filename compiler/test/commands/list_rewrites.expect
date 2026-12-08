@@ -1,0 +1,24 @@
+not_true             !true = false
+not_false            !false = true
+not_not              !!p = p
+not_global_not       !(G[l,u](!p)) = F[l,u]p
+not_future_not       !(F[l,u](!p)) = G[l,u]p
+equal_bool_lhs       (true == p) = p and (false == p) = !p
+equal_bool_rhs       (p == true) = p and (p == false) = !p
+global_zero          G[0,0]p = p
+global_true          G[l,u]true = true
+global_global        G[l1,u1](G[l2,u2]p) = G[l1+l2,u1+u2]p
+global_point_future  G[a,a](F[l,u]p) = F[l+a,u+a]p
+global_future_point  G[l,u](F[a,a]p) = G[l+a,u+a]p
+future_zero          F[0,0]p = p
+future_false         F[l,u]false = false
+future_future        F[l1,u1](F[l2,u2]p) = F[l1+l2,u1+u2]p
+future_point_global  F[a,a](G[l,u]p) = G[l+a,u+a]p
+future_global_point  F[l,u](G[a,a]p) = F[l+a,u+a]p
+and_global_merge     G[l1,u1]p && G[l2,u2]p = G[min(l1,l2),max(u1,u2)]p, if the intervals overlap or are adjacent
+and_global_factor    G[l1,u1]p && G[l2,u2]q = G[l3,u3](G[l1-l3,u1-u3]p && G[l2-l3,u2-u3]q), where l3 = min(l1,l2) and u3 = l3+min(u1-l1,u2-l2)
+and_future_merge     F[l1,u1]p && F[l2,u2]p = F[l2,u2]p, if [l2,u2] is contained in [l1,u1]
+and_until_merge      (p U[l,u1] q) && (r U[l,u2] q) = (p && r) U[l,min(u1,u2)] q
+or_future_merge      F[l1,u1]p || F[l2,u2]p = F[min(l1,l2),max(u1,u2)]p, if the intervals overlap or are adjacent
+or_future_factor     F[l1,u1]p || F[l2,u2]q = F[l3,u3](F[l1-l3,u1-u3]p || F[l2-l3,u2-u3]q), where l3 = min(l1,l2) and u3 = l3+min(u1-l1,u2-l2)
+or_global_merge      G[l1,u1]p || G[l2,u2]p = G[l2,u2]p, if [l2,u2] is contained in [l1,u1]

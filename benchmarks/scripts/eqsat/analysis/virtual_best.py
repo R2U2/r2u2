@@ -9,7 +9,6 @@ by source JSON basename:
   - scq -> virtual_best_scq.json
   - num-tl-instructions -> virtual_best_num_tl_instructions.json
   - num-tl-temporal-instructions -> virtual_best_num_tl_temporal_instructions.json
-  - sabre-total-bytes -> virtual_best_sabre_total_bytes.json
 
 Default output directory is RESULTS_DIR. ``control.json`` must exist to define
 the baseline; any of the run JSONs may be absent—virtual-best is computed from
@@ -39,7 +38,6 @@ VIRTUAL_BEST_METRIC_TO_BASENAME = {
     "scq": "virtual_best_scq.json",
     "num-tl-instructions": "virtual_best_num_tl_instructions.json",
     "num-tl-temporal-instructions": "virtual_best_num_tl_temporal_instructions.json",
-    "sabre-total-bytes": "virtual_best_sabre_total_bytes.json",
 }
 
 # Avoid repeating the same missing-file line when this module computes several metrics in one run.
