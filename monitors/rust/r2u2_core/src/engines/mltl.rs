@@ -758,6 +758,13 @@ fn since_operator(ready_op0: r2u2_bool, value_op0: r2u2_verdict, ready_op1: r2u2
                 }
             }
             if ready_op0 && !value_op0.truth {
+                if queue_ctrl.temporal_block.edge.truth
+                    && value_op0.time > queue_ctrl.temporal_block.edge.time
+                {
+                    #[cfg(any(feature = "debug_print_semihosting", feature = "debug_print_std"))]
+                    debug_print!("Left Op False after edge; invalidating Since edge");
+                    queue_ctrl.temporal_block.edge.truth = false;
+                }
                 queue_ctrl.next_time = value_op1.time.saturating_add(1);
                 if value_op1.time >= queue_ctrl.temporal_block.previous.time.saturating_sub(queue_ctrl.temporal_block.lower_bound){
                     verdict.time = value_op1.time.saturating_add(queue_ctrl.temporal_block.lower_bound);
@@ -972,6 +979,13 @@ fn trigger_operator(ready_op0: r2u2_bool, value_op0: r2u2_verdict, ready_op1: r2
                 }
             }
             if ready_op0 && value_op0.truth {
+                if queue_ctrl.temporal_block.edge.truth
+                    && value_op0.time > queue_ctrl.temporal_block.edge.time
+                {
+                    #[cfg(any(feature = "debug_print_semihosting", feature = "debug_print_std"))]
+                    debug_print!("Left Op True after edge; invalidating Trigger edge");
+                    queue_ctrl.temporal_block.edge.truth = false;
+                }
                 queue_ctrl.next_time = value_op1.time.saturating_add(1);
                 if value_op1.time >= queue_ctrl.temporal_block.previous.time.saturating_sub(queue_ctrl.temporal_block.lower_bound){
                     verdict.time = value_op1.time.saturating_add(queue_ctrl.temporal_block.lower_bound);
