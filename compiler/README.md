@@ -65,6 +65,24 @@ To start the REPL:
 
 The prompt is `c2po>`. Type `help` for available commands, or `exit` to quit.
 
+### Plugins
+
+A plugin is a Python module or package that adds commands to C2PO when it is imported. Load one
+with `--plugin` (in any mode, and repeatable) or with the `load_plugin` command in a script or the
+REPL. Either form accepts a dotted module name on the Python path, or a path to a `.py` file or a
+package directory:
+
+    python3 c2po.py --plugin path/to/my_plugin --script spec.cmd
+
+    c2po> load_plugin path/to/my_plugin.py
+
+To add commands, the plugin builds `c2po.command.Command` objects and passes them to
+`c2po.command.CommandRegistry.register`. It can also add statistics for `print_stats` with
+`c2po.stats.register_stat`, then set them with `context.stats.set_stat`. See
+`docs/user/plugins.md` for a guide with a worked example, and
+`test/commands/plugins/example_plugin.py` for a minimal example. For a full plugin, see
+[SABRe](https://github.com/cgjohannsen/sabre), which generates bitwise C monitors.
+
 ## Input Files
 
 C2PO supports input files written in its custom input language and in the MLTL standard format.

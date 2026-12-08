@@ -307,6 +307,10 @@
         {
             "script": "commands/generate_map_array.cmd",
             "output": "commands/generate_map_array.expect"
+        },
+        {
+            "script": "commands/load_plugin.cmd",
+            "output": "commands/load_plugin.expect"
         }
     ],
     "serialize": [

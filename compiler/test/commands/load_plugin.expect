@@ -1,0 +1,5 @@
+load_plugin: error: plugin not found: plugins/missing_plugin.py
+count before load: %examplecount
+hello, world
+hello, again
+count: 2

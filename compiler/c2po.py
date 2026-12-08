@@ -2,6 +2,7 @@ import argparse
 import sys
 import tempfile
 import c2po.main
+import c2po.command
 import c2po.log
 import c2po.sat
 
@@ -11,6 +12,13 @@ parser.add_argument(
     action="version",
     version=f"C2PO v{c2po.log.VERSION}",
     help="print version and exit",
+)
+parser.add_argument(
+    "--plugin",
+    action="append",
+    default=[],
+    metavar="PLUGIN",
+    help="load a plugin (module name, .py file, or package directory) before running; may be repeated",
 )
 parser.add_argument(
     "-s",
@@ -242,6 +250,11 @@ parser.add_argument(
 )
 
 args = parser.parse_args()
+
+for plugin in args.plugin:
+    plugin_return_code = c2po.command.load_plugin(plugin)
+    if plugin_return_code.is_error():
+        sys.exit(plugin_return_code.value)
 
 if args.script:
     return_code = c2po.main.script(args.script)

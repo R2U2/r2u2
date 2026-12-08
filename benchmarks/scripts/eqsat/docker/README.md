@@ -202,7 +202,6 @@ Fields inside the nested object include:
 - `num-eclasses`, `num-enodes`: e-graph shape after EqSat (control runs typically report `0` because EqSat is not invoked).
 - `gurobi-status`, `gurobi-encoding-time`, `gurobi-solving-time`: Gurobi ILP extraction phase when used; status strings mirror the compiler (for example `"ok"`, or substrings such as `"timeout"` / `"memout"` for resource limits; encoding failures may be reported on the encoding step—see `benchmarks/scripts/eqsat/analysis/report_results.py` for how counts are bucketed).
 - `num-tl-temporal-instructions`, `num-tl-instructions`: counts from the R2U2 assembly after `assemble` (and related steps).
-- `sabre-total-bytes`: size in bytes of the generated SABRe monitor code (`generate_sabre_code`).
 
 ## Proving the Rewrites Correct
 
