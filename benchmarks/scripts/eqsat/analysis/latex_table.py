@@ -181,15 +181,12 @@ MAIN_ASCII_SUBHEADERS = (
     "# >0%",
     "avg",
     "med",
-    "avg",
-    "med",
 )
 
 MAIN_ASCII_GROUPS = [
     ("memdag", 3),
     ("Δ vs baseline", 5),
     ("r2u2 instr", 2),
-    ("sabre", 2),
 ]
 
 TIMING_ASCII_SUBHEADERS = ("", "avg (MO)", "avg (TO)", "avg")
@@ -298,8 +295,6 @@ def write_latex_tables(
     ctrl_scq_med = median_metric(control_map, "scq")
     ctrl_instr_avg = mean_metric(control_map, "num-tl-instructions")
     ctrl_instr_med = median_metric(control_map, "num-tl-instructions")
-    ctrl_sabre_avg = mean_metric(control_map, "sabre-total-bytes")
-    ctrl_sabre_med = median_metric(control_map, "sabre-total-bytes")
     ctrl_unique = unique_scq_wins.get("control.json", 0)
     (
         ctrl_reduction_avg,
@@ -323,8 +318,6 @@ def write_latex_tables(
             str(ctrl_reduction_neg),
             fmt_latex_diff(ctrl_instr_avg),
             fmt_latex_median(ctrl_instr_med),
-            fmt_latex_diff(ctrl_sabre_avg),
-            fmt_latex_median(ctrl_sabre_med),
         ]
     )
 
@@ -352,18 +345,11 @@ def write_latex_tables(
             if basename == VIRTUAL_BEST_BASENAME
             else var_map
         )
-        sabre_map = (
-            virtual_best_by_metric.get("sabre-total-bytes", var_map)
-            if basename == VIRTUAL_BEST_BASENAME
-            else var_map
-        )
 
         avg_scq = mean_metric(scq_map, "scq")
         med_scq = median_metric(scq_map, "scq")
         avg_instr = mean_metric(instr_map, "num-tl-instructions")
         med_instr = median_metric(instr_map, "num-tl-instructions")
-        avg_sabre = mean_metric(sabre_map, "sabre-total-bytes")
-        med_sabre = median_metric(sabre_map, "sabre-total-bytes")
         n_unique: str | int = unique_scq_wins.get(basename, 0)
         if basename == VIRTUAL_BEST_BASENAME:
             n_unique = "N/A"
@@ -384,8 +370,6 @@ def write_latex_tables(
                 str(n_negative),
                 fmt_latex_diff(avg_instr),
                 fmt_latex_median(med_instr),
-                fmt_latex_diff(avg_sabre),
-                fmt_latex_median(med_sabre),
             ]
         )
 
@@ -399,17 +383,16 @@ def write_latex_tables(
             timing_rows.append([method, egglog_str, gurobi_str, par2_str])
 
     lines: list[str] = [
-        r"\begin{tabular}{|l|c|c|c|c|c|c|c|c|c|c|c|c|}",
+        r"\begin{tabular}{|l|c|c|c|c|c|c|c|c|c|c|}",
         r"\hline",
         (
             r"\multirow{2}{*}{\textbf{Method}} & "
             r"\multicolumn{3}{c|}{\textbf{\memdag}} & "
             r"\multicolumn{5}{c|}{\textbf{$\Delta$ \memdag{} vs Baseline}} & "
-            r"\multicolumn{2}{c|}{\textbf{\# \rruu Instr.}} & "
-            r"\multicolumn{2}{c|}{\textbf{\# \sabre Bytes}} \\"
+            r"\multicolumn{2}{c|}{\textbf{\# \rruu Instr.}} \\"
         ),
-        r"\cline{2-13}",
-        r"& \textbf{avg} & \textbf{median} & \textbf{\# min} & \textbf{avg \%} & \textbf{avg \% $>0\%$} & \textbf{\# $<0\%$} & \textbf{\# $=0\%$} & \textbf{\# $>0\%$} & \textbf{avg} & \textbf{median} & \textbf{avg} & \textbf{median} \\",
+        r"\cline{2-11}",
+        r"& \textbf{avg} & \textbf{median} & \textbf{\# min} & \textbf{avg \%} & \textbf{avg \% $>0\%$} & \textbf{\# $<0\%$} & \textbf{\# $=0\%$} & \textbf{\# $>0\%$} & \textbf{avg} & \textbf{median} \\",
         r"\hline",
         r"\hline",
     ]

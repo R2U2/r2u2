@@ -29,7 +29,6 @@ from c2po import (
     r2u2, # noqa: F401
     trace, # noqa: F401
     map, # noqa: F401
-    sabre, # noqa: F401
     simulate, # noqa: F401
 )
 
@@ -104,8 +103,6 @@ class CommandConsole(code.InteractiveConsole):
         super().__init__(filename=filename)
         self.program: cpt.Program = cpt.Program.dummy()
         self.context: cpt.Context = cpt.Context()
-        self.commands = command.CommandRegistry.commands
-        self.command_dict = {command.name: command for command in self.commands}
         self.return_code = command.ReturnCode.SUCCESS
         self.state_stack: list[tuple[cpt.Program, cpt.Context]] = []
 
@@ -147,12 +144,15 @@ class CommandConsole(code.InteractiveConsole):
                 return False
             self.pop_state()
             return False
-        elif command_name not in self.command_dict:
+
+        # Look commands up in the registry on every line so that commands registered by
+        # `load_plugin` are available immediately.
+        maybe_command = command.CommandRegistry.get(command_name)
+        if maybe_command is None:
             log.error(f"unknown command: {command_name}\nUse 'help' to see all available commands.")
             self.set_return_code(command.ReturnCode.UNKNOWN_COMMAND)
             return False
-
-        cur_command = self.command_dict[command_name]
+        cur_command = maybe_command
 
         try:
             # Parse the command arguments (for validation and --help) and add the global options
@@ -326,7 +326,7 @@ def cli(
                   f"--{'no-' if not enable_eqsat_associative else ''}associative " \
                   f"--{'no-' if not enable_eqsat_commutative else ''}commutative " \
                   f"--{'no-' if not enable_eqsat_multi_arity else ''}multi-arity " \
-                  f"--{'no-' if not enable_eqsat_temporal else ''}temporal" \
+                  f"--{'no-' if not enable_eqsat_temporal else ''}temporal " \
                   f"{f'--egglog-bin {egglog_path}' if egglog_path else ''} " \
                   f"{f'--smt-solver-path {smt_solver_path}' if smt_solver_path else ''}"
         script_lines.append(cmd)

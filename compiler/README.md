@@ -16,6 +16,9 @@ systems, this can be done via `sudo apt-get install z3`. You can use any SMTLIB2
 setting the executable path via the `--smt-solver` option. For example, using
 [Yices2](https://yices.csl.sri.com/) instead, you can set `--smt-solver path/to/yices-smt2`.
 
+To enable simulation (`simulate satisfy` / `simulate violate`), install the Z3 Python package via 
+`pip install z3-solver` (`simulate random` does not require Z3).
+
 ## Usage
 
 C2PO is invoked through `c2po.py` in one of three modes: CLI, script, or interactive.
@@ -62,6 +65,24 @@ To start the REPL:
 
 The prompt is `c2po>`. Type `help` for available commands, or `exit` to quit.
 
+### Plugins
+
+A plugin is a Python module or package that adds commands to C2PO when it is imported. Load one
+with `--plugin` (in any mode, and repeatable) or with the `load_plugin` command in a script or the
+REPL. Either form accepts a dotted module name on the Python path, or a path to a `.py` file or a
+package directory:
+
+    python3 c2po.py --plugin path/to/my_plugin --script spec.cmd
+
+    c2po> load_plugin path/to/my_plugin.py
+
+To add commands, the plugin builds `c2po.command.Command` objects and passes them to
+`c2po.command.CommandRegistry.register`. It can also add statistics for `print_stats` with
+`c2po.stats.register_stat`, then set them with `context.stats.set_stat`. See
+`docs/user/plugins.md` for a guide with a worked example, and
+`test/commands/plugins/example_plugin.py` for a minimal example. For a full plugin, see
+[SABRe](https://github.com/cgjohannsen/sabre), which generates bitwise C monitors.
+
 ## Input Files
 
 C2PO supports input files written in its custom input language and in the MLTL standard format.
@@ -99,7 +120,8 @@ See `../examples/cav.csv` for an example.
 ## Advanced Features
 
 These features are optional. Satisfiability and equivalence checking need an SMTLIB2 solver
-(typically Z3); equality saturation needs egglog. See [Requirements](#requirements).
+(typically Z3); simulation (`satisfy` / `violate`) needs the Z3 Python package (`z3-solver`);
+equality saturation needs egglog. See [Requirements](#requirements).
 
 ### Satisfiability Checking
 
@@ -129,6 +151,19 @@ computed propagation delay. `write_smt_encoding` dumps the SMT-LIB2 encoding wit
 solver.
 
 See `test/sat/` for more examples.
+
+### Simulation
+
+In script or interactive mode, `simulate` generates a CSV signal trace for a desugared program.
+Modes `satisfy` and `violate` use the Z3 Python API and require `pip install z3-solver`; `random`
+does not.
+
+    parse_c2po test/simulate/sat_true.c2po
+    type_check
+    desugar
+    simulate satisfy --len 3
+
+See `test/simulate/` for more examples.
 
 ### Equality Saturation
 
@@ -185,16 +220,14 @@ Then:
 The same encoding is used to prove rewrite-rule correctness. Rewrite schemas live in
 `scripts/rewrites/rewrites.json`. From `scripts/rewrites/`:
 
-    python3 generate_equiv_files.py rewrites.json equiv/
-    python3 generate_egglog.py equiv rewrites.json ../../c2po/egglog
-    ./generate_smt2_equiv.sh equiv/ smt2/ ../../c2po.py
+    ./prove_rewrites.sh [timeout] [jobs]      # SMT proofs
+    ./generate_egg.sh                         # egglog files for c2po
 
 Each generated `.smt2` file encodes the *negation* of a rewrite's equivalence, so `unsat` means the
-rewrite is valid. Dispatch the proofs with `scripts/prove.sh` (expects `z3` and `cvc5` in `PATH`):
+rewrite is valid (`z3` and `cvc5` must be on `PATH`). Egg files are written to
+`c2po/egglog/rewrites/`.
 
-    ../prove.sh smt2/
-
-See `scripts/rewrites/README.md` for the full workflow.
+See `scripts/README.md` and `scripts/rewrites/README.md`.
 
 ## Testing
 

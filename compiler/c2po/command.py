@@ -1,7 +1,11 @@
 from __future__ import annotations
 import argparse
 import enum
+import importlib
+import pathlib
+import sys
 import traceback
+from types import ModuleType
 from typing import Optional, Callable, Any, TypedDict, Union, NamedTuple, cast
 from c2po import log, cpt, util
 
@@ -309,7 +313,7 @@ class CompositeCommand(Command):
 
 class CommandRegistry:
     """
-    A CommandRegistry is a static registry of valid C2PO commands.
+    A CommandRegistry is a registry of valid C2PO commands.
     Commands are added to the registry by adding them to the set of valid commands.
     """
 
@@ -330,6 +334,14 @@ class CommandRegistry:
         CommandRegistry.commands.append(command)
         CommandRegistry.commands.sort(key=lambda x: x.name)
         return True
+
+    @staticmethod
+    def get(name: str) -> Optional[Command]:
+        """Return the registered command named `name`, or None if there is none."""
+        for command in CommandRegistry.commands:
+            if command.name == name:
+                return command
+        return None
 
 
 def help() -> ReturnCode:
@@ -726,3 +738,72 @@ echo_command = Command(
     guards=[],
 )
 CommandRegistry.register(echo_command)
+
+
+# Plugins loaded so far, keyed by the module's import name.
+loaded_plugins: dict[str, ModuleType] = {}
+
+
+def load_plugin(plugin: str) -> ReturnCode:
+    """Command to load a plugin.
+
+    A plugin is a Python module that, when imported, registers commands with
+    `CommandRegistry.register` (and optionally statistics with `stats.register_stat`). `plugin` is
+    either a dotted module name importable from `sys.path`, or a path to a `.py` file or a package
+    directory. Loading the same plugin more than once is a no-op.
+    """
+    path = pathlib.Path(plugin).expanduser()
+    is_path = path.suffix == ".py" or path.is_dir() or "/" in plugin
+
+    if is_path:
+        path = path.resolve()
+        if not path.exists():
+            log.error(f"plugin not found: {plugin}")
+            return ReturnCode.FILE_NOT_FOUND
+        module_name = path.stem if path.is_file() else path.name
+        # Import by name with the parent directory on sys.path so that imports within a plugin
+        # package work as usual.
+        parent = str(path.parent)
+        if parent not in sys.path:
+            sys.path.insert(0, parent)
+        existing = sys.modules.get(module_name)
+        if existing is not None and existing not in loaded_plugins.values():
+            log.error(f"cannot load plugin '{plugin}': module name '{module_name}' is already in use")
+            return ReturnCode.ERROR
+    else:
+        module_name = plugin
+
+    if module_name in loaded_plugins:
+        return ReturnCode.SUCCESS
+
+    try:
+        module = importlib.import_module(module_name)
+    except ImportError as e:
+        log.error(f"could not import plugin '{plugin}': {e}")
+        return ReturnCode.ERROR
+    except Exception as e:
+        log.internal(f"error while loading plugin '{plugin}': {e}", traceback.format_exc())
+        return ReturnCode.ERROR
+
+    loaded_plugins[module_name] = module
+    log.debug(1, f"loaded plugin '{module_name}' from {getattr(module, '__file__', None)}")
+    return ReturnCode.SUCCESS
+
+
+load_plugin_command = Command(
+    name="load_plugin",
+    description="Load a plugin module that registers additional commands",
+    options=[
+        {
+            "name": "plugin",
+            "description": "Dotted module name importable from the Python path, or a path to a .py file or package directory (relative paths in scripts are resolved from the script's directory)",
+            "required": True,
+            "type": str,
+            "default": None,
+            "choices": None,
+        }
+    ],
+    func=lambda program, context, options: load_plugin(options["plugin"]),
+    guards=[],
+)
+CommandRegistry.register(load_plugin_command)

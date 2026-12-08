@@ -202,18 +202,18 @@ Fields inside the nested object include:
 - `num-eclasses`, `num-enodes`: e-graph shape after EqSat (control runs typically report `0` because EqSat is not invoked).
 - `gurobi-status`, `gurobi-encoding-time`, `gurobi-solving-time`: Gurobi ILP extraction phase when used; status strings mirror the compiler (for example `"ok"`, or substrings such as `"timeout"` / `"memout"` for resource limits; encoding failures may be reported on the encoding step—see `benchmarks/scripts/eqsat/analysis/report_results.py` for how counts are bucketed).
 - `num-tl-temporal-instructions`, `num-tl-instructions`: counts from the R2U2 assembly after `assemble` (and related steps).
-- `sabre-total-bytes`: size in bytes of the generated SABRe monitor code (`generate_sabre_code`).
 
 ## Proving the Rewrites Correct
 
 We provide a utility script that generates a set of SMTLIB2 files for each rewrite such that if the
-SMTLIB2 is unsatisfiable, then the the two formulas in the rewrite are equivalent. The script also
-generates the EggLog encoding from the rewrites automatically. The rewrites can be found in
-`opt/rewrites/rewrites.json`.
+SMTLIB2 is unsatisfiable, then the two formulas in the rewrite are equivalent. A separate script
+generates the EggLog encoding from the rewrites. The rewrites can be found in
+`/opt/compiler/scripts/rewrites/rewrites.json`.
 
 ```bash
-    cd /opt/rewrites
-    ./generate_egglog_and_prove.sh TIMEOUT NUM_CVC5_JOBS
+    cd /opt/compiler/scripts/rewrites
+    ./prove_rewrites.sh TIMEOUT NUM_CVC5_JOBS   # defaults: 60s, 8 jobs
+    ./generate_egg.sh                           # regenerate the EggLog encoding
 ```
 
 Running with `TIMEOUT=600` and `NUM_CVC5_JOBS=24`, 7 formulas were unproven (either `UNKNOWN` or
