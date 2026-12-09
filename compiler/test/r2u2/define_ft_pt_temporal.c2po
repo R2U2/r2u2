@@ -1,0 +1,11 @@
+INPUT
+    a,b: bool;
+
+DEFINE
+    n := a && b;
+
+FTSPEC
+    G[0,2] n;
+
+PTSPEC
+    H[0,2] n;

@@ -868,6 +868,18 @@
         {
             "script": "r2u2/arbiter.cmd",
             "output": "r2u2/arbiter.expect"
+        },
+        {
+            "script": "r2u2/define_ft_pt.cmd",
+            "output": "r2u2/define_ft_pt.expect"
+        },
+        {
+            "script": "r2u2/define_ft_pt_temporal.cmd",
+            "output": "r2u2/define_ft_pt_temporal.expect"
+        },
+        {
+            "script": "r2u2/enum_ft_pt.cmd",
+            "output": "r2u2/enum_ft_pt.expect"
         }
     ],
     "simulate": [
