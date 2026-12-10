@@ -319,6 +319,8 @@ def cli(
     script_lines.append("desugar")
     
     if enable_eqsat:
+        # The eqsat encoding refers to atomics by id, so they must be computed first
+        script_lines.append("compute_atomics")
         cmd = f"optimize_eqsat --egglog-max-time {eqsat_max_time} --egglog-max-memory {eqsat_max_memory} " \
                   f"--num-gurobi-threads {num_gurobi_threads} " \
                   f"--theory {smt_theory} --smt-max-time {smt_max_time} --smt-max-memory {smt_max_memory} " \

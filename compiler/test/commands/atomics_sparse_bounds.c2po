@@ -1,0 +1,8 @@
+INPUT
+    i0, i1: int;
+
+FTSPEC
+    -- eqsat simplifies the left disjunct to false, removing atomic 0 (i0 > 5) after IDs are
+    -- assigned. Only atomic 1 (i1 > 3) remains, so IDs are sparse: R2U2_MAX_ATOMICS must be the
+    -- largest ID + 1 (2), not the number of IDs (1).
+    G[0,1] (((i0 > 5) && !(i0 > 5)) || (i1 > 3));

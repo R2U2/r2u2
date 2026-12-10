@@ -1,0 +1,5 @@
+parse_map: error: ../default.map:1: map file does not contain all signals in the program: a, a, a, a, a, a
+(G[0,2] (a0 & (! a1)))
+(G[0,2] (a0 | (! a0)))
+(G[0,2] (a24 & (! a0)))
+(G[0,2] (a24 | (! a24)))

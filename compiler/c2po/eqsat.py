@@ -9,7 +9,7 @@ import tempfile
 import json
 import signal
 from typing import cast, Any, Optional
-from c2po import cpt, log, util, types, sat, command, parse_egglog_output
+from c2po import cpt, log, util, types, sat, command, parse_egglog_output, type_check
 
 try:
     from c2po import egraph
@@ -269,7 +269,7 @@ def write_eqsat_encoding(program: cpt.Program, context: cpt.Context, options: di
     def write_egglog(formula: cpt.Formula, location: pathlib.Path, output_is_dir: bool) -> command.ReturnCode:
         egglog_encoding = to_egglog(formula.get_expr(), context, options)
         if egglog_encoding is None:
-            log.error(f"failed to write egglog encoding for {formula.symbol}", formula.loc)
+            log.error(f"failed to write egglog encoding for formula{cpt.spec_label(formula)}", formula.loc)
             return command.ReturnCode.ERROR
         egglog_path = location / f"{formula.symbol}.eqsat.egglog" if output_is_dir else location
         with open(egglog_path, "w") as f:
@@ -295,7 +295,12 @@ def write_eqsat_encoding(program: cpt.Program, context: cpt.Context, options: di
         elif isinstance(formula, cpt.Contract):
             log.error(f"formula {options['formula']} is a contract")
             return command.ReturnCode.ERROR
-        return write_egglog(formula, location, output_is_dir)   
+        elif cpt.is_past_time_spec(program, formula):
+            log.error(f"formula {options['formula']} is past-time; only future-time formulas can be encoded to egglog", formula.loc)
+            return command.ReturnCode.ERROR
+        return write_egglog(formula, location, output_is_dir)
+
+    cpt.warn_past_time_specs_ignored(program.pt_spec_set, "only future-time formulas are considered in egglog encoding")
 
     if len(program.ft_spec_set.get_specs()) > 1:
         output_is_dir = True
@@ -305,7 +310,7 @@ def write_eqsat_encoding(program: cpt.Program, context: cpt.Context, options: di
 
     for formula in program.ft_spec_set.get_specs():
         if isinstance(formula, cpt.Contract):
-            log.debug(2, f"found contract {formula.symbol}, skipping")
+            log.debug(2, f"found contract{cpt.spec_label(formula)}, skipping", formula.loc)
             continue
         result = write_egglog(formula, location, output_is_dir)
         if result != command.ReturnCode.SUCCESS:
@@ -426,6 +431,14 @@ def optimize_eqsat(program: cpt.Program, context: cpt.Context, options: dict[str
     """
     status = True
 
+    # Atomics in the optimized formulas resolve to nodes of the FT spec set. This shares atomics
+    # across FT formulas but never with the PT spec set, which later passes require.
+    ft_atomic_exprs = cpt.get_atomic_exprs(program.ft_spec_set, context)
+
+    cpt.warn_past_time_specs_ignored(
+        program.pt_spec_set, "only future-time formulas are considered in eqsat"
+    )
+
     for formula in program.ft_spec_set.get_specs():
         if isinstance(formula, cpt.Contract):
             log.warning("found contract, skipping")
@@ -438,7 +451,7 @@ def optimize_eqsat(program: cpt.Program, context: cpt.Context, options: dict[str
 
         egglog_encoding = to_egglog(formula.get_expr(), context, options)
         if egglog_encoding is None:
-            log.error(f"failed to generate egglog encoding for {formula.symbol}", formula.loc)
+            log.error(f"failed to generate egglog encoding for formula{cpt.spec_label(formula)}", formula.loc)
             return command.ReturnCode.ERROR
 
         old = formula.get_expr()
@@ -456,7 +469,7 @@ def optimize_eqsat(program: cpt.Program, context: cpt.Context, options: dict[str
         elif status == "memout":
             return command.ReturnCode.SUCCESS
         elif status != "ok":
-            log.warning(f"eqsat failed for {formula.symbol}, skipping")
+            log.warning(f"eqsat failed for formula{cpt.spec_label(formula)}, skipping", formula.loc)
             continue
 
         if "nodes" not in json_output or "class_data" not in json_output:
@@ -524,9 +537,10 @@ def optimize_eqsat(program: cpt.Program, context: cpt.Context, options: dict[str
                 )
                 if egraph_instance is None:
                     log.error(
-                        f"failed to generate EGraph for {formula.symbol}", formula.loc
+                        f"failed to generate EGraph for formula{cpt.spec_label(formula)}", formula.loc
                     )
                     return command.ReturnCode.ERROR
+                egraph_instance.atomic_exprs = ft_atomic_exprs
             except TimeoutError:
                 context.stats.eqsat_gurobi_solver_status = "encoding_timeout"
                 return command.ReturnCode.SUCCESS
@@ -560,11 +574,14 @@ def optimize_eqsat(program: cpt.Program, context: cpt.Context, options: dict[str
             elif egraph_instance.gurobi_status != "ok":
                 return command.ReturnCode.ERROR
         else:
-            new = parse_egglog_output.parse(str(egglog_output), context, options)
+            # Only FT formulas are optimized, so the output is type checked as future-time
+            new = parse_egglog_output.parse(
+                str(egglog_output), context, options, old, type_check.TimeMode.FUTURE, ft_atomic_exprs
+            )
 
         log.debug(2, f"eqsat result: {repr(new)}")
         if new is None:
-            log.error(f"failed to extract expression for {formula.symbol}", formula.loc)
+            log.error(f"failed to extract expression for formula{cpt.spec_label(formula)}", formula.loc)
             return command.ReturnCode.ERROR
 
         # If equivalence checking is disabled, we can just replace the old expression with the new one

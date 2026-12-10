@@ -1,0 +1,3 @@
+check_equiv: warning: pt_skipped.c2po:12: ignoring past-time formula 'ptl'; only future-time formulas are considered in equivalence checking
+write_smt_encoding: error: pt_skipped.c2po:12: formula 'ptl' is past-time; only future-time formulas can be encoded to SMT
+not-equiv

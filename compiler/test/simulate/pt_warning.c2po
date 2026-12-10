@@ -1,0 +1,10 @@
+INPUT
+    a: bool;
+    b: bool;
+
+FTSPEC
+    a;
+
+PTSPEC
+    H[0,1] b;
+    pt_label: O[0,1] !b;

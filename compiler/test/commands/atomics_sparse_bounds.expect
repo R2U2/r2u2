@@ -1,0 +1,49 @@
+BZ b0  iload  9 0
+BZ b1  iconst 3 0
+BZ b2  igt    0 1
+BZ b3  store  2 1
+TL n0  load   a1
+TL n1  or     False n0
+TL n2  release False n1
+TL n3  return n2 0
+CG TL SCQ q0 |1|
+CG TL SCQ q1 |1|
+CG TL SCQ q2 |1|
+CG TL SCQ q3 |1|
+CG TL TEMP q2 [0, 1]
+F __f0__ 0
+1
+#ifndef R2U2_BOUNDS_H
+#define R2U2_BOUNDS_H
+// Size of string arena, in bytes, for auxiliary output. Only reserved if R2U2_AUX_STRING_SPECS feature is enabled.
+#define R2U2_MAX_AUX_BYTES 7
+
+// Maximum number of formulas being monitored. Only reserved if R2U2_AUX_STRING_SPECS feature is enabled.
+#define R2U2_AUX_MAX_FORMULAS 1
+
+// Maximum number of assume-guarantee contracts being monitored. Only reserved if R2U2_AUX_STRING_SPECS feature is enabled.
+#define R2U2_AUX_MAX_CONTRACTS 1
+
+// Maximum number of input signals
+#define R2U2_MAX_SIGNALS 24
+
+// Maximum number of Booleans passed from the frontend (from the booleanizer or directly loaded atomics) to the temporal logic engine
+#define R2U2_MAX_ATOMICS 2
+
+// Maximum number of booleanizer instructions. Reserved for the booleanizer engine.
+#define R2U2_MAX_BZ_INSTRUCTIONS 4
+
+// Maximum number of temporal logic instructions. Reserved for the temporal logic engine.
+#define R2U2_MAX_TL_INSTRUCTIONS 4
+
+// Maximum number of temporal operators (i.e., F,G,U,R,O,H,T,S)
+#define R2U2_MAX_TEMPORAL_OPERATORS 1
+
+// Maximum number of SCQ slots for both future-time and past-time reasoning
+#define R2U2_MAX_QUEUE_SLOTS 4
+
+// Error value used for float comparisons
+#define R2U2_FLOAT_EPSILON 0.000010
+
+#endif
+

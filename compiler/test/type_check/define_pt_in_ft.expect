@@ -1,0 +1,1 @@
+type_check: error: define_pt_in_ft.c2po:7: mixed-time formulas unsupported, 'm' contains PT operators but is used in FTSPEC

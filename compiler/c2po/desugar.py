@@ -1,23 +1,57 @@
-from typing import Any, cast
+from typing import Any, Optional, cast
 from c2po import cpt, log, command, types
 
 def expand_definitions(program: cpt.Program, context: cpt.Context, options: dict[str, Any]) -> command.ReturnCode:
     """
-    Expands each definition symbol in the definitions and specifications of `program` to its expanded definition. This is essentially macro expansion.
-    Returns a ReturnCode.SUCCESS if successful, ReturnCode.ERROR otherwise.
-    """
-    for expr in [
-        expr
-        for define in context.definitions.values()
-        for expr in cpt.postorder(define, context)
-    ] + [expr for expr in program.postorder(context)]:
-        if not isinstance(expr, cpt.Variable):
-            continue
+    Expands each definition symbol in the definitions and specifications of `program` to its
+    expanded definition. This is essentially macro expansion.
 
-        if expr.symbol in context.definitions:
-            expr.replace(context.definitions[expr.symbol])
-        elif expr.symbol in context.specifications:
-            expr.replace(context.specifications[expr.symbol].get_expr())
+    The FT and PT specification sets are expanded in separate passes: FT uses the definition
+    expressions directly, PT uses deep copies of them. Later passes (CSE, SCQ sizing, assembly)
+    assume no expression node is shared between FT and PT, so a definition used in both must not
+    expand to the same object (see issue #71). Sharing within a single
+    set is preserved. Returns a ReturnCode.SUCCESS if successful, ReturnCode.ERROR otherwise.
+    """
+    ft_spec_ids = {id(spec) for spec in program.ft_spec_set.get_specs()}
+
+    def expand(exprs: list[cpt.Expression], copy_memo: Optional[dict[int, cpt.Expression]]) -> None:
+        for expr in exprs:
+            if not isinstance(expr, cpt.Variable):
+                continue
+
+            if expr.symbol in context.definitions:
+                new = context.definitions[expr.symbol]
+                needs_copy = copy_memo is not None
+            elif expr.symbol in context.specifications:
+                spec = context.specifications[expr.symbol]
+                new = spec.get_expr()
+                # Referencing a spec from the same set can share it; only an FT spec
+                # referenced from PT must be copied
+                needs_copy = copy_memo is not None and id(spec) in ft_spec_ids
+            else:
+                continue
+
+            if needs_copy:
+                assert copy_memo is not None
+                new = cpt.deepcopy_expr(new, context, copy_memo)
+
+            expr.replace(new)
+
+    # Expand definitions used inside other definitions first, so each definition is fully expanded
+    # before it is substituted (or copied) into a specification
+    expand(
+        [
+            expr
+            for define in context.definitions.values()
+            for expr in cpt.postorder(define, context)
+        ],
+        None,
+    )
+
+    expand(list(cpt.postorder(program.ft_spec_set, context)), None)
+
+    # One memo for the whole PT set, so a definition used several times in PT shares one copy
+    expand(list(cpt.postorder(program.pt_spec_set, context)), {})
 
     log.debug(1, f"post definition expansion:\n{repr(program)}")
     return command.ReturnCode.SUCCESS
@@ -72,17 +106,34 @@ convert_function_calls_to_structs_command = command.Command(
 command.CommandRegistry.register(convert_function_calls_to_structs_command)
 
 def resolve_enum_references(program: cpt.Program, context: cpt.Context, options: dict[str, Any]) -> command.ReturnCode:
-    """Resolves enum references to the underlying member expression."""
+    """
+    Resolves enum references to the underlying member expression.
+
+    As in `expand_definitions`, the FT and PT specification sets are resolved in separate passes so
+    that no member expression object is shared between FT and PT (see issue #71): FT uses the member
+    expressions directly, PT uses deep copies of them.
+    """
     log.debug(1, "Resolving enum references.")
 
-    for expr in program.postorder(context):
-        if not types.is_enum_type(expr.type):
-            continue
+    enum_members = {name for enum in context.enums.values() for name in enum.keys()}
 
-        if  expr.symbol not in [name for enum in context.enums.values() for name in enum.keys()]:
-            continue
+    def resolve(spec_set: cpt.SpecificationSet, copy_memo: Optional[dict[int, cpt.Expression]]) -> None:
+        for expr in cpt.postorder(spec_set, context):
+            if not types.is_enum_type(expr.type):
+                continue
 
-        expr.replace(context.enums[expr.type.symbol][expr.symbol])
+            if expr.symbol not in enum_members:
+                continue
+
+            new = context.enums[expr.type.symbol][expr.symbol]
+            if copy_memo is not None:
+                new = cpt.deepcopy_expr(new, context, copy_memo)
+
+            expr.replace(new)
+
+    resolve(program.ft_spec_set, None)
+    # One memo for the whole PT set, so each member used in PT shares one copy
+    resolve(program.pt_spec_set, {})
 
     log.debug(1, f"Post enum member resolution:\n{repr(program)}")
     return command.ReturnCode.SUCCESS
@@ -487,7 +538,12 @@ def unroll_array_accesses(program: cpt.Program, context: cpt.Context, options: d
                 new = cpt.Operator.LogicalAnd(
                     expr.loc,
                     [
-                        cpt.Operator(expr.loc, expr.operator, [expr.children[0].children[x],expr.children[1].children[x]])
+                        cpt.Operator(
+                            expr.loc,
+                            expr.operator,
+                            [expr.children[0].children[x], expr.children[1].children[x]],
+                            types.BoolType(),
+                        )
                         for x in range(len(expr.children[0].children))
                     ],
                 )

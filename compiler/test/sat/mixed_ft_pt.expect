@@ -1,0 +1,4 @@
+check_sat: warning: sat/mixed_ft_pt.c2po:12: ignoring past-time formula; only future-time formulas are considered in SAT checking
+(false R[0,1] ((a && b) && a)) : sat
+(true U[0,2] ((a && b) || b)) : sat
+program : sat

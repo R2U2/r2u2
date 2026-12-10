@@ -259,6 +259,38 @@
             "output": "type_check/ft_past_ops.expect"
         },
         {
+            "script": "type_check/define_ft_in_ft.cmd",
+            "output": "type_check/define_ft_in_ft.expect"
+        },
+        {
+            "script": "type_check/define_pt_after_ftspec.cmd",
+            "output": "type_check/define_pt_after_ftspec.expect"
+        },
+        {
+            "script": "type_check/define_prop_ft_pt.cmd",
+            "output": "type_check/define_prop_ft_pt.expect"
+        },
+        {
+            "script": "type_check/define_ft_in_pt.cmd",
+            "output": "type_check/define_ft_in_pt.expect"
+        },
+        {
+            "script": "type_check/define_pt_in_ft.cmd",
+            "output": "type_check/define_pt_in_ft.expect"
+        },
+        {
+            "script": "type_check/define_mixed_ft_pt.cmd",
+            "output": "type_check/define_mixed_ft_pt.expect"
+        },
+        {
+            "script": "type_check/spec_ref_ft_in_pt.cmd",
+            "output": "type_check/spec_ref_ft_in_pt.expect"
+        },
+        {
+            "script": "type_check/spec_ref_pt_in_ft.cmd",
+            "output": "type_check/spec_ref_pt_in_ft.expect"
+        },
+        {
             "script": "type_check/mission_m_no_set.cmd",
             "output": "type_check/mission_m_no_set.expect"
         },
@@ -296,6 +328,22 @@
         }
     ],
     "commands": [
+        {
+            "script": "commands/atomics_rerun.cmd",
+            "output": "commands/atomics_rerun.expect"
+        },
+        {
+            "script": "commands/atomics_sparse_bounds.cmd",
+            "output": "commands/atomics_sparse_bounds.expect"
+        },
+        {
+            "script": "commands/atomics_structural.cmd",
+            "output": "commands/atomics_structural.expect"
+        },
+        {
+            "script": "commands/atomics_unmapped.cmd",
+            "output": "commands/atomics_unmapped.expect"
+        },
         {
             "script": "commands/resolve_array_without_expand.cmd",
             "output": "commands/resolve_array_without_expand.expect"
@@ -450,6 +498,18 @@
     ],
     "uflia-sat": [
         {
+            "spec": "sat/mixed_ft_pt.c2po",
+            "options": [
+                "--check-sat",
+                "-c"
+            ],
+            "output": "sat/mixed_ft_pt.expect"
+        },
+        {
+            "script": "sat/pt_skipped.cmd",
+            "output": "sat/pt_skipped.expect"
+        },
+        {
             "script": "sat/sat_1_uflia.cmd",
             "output": "sat/sat_1.expect"
         },
@@ -556,6 +616,82 @@
         {
             "script": "sat/sat_1_qf_uflia.cmd",
             "output": "sat/sat_1.expect"
+        },
+        {
+            "script": "sat/negate_uflia.cmd",
+            "output": "sat/negate_uflia.expect"
+        },
+        {
+            "script": "sat/negate_qf_uflia.cmd",
+            "output": "sat/negate_qf_uflia.expect"
+        },
+        {
+            "script": "sat/enum_range_uflia.cmd",
+            "output": "sat/enum_range_uflia.expect"
+        },
+        {
+            "script": "sat/enum_range_qf_uflia.cmd",
+            "output": "sat/enum_range_qf_uflia.expect"
+        },
+        {
+            "script": "sat/unsupported_type_uflia.cmd",
+            "output": "sat/unsupported_type_uflia.expect"
+        },
+        {
+            "script": "sat/unsupported_type_qf_uflia.cmd",
+            "output": "sat/unsupported_type_qf_uflia.expect"
+        },
+        {
+            "script": "sat/array_eq_uflia.cmd",
+            "output": "sat/array_eq_uflia.expect"
+        },
+        {
+            "script": "sat/array_eq_qf_uflia.cmd",
+            "output": "sat/array_eq_qf_uflia.expect"
+        },
+        {
+            "script": "sat/qf_uflia_len.cmd",
+            "output": "sat/qf_uflia_len.expect"
+        },
+        {
+            "script": "sat/nary_program.cmd",
+            "output": "sat/nary_program.expect"
+        },
+        {
+            "script": "sat/empty_trace_uflia.cmd",
+            "output": "sat/empty_trace_uflia.expect"
+        },
+        {
+            "script": "sat/empty_trace_qf_uflia.cmd",
+            "output": "sat/empty_trace_qf_uflia.expect"
+        },
+        {
+            "script": "sat/empty_trace_cmp_uflia.cmd",
+            "output": "sat/empty_trace_cmp_uflia.expect"
+        },
+        {
+            "script": "sat/empty_trace_cmp_qf_uflia.cmd",
+            "output": "sat/empty_trace_cmp_qf_uflia.expect"
+        },
+        {
+            "script": "sat/release_uflia.cmd",
+            "output": "sat/release_uflia.expect"
+        },
+        {
+            "script": "sat/sat_7_qf_uflia.cmd",
+            "output": "sat/sat_7.expect"
+        },
+        {
+            "script": "sat/unsat_8_qf_uflia.cmd",
+            "output": "sat/unsat_8.expect"
+        },
+        {
+            "script": "sat/unsat_9_qf_uflia.cmd",
+            "output": "sat/unsat_9.expect"
+        },
+        {
+            "script": "sat/release_qf_uflia.cmd",
+            "output": "sat/release_qf_uflia.expect"
         }
     ],
     "qf-bv-sat": [
@@ -622,9 +758,64 @@
         {
             "script": "sat/strict_sat_2_qf_bv.cmd",
             "output": "sat/strict_sat_2.expect"
+        },
+        {
+            "script": "sat/empty_trace_qf_bv.cmd",
+            "output": "sat/empty_trace_qf_bv.expect"
+        },
+        {
+            "script": "sat/sat_7_qf_bv.cmd",
+            "output": "sat/sat_7.expect"
+        },
+        {
+            "script": "sat/unsat_8_qf_bv.cmd",
+            "output": "sat/unsat_8.expect"
+        },
+        {
+            "script": "sat/unsat_9_qf_bv.cmd",
+            "output": "sat/unsat_9.expect"
+        },
+        {
+            "script": "sat/release_qf_bv.cmd",
+            "output": "sat/release_qf_bv.expect"
         }
     ],
     "eqsat-greedy": [
+        {
+            "spec": "eqsat/mixed_ft_pt.c2po",
+            "options": [
+                "--eqsat",
+                "--map",
+                "default.map",
+                "-o",
+                "eqsat/mixed_ft_pt.bin"
+            ],
+            "output": "eqsat/mixed_ft_pt.expect"
+        },
+        {
+            "spec": "eqsat/mixed_ft_pt.c2po",
+            "options": [
+                "--eqsat",
+                "--booleanizer",
+                "--map",
+                "default.map",
+                "-o",
+                "eqsat/mixed_ft_pt.bin"
+            ],
+            "output": "eqsat/mixed_ft_pt_bz.expect"
+        },
+        {
+            "spec": "eqsat/single_atomic.c2po",
+            "options": [
+                "--eqsat",
+                "--booleanizer",
+                "--map",
+                "default.map",
+                "-o",
+                "eqsat/single_atomic.bin"
+            ],
+            "output": "eqsat/single_atomic.expect"
+        },
         {
             "script": "eqsat/and_global_01.cmd",
             "output": "eqsat/and_global_01.expect"
@@ -868,6 +1059,22 @@
         {
             "script": "r2u2/arbiter.cmd",
             "output": "r2u2/arbiter.expect"
+        },
+        {
+            "script": "r2u2/define_ft_pt.cmd",
+            "output": "r2u2/define_ft_pt.expect"
+        },
+        {
+            "script": "r2u2/define_ft_pt_temporal.cmd",
+            "output": "r2u2/define_ft_pt_temporal.expect"
+        },
+        {
+            "script": "r2u2/enum_ft_pt.cmd",
+            "output": "r2u2/enum_ft_pt.expect"
+        },
+        {
+            "script": "r2u2/eqsat_ft_pt.cmd",
+            "output": "r2u2/eqsat_ft_pt.expect"
         }
     ],
     "simulate": [
@@ -892,12 +1099,24 @@
             "output": "simulate/constraint_bool.expect"
         },
         {
+            "script": "simulate/constraint_temporal_after_pt.cmd",
+            "output": "simulate/constraint_temporal_after_pt.expect"
+        },
+        {
             "script": "simulate/trace_cache_distinct.cmd",
             "output": "simulate/trace_cache_distinct.expect"
         },
         {
             "script": "simulate/trace_cache_exhaust.cmd",
             "output": "simulate/trace_cache_exhaust.expect"
+        },
+        {
+            "script": "simulate/negate.cmd",
+            "output": "simulate/negate.expect"
+        },
+        {
+            "script": "simulate/pt_warning.cmd",
+            "output": "simulate/pt_warning.expect"
         }
     ]
 }

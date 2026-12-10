@@ -1,0 +1,11 @@
+ENUM
+    Mode: {Idle, Busy};
+
+INPUT
+    i0: Mode;
+
+FTSPEC
+    i0 == Busy;
+
+PTSPEC
+    i0 == Busy;

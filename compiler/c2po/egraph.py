@@ -258,6 +258,9 @@ class EGraph:
         self.gurobi_enode_vars_ = {}
         self.gurobi_eclass_vars_ = {}
         self.context = context
+        # Map from atomic ID to the expression to use for it when building the extracted
+        # expression. If None, uses the atomics of `original_expr`.
+        self.atomic_exprs: Optional[dict[int, cpt.Expression]] = None
         self.enodes = { n for n in eclasses.values() for n in n }
         self.gurobi_status = "ok"
 
@@ -574,6 +577,15 @@ class EGraph:
         """
         log.debug(2, "building expr")
 
+        # Resolve atomics to nodes of the same spec set, not `context.atomic_id_map`, which also
+        # holds nodes from the other spec set (e.g., the PT copy of a signal also used in FT)
+        atomic_exprs = (
+            self.atomic_exprs
+            if self.atomic_exprs is not None
+            else cpt.get_atomic_exprs(self.original_expr, self.context)
+        )
+        original_exprs = {id(e) for e in cpt.postorder(self.original_expr, self.context)}
+
         def build_expr_recur(enode: ENode) -> cpt.Expression:
             if enode.op == "Bool":
                 return cpt.Constant(log.EMPTY_FILE_LOC, enode.value)
@@ -581,19 +593,18 @@ class EGraph:
                 if not enode.string:
                     raise ValueError("No string for Var")
 
-                expr = None
-                for e, i in self.context.atomic_id_map.items():
-                    if i == int(enode.string.replace('"', "")[1:]):
-                        expr = e
-                        break
+                expr = atomic_exprs.get(int(enode.string.replace('"', "")[1:]))
 
                 if expr is None:
                     raise ValueError(f"No expression found for atomic {enode.string}")
 
-                # Clear the parents since we are building a new expression.
-                # If we keep the old parents, the new expression will have the old expression's
-                # parents, which will cause incorrect sibling relationships during SCQ computation.
-                expr.parents.clear()
+                # Clear the parents from the original expression since we are building a new
+                # expression. If we keep the old parents, the new expression will have the old
+                # expression's parents, which will cause incorrect sibling relationships during SCQ
+                # computation. Parents outside of the original expression (e.g., in other formulas
+                # sharing this node) are kept.
+                for parent in [p for p in expr.parents if id(p) in original_exprs]:
+                    expr.parents.remove(parent)
                 return expr
             elif enode.op == "Not":
                 return cpt.Operator.LogicalNegate(
