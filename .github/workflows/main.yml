@@ -21,7 +21,9 @@ jobs:
 
     - name: Verify r2u2_core
       working-directory: monitors/rust/r2u2_core
-      run: cargo-verus verify -- --rlimit 100 --smt-option smt.random_seed=7
+      run: |
+        cargo update -p vstd --precise 0.0.0-2026-08-09-0044
+        cargo-verus verify --locked -- --rlimit 100 --smt-option smt.random_seed=7
 
   test:
     runs-on: ubuntu-latest
