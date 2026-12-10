@@ -1,0 +1,10 @@
+ENUM
+    State: {Idle: 1, Busy: 2, Done: 4};
+
+INPUT
+    s: State;
+
+FTSPEC
+    s == Done;
+    !((s == Idle) || (s == Busy) || (s == Done));
+    G[0,2] (s != Idle && s != Busy);

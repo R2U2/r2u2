@@ -1,0 +1,3 @@
+check_sat: error: unsupported type 'float' for expression f0
+check_sat: error: unsupported_type.c2po:7: failed to generate SMT encoding for specification
+(i0 > 0) : sat

@@ -438,8 +438,7 @@ def gen_bz_instruction(
         is_int_operator = types.is_integer_type(expr.type)
         expr = cast(cpt.Operator, expr)
 
-        # Special case: cpt.OperatorKind.ARITHMETIC_NEGATE and cpt.OperatorKind.ARITHMETIC_SUBTRACT have the same symbol,
-        # so we need to catch this here
+        # ARITHMETIC_NEGATE has no entry in BZ_OPERATOR_MAP
         if expr.operator is cpt.OperatorKind.ARITHMETIC_NEGATE:
             operator = BZOperator.INEG if is_int_operator else BZOperator.FNEG
         else:
@@ -727,6 +726,26 @@ def gen_assembly(program: cpt.Program, context: cpt.Context) -> Optional[list[In
     # For tracking scq usage across FT and PT
     ft_scqs: int = 0
 
+    # Atomic nodes in the FT and PT sets may share an ID (structurally equal expressions, see
+    # `compute_atomics`), but FT and PT never share nodes. Only the first atomic storing each ID gets
+    # BZ instructions: skip the BZ nodes reachable only from the others, which would compute (and
+    # store) the same values again.
+    stored_aids: set[int] = set()
+    bz_kept: set[int] = set()
+    bz_skipped: set[int] = set()
+    for spec_set in (program.ft_spec_set, program.pt_spec_set):
+        for expr in cpt.postorder(spec_set, context):
+            if not isinstance(expr, cpt.Atomic) or expr not in context.atomic_id_map:
+                continue
+            aid = context.atomic_id_map[expr]
+            subtree = {id(node) for node in cpt.postorder(expr, context)}
+            if aid in stored_aids:
+                bz_skipped |= subtree
+            else:
+                stored_aids.add(aid)
+                bz_kept |= subtree
+    bz_skipped -= bz_kept
+
     log.debug(1, f"generating assembly for program:\n{program}")
 
     for expr in cpt.postorder(program.ft_spec_set, context):
@@ -755,6 +774,8 @@ def gen_assembly(program: cpt.Program, context: cpt.Context) -> Optional[list[In
             continue
 
         if expr.engine == types.R2U2Engine.BOOLEANIZER:
+            if id(expr) in bz_skipped:
+                continue
             bz_instructions[expr] = gen_bz_instruction(expr, context, bz_instructions)
         elif expr.engine == types.R2U2Engine.TEMPORAL_LOGIC:
             new_ft_instruction = gen_ft_instruction(expr, ft_instructions)
@@ -789,6 +810,8 @@ def gen_assembly(program: cpt.Program, context: cpt.Context) -> Optional[list[In
             continue
 
         if expr.engine == types.R2U2Engine.BOOLEANIZER:
+            if id(expr) in bz_skipped:
+                continue
             bz_instructions[expr] = gen_bz_instruction(expr, context, bz_instructions)
         elif expr.engine == types.R2U2Engine.TEMPORAL_LOGIC:
             new_pt_instruction = gen_pt_instruction(expr, pt_instructions, ft_scqs)
@@ -820,7 +843,11 @@ def gen_assembly(program: cpt.Program, context: cpt.Context) -> Optional[list[In
     context.stats.asm_num_tl_instructions = len(ft_instructions) + len(pt_instructions)
     context.stats.asm_num_tl_temporal_instructions = len([i for i in cg_instructions_ordered if isinstance(i, CGInstruction) and i.type == CGType.TEMP])
     context.stats.asm_num_signals = len(context.signals)
-    context.stats.asm_num_atomics = len(context.atomic_id_map)
+    # Count distinct atomic IDs in use: the map may hold several nodes with one ID (e.g., FT and PT
+    # copies of a signal) and entries for nodes no longer in the program
+    context.stats.asm_num_atomics = len({
+        context.atomic_id_map[expr] for expr in program.postorder(context) if expr in context.atomic_id_map
+    })
     context.stats.asm_num_cg_instructions = len(cg_instructions_ordered)
     context.stats.asm_num_scq_instructions = len([i for i in cg_instructions_ordered if isinstance(i, CGInstruction) and i.type == CGType.SCQ])
 
@@ -1153,7 +1180,16 @@ def compute_bounds(program: cpt.Program, context: cpt.Context) -> dict[str, tupl
         (len(i.symbol)) for i in assembly if isinstance(i, AliasInstruction)
     ])
     num_signals = max(context.signal_mapping.values(), default=-1) + 1
-    num_atomics = len(set(context.atomic_id_map.values()))
+    # The monitor indexes its atomic buffer by atomic ID, so the bound is one past the largest ID
+    # in use (not the number of IDs, which may be sparse)
+    num_atomics = max(
+        (context.atomic_id_map[expr] for expr in program.postorder(context) if expr in context.atomic_id_map),
+        default=-1,
+    ) + 1
+    if not context.enable_booleanizer:
+        # Without the booleanizer, signals are loaded directly into the atomic buffer at their
+        # signal index, including signals the specification does not use
+        num_atomics = max(num_atomics, num_signals)
     total_scq_size = sum([
         (i.instruction.operand1_value if i.type == CGType.SCQ else 0) for i in assembly if isinstance(i, CGInstruction)
     ])
@@ -1223,6 +1259,18 @@ def compute_bounds(program: cpt.Program, context: cpt.Context) -> dict[str, tupl
         ),
     }
 
+# C bounds used as array lengths by the C monitor, which must be at least 1
+C_ARRAY_LENGTH_BOUNDS = [
+    "R2U2_MAX_AUX_BYTES",
+    "R2U2_AUX_MAX_FORMULAS",
+    "R2U2_AUX_MAX_CONTRACTS",
+    "R2U2_MAX_SIGNALS",
+    "R2U2_MAX_ATOMICS",
+    "R2U2_MAX_BZ_INSTRUCTIONS",
+    "R2U2_MAX_TL_INSTRUCTIONS",
+    "R2U2_MAX_QUEUE_SLOTS",
+]
+
 def write_bounds_c(program: cpt.Program, context: cpt.Context, options: dict[str, Any]) -> command.ReturnCode:
     """
     Computes values for C `bounds.h` file and writes to file.
@@ -1232,6 +1280,13 @@ def write_bounds_c(program: cpt.Program, context: cpt.Context, options: dict[str
     - `print`: Whether to print the bounds file to the console
     """
     bounds = compute_bounds(program, context)
+
+    # The C monitor uses these as array lengths (see `R2U2_DEFAULT_MONITOR` in monitor.h). C
+    # forbids zero-size arrays, and with GCC a zero here silently breaks the monitor's
+    # initialization, so clamp to 1. (Rust allows zero-length arrays; its bounds are not clamped.)
+    for key in C_ARRAY_LENGTH_BOUNDS:
+        value, description, target = bounds[key]
+        bounds[key] = (max(value, 1), description, target)
 
     contents =  "#ifndef R2U2_BOUNDS_H\n"
     contents += "#define R2U2_BOUNDS_H\n"

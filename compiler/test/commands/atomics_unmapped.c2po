@@ -1,0 +1,6 @@
+INPUT
+    a, b0: bool;
+
+FTSPEC
+    G[0,2] (a && !b0);
+    G[0,2] (a || !a);

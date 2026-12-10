@@ -538,7 +538,12 @@ def unroll_array_accesses(program: cpt.Program, context: cpt.Context, options: d
                 new = cpt.Operator.LogicalAnd(
                     expr.loc,
                     [
-                        cpt.Operator(expr.loc, expr.operator, [expr.children[0].children[x],expr.children[1].children[x]])
+                        cpt.Operator(
+                            expr.loc,
+                            expr.operator,
+                            [expr.children[0].children[x], expr.children[1].children[x]],
+                            types.BoolType(),
+                        )
                         for x in range(len(expr.children[0].children))
                     ],
                 )

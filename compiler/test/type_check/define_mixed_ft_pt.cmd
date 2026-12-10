@@ -1,0 +1,2 @@
+parse_c2po define_mixed_ft_pt.c2po
+type_check

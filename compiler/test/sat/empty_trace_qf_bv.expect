@@ -1,0 +1,8 @@
+(G[0,5] false) : sat
+(! (F[0,1] true)) : sat
+((a0 && (G[0,2] a0)) && (! (F[1,1] true))) : unsat
+((a0 && (! (F[1,1] true))) && (G[0,2] (! a1))) : sat
+((a0 && (! (F[1,1] true))) && (F[0,2] (! a0))) : sat
+((a0 && (! (F[1,1] true))) && ((! a0) U[1,3] a1)) : unsat
+((a1 && (! (F[1,1] true))) && (G[2,4] a0)) : sat
+program : unsat

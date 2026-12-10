@@ -130,6 +130,20 @@ class Expression(Node):
     def deepcopy(self, context: Context) -> Expression:
         return deepcopy_expr(self, context, {})
 
+    def structural_attrs(self) -> tuple[Any, ...]:
+        """Returns the attributes (other than the class and children) that distinguish this node
+        structurally. Subclasses with distinguishing fields override this. See `StructuralKeys`."""
+        return ()
+
+    def structural_children(self) -> list[Expression]:
+        """Returns the sub-expressions that are part of this node's structure. See `StructuralKeys`."""
+        return self.children
+
+    def structural_key(self) -> Any:
+        """Returns a hashable key such that two expressions have equal keys if and only if they are
+        structurally equal. Use a shared `StructuralKeys` table instead when keying many nodes."""
+        return StructuralKeys().key(self)
+
 class Match(Expression):
     def __init__(self, loc: log.FileLocation, name: str, match_function: Callable[[str], bool]) -> None:
         super().__init__(loc, [])
@@ -138,6 +152,9 @@ class Match(Expression):
 
     def matches(self, arg: str) -> bool:
         return self.match_function(arg)
+
+    def structural_attrs(self) -> tuple[Any, ...]:
+        return (self.symbol,)
 
     def __str__(self) -> str:
         return self.symbol
@@ -161,6 +178,10 @@ class Constant(Expression):
             raise ValueError(f"Bad value ({value})")
 
         self.engine = types.R2U2Engine.BOOLEANIZER
+
+    def structural_attrs(self) -> tuple[Any, ...]:
+        # Include the value's type: True == 1 == 1.0 in Python
+        return (type(self.value).__name__, self.value)
 
 class MissionTime(Expression):
     """MissionTime is a special variable that represents the symbolic mission time. This is only
@@ -196,17 +217,8 @@ class Variable(Expression):
         super().__init__(loc, [])
         self.symbol: str = s
 
-    def __eq__(self, __o: object) -> bool:
-        return isinstance(__o, Variable) and __o.symbol == self.symbol
-
-    def __hash__(self) -> int:
-        # TODO: Check that this is correct, seems like if two objects are equal their hashes should
-        # be the same
-
-        # note how this compares to __eq__
-        # we hash the id so that in sets/dicts different
-        # instances of the same variable are distinct
-        return id(self)
+    def structural_attrs(self) -> tuple[Any, ...]:
+        return (self.symbol,)
 
 class Signal(Expression):
     def __init__(self, loc: log.FileLocation, s: str, t: types.Type) -> None:
@@ -215,9 +227,15 @@ class Signal(Expression):
         self.type: types.Type = t
         self.signal_id: int = -1
 
+    def structural_attrs(self) -> tuple[Any, ...]:
+        return (self.symbol,)
+
 class SymbolicIntervalVariable(Expression):
     """SymbolicIntervalVariables are used when defining symbolic intervals and their constraints. They
-    are only used in the context of equivalence checking when the input format is .equiv."""
+    are only used in the context of equivalence checking when the input format is .equiv.
+
+    Unlike other expressions, these compare and hash by symbol: each names a single variable no
+    matter how many nodes refer to it (e.g., `parse_equiv` deduplicates bounds this way)."""
     def __init__(self, loc: log.FileLocation, s: str) -> None:
         super().__init__(loc, [])
         self.symbol: str = s
@@ -228,6 +246,9 @@ class SymbolicIntervalVariable(Expression):
 
     def __hash__(self) -> int:
         return hash(self.symbol)
+
+    def structural_attrs(self) -> tuple[Any, ...]:
+        return (self.symbol,)
 
     def __str__(self) -> str:
         return self.symbol
@@ -253,6 +274,9 @@ class ArraySlice(Expression):
     def get_indices(self):
         return (self.start, self.stop)
 
+    def structural_attrs(self) -> tuple[Any, ...]:
+        return (self.start, self.stop)
+
 class ArrayIndex(Expression):
     def __init__(self, loc: log.FileLocation, array: Expression, index: int) -> None:
         super().__init__(loc, [array])
@@ -264,6 +288,9 @@ class ArrayIndex(Expression):
 
     def get_index(self) -> int:
         return self.index
+
+    def structural_attrs(self) -> tuple[Any, ...]:
+        return (self.index,)
 
 class Struct(Expression):
     def __init__(
@@ -293,6 +320,9 @@ class Struct(Expression):
 
         return cast(Expression, member)
 
+    def structural_attrs(self) -> tuple[Any, ...]:
+        return (self.symbol, tuple(sorted(self.members.items())))
+
 class StructAccess(Expression):
     def __init__(self, loc: log.FileLocation, struct: Expression, member: str) -> None:
         super().__init__(loc, [struct])
@@ -302,12 +332,18 @@ class StructAccess(Expression):
     def get_struct(self) -> Struct:
         return cast(Struct, self.children[0])
 
+    def structural_attrs(self) -> tuple[Any, ...]:
+        return (self.member,)
+
 class FunctionCall(Expression):
     def __init__(
         self, loc: log.FileLocation, s: str, operands: list[Expression]
     ) -> None:
         super().__init__(loc, operands)
         self.symbol: str = s
+
+    def structural_attrs(self) -> tuple[Any, ...]:
+        return (self.symbol,)
 
 class Bind(Expression):
     """Dummy class used for traversal of set aggregation operators. See constructor for the operators in the `Operator` class."""
@@ -324,6 +360,10 @@ class Bind(Expression):
 
     def get_set(self) -> ArrayExpression:
         return self.set_expr
+
+    def structural_attrs(self) -> tuple[Any, ...]:
+        # The set is a child of the enclosing SetAggregation, so only the variable name is needed
+        return (self.bound_var.symbol,)
 
     def __str__(self) -> str:
         return ""
@@ -368,6 +408,9 @@ class SetAggregation(Expression):
 
         self.wpd = expr.wpd
         self.bpd = expr.bpd
+
+    def structural_attrs(self) -> tuple[Any, ...]:
+        return (self.operator, self.bound_var.symbol)
 
     @staticmethod
     def ForEach(
@@ -438,7 +481,9 @@ class OperatorKind(enum.Enum):
     ARITHMETIC_MULTIPLY = "*"
     ARITHMETIC_DIVIDE = "/"
     ARITHMETIC_MODULO = "%"
-    ARITHMETIC_NEGATE = "-"  # same as ARITHMETIC_SUBTRACT
+    # Printed as "-" (see `symbol`). The value must differ from ARITHMETIC_SUBTRACT's: an Enum member
+    # with a duplicate value is an alias of the first, so negation would *be* subtraction.
+    ARITHMETIC_NEGATE = "neg"
     ARITHMETIC_POWER = "pow"
     ARITHMETIC_SQRT = "sqrt"
     ARITHMETIC_ABS = "abs"
@@ -470,6 +515,13 @@ class OperatorKind(enum.Enum):
     ONCE = "O"
     SINCE = "S"
     TRIGGER = "T"
+
+    @property
+    def symbol(self) -> str:
+        """The operator as written in C2PO. Unlike the value, not unique (unary and binary minus)."""
+        if self is OperatorKind.ARITHMETIC_NEGATE:
+            return "-"
+        return self.value
 
     # Other
     COUNT = "count"
@@ -522,7 +574,7 @@ class Operator(Expression):
     ) -> None:
         super().__init__(loc, children, type, set_parents)
         self.operator: OperatorKind = op_kind
-        self.symbol: str = op_kind.value
+        self.symbol: str = op_kind.symbol
 
         if children:
             self.wpd = max(c.wpd for c in children)
@@ -535,6 +587,9 @@ class Operator(Expression):
             self.engine = types.R2U2Engine.TEMPORAL_LOGIC
         else:
             self.engine = types.R2U2Engine.BOOLEANIZER
+
+    def structural_attrs(self) -> tuple[Any, ...]:
+        return (self.operator,)
 
     @staticmethod
     def Min(loc: log.FileLocation, operands: list[Expression]) -> Operator:
@@ -787,6 +842,9 @@ class TemporalOperator(Operator):
         self.bpd = min([c.bpd for c in children]) + lb
         self.wpd = max([c.wpd for c in children]) + ub
 
+    def structural_attrs(self) -> tuple[Any, ...]:
+        return (self.operator, self.interval.lb, self.interval.ub)
+
     @staticmethod
     def Global(
         loc: log.FileLocation, lb: int, ub: int, operand: Expression
@@ -874,6 +932,12 @@ class SymbolicTemporalOperator(Operator):
         super().__init__(loc, operator, children)
         self.interval = SymbolicInterval(lb, ub)
         self.symbol = f"{operator.value}[{lb},{ub}]"
+
+    def structural_attrs(self) -> tuple[Any, ...]:
+        return (self.operator, len(self.children))
+
+    def structural_children(self) -> list[Expression]:
+        return self.children + [self.interval.lb, self.interval.ub]
 
     @staticmethod
     def Global(
@@ -1068,6 +1132,9 @@ class Formula(Expression):
         self.wpd = expr.wpd
         self.bpd = expr.bpd
 
+    def structural_attrs(self) -> tuple[Any, ...]:
+        return (self.symbol, self.formula_number)
+
     def get_expr(self) -> Expression:
         return cast(Expression, self.children[0])
 
@@ -1096,19 +1163,34 @@ class Contract(Expression):
         self.wpd = max(fnum1, fnum2, fnum3)
         self.bpd = min(fnum1, fnum2, fnum3)
 
+    def structural_attrs(self) -> tuple[Any, ...]:
+        return (self.symbol, self.formula_numbers)
+
     def get_assumption(self) -> Expression:
         return self.children[0]
 
     def get_guarantee(self) -> Expression:
         return self.children[1]
 
-    def __eq__(self, __value: object) -> bool:
-        return isinstance(__value, Contract) and self.symbol == __value.symbol
-
-    def __hash__(self) -> int:
-        return hash(self.symbol)
-
 Specification = Union[Formula, Contract]
+
+def spec_label(spec: Specification) -> str:
+    """Returns `" '<label>'"` for a user-labeled `spec`, or `""` for one with a compiler-generated
+    label (e.g. '__f1__'). Use with the spec's location so unlabeled specs are identified by line:
+    `log.warning(f"... formula{spec_label(spec)} ...", spec.loc)`."""
+    if isinstance(spec, Formula) and spec.is_internal_label():
+        return ""
+    return f" '{spec.symbol}'"
+
+def warn_past_time_specs_ignored(specs: "SpecificationSet", reason: str) -> None:
+    """Warns once per past-time spec in `specs` that it is ignored, e.g. with `reason`
+    "only future-time formulas are considered in simulation"."""
+    for spec in specs.get_specs():
+        log.warning(f"ignoring past-time formula{spec_label(spec)}; {reason}", spec.loc)
+
+def is_past_time_spec(program: "Program", spec: Specification) -> bool:
+    """Returns True if `spec` belongs to the PT spec set of `program`."""
+    return any(spec is s for s in program.pt_spec_set.get_specs())
 
 def get_spec_str_reference(spec: Specification) -> str:
     """Returns the `symbol` of `spec` if it is not an internal label, otherwise returns a string representation of the `spec` without the trailing semicolon."""
@@ -1453,6 +1535,9 @@ class Context:
         self.specifications: dict[str, Formula] = {}
         self.contracts: dict[str, Contract] = {}
         self.atomic_id_map: dict[Expression, int] = {}
+        # Atomic ID -> the last expression assigned that ID. Several nodes can share an ID (e.g., FT
+        # and PT copies, or deep copies), so this may not be a node of the spec set you are working
+        # in; use `get_atomic_exprs` to resolve atomics within an expression.
         self.atomic_expr_map: dict[int, Expression] = {}
         self.bound_vars: dict[str, ArrayExpression] = {}
         self.signal_mapping: types.SignalMapping = {}
@@ -1483,9 +1568,10 @@ class Context:
         self.stats: stats.Stats = stats.Stats()
 
         # Status flags
-        self.is_ft = False
         self.has_future_time = False
         self.has_past_time = False
+        # Symbol (definition or formula) -> (contains FT operators, contains PT operators)
+        self.symbol_tenses: dict[str, tuple[bool, bool]] = {}
         self.status = True
 
         # Globally-accessible options
@@ -1534,9 +1620,9 @@ class Context:
         self.simulation_trace_cache.clear()
         self.stats = stats.Stats()
         self.trace_length = -1
-        self.is_ft = False
         self.has_future_time = False
         self.has_past_time = False
+        self.symbol_tenses = {}
         self.status = True
         self.spec_filename = ""
 
@@ -1550,18 +1636,6 @@ class Context:
         symbols += [s for s in self.contracts.keys()]
         symbols += [s for s in self.bound_vars.keys()]
         return symbols
-
-    def is_future_time(self) -> bool:
-        return self.is_ft
-
-    def is_past_time(self) -> bool:
-        return not self.is_ft
-
-    def set_future_time(self) -> None:
-        self.is_ft = True
-
-    def set_past_time(self) -> None:
-        self.is_ft = False
 
     def add_signal(self, symbol: str, t: types.Type) -> None:
         self.signals[symbol] = t
@@ -1620,7 +1694,7 @@ class Context:
         ]
         new.stats = self.stats.deepcopy()
         new.trace_length = self.trace_length
-        new.is_ft = self.is_ft
+        new.symbol_tenses = { k: v for k, v in self.symbol_tenses.items() }
         new.has_future_time = self.has_future_time
         new.has_past_time = self.has_past_time
         new.status = self.status
@@ -1634,6 +1708,52 @@ class Context:
         new.script_filename = self.script_filename
 
         return new
+
+class StructuralKeys:
+    """Interning table for structural keys of expressions.
+
+    Two expressions keyed with the same table get equal keys if and only if they are structurally
+    equal: same class, same `structural_attrs()`, and pairwise structurally equal
+    `structural_children()`. Node identity, `loc`, `parents`, types, and assembly-time fields (engine,
+    SCQ data) are ignored.
+
+    Each key is a small int, so comparing and hashing keys is O(1) and keying a tree is linear in its
+    size. Keys from different tables are not comparable. Keys are memoized per node (by `id`), so a
+    node's key goes stale if its subtree is mutated after it is keyed."""
+
+    def __init__(self) -> None:
+        self._ids: dict[tuple[Any, ...], int] = {}
+        self._memo: dict[int, int] = {}
+        # Keeps keyed nodes alive so their `id`s cannot be reused by new nodes
+        self._keep: list[Expression] = []
+
+    def key(self, start: Expression) -> int:
+        stack: list[tuple[bool, Expression]] = [(False, start)]
+
+        while len(stack) > 0:
+            (seen, expr) = stack.pop()
+
+            if id(expr) in self._memo:
+                continue
+
+            children = expr.structural_children()
+
+            if not seen:
+                stack.append((True, expr))
+                for child in reversed(children):
+                    if id(child) not in self._memo:
+                        stack.append((False, child))
+                continue
+
+            node_key = (
+                type(expr).__name__,
+                expr.structural_attrs(),
+                tuple(self._memo[id(child)] for child in children),
+            )
+            self._memo[id(expr)] = self._ids.setdefault(node_key, len(self._ids))
+            self._keep.append(expr)
+
+        return self._memo[id(start)]
 
 def postorder(
     start: Union[Expression, list[Expression]], context: Context
@@ -1807,15 +1927,22 @@ def deepcopy_program_with_context(program: Program, context: Context) -> tuple[P
 def rename(
     target: Expression, repl: Expression, expr: Expression, context: Context
 ) -> Expression:
-    """Traverse `expr` and replace each node equal to `target` with `repl`."""
+    """Traverse `expr` and replace each node matching `target` with `repl`. A `Variable` target
+    matches every `Variable` with the same symbol (expressions otherwise compare by identity, and
+    `expr` is deep copied first, so its nodes are never identical to `target`)."""
+    def matches(node: Expression) -> bool:
+        if isinstance(target, Variable):
+            return isinstance(node, Variable) and node.symbol == target.symbol
+        return node is target
+
     # Special case: when expr is target
-    if expr == target:
+    if matches(expr):
         return repl
 
     new: Node = expr.deepcopy(context)
 
     for node in postorder(new, context):
-        if target == node:
+        if matches(node):
             node.replace(repl)
 
     return new
@@ -1882,91 +2009,31 @@ def unroll_temporal_operators(expr: Expression, context: Context) -> Expression:
 
     return new
 
-def decompose_intervals(expr: Expression, context: Context) -> Expression:
-    """Decomposes temporal operators in `start` to combinations of intervals with sizes that are
-    powers of 2. For example: F[2,22] p ==> F[2,2] F[0,15] F[0,3] F[0,1] F[0,1] p."""
+def remove_releases(expr: Expression, context: Context) -> Expression:
+    """Returns a copy of `expr` with every release replaced by its dual definition,
+    p R[lb,ub] q = !(!p U[lb,ub] !q). `expr` itself is not modified. The result's root is a new
+    node if the root of `expr` is a release."""
     new = expr.deepcopy(context)
 
-    def decompose(expr: Expression) -> Expression:
-        if is_operator(expr, OperatorKind.FUTURE):
-            expr = cast(TemporalOperator, expr)
-            child = expr.children[0]
-            lb = expr.interval.lb
-            ub = expr.interval.ub
+    for node in postorder(new, context):
+        if not is_operator(node, OperatorKind.RELEASE):
+            continue
 
-            if lb == ub:
-                return expr
+        lhs, rhs = node.children
+        not_lhs = Operator.LogicalNegate(node.loc, lhs)
+        not_rhs = Operator.LogicalNegate(node.loc, rhs)
+        if isinstance(node, SymbolicTemporalOperator):
+            until: Expression = SymbolicTemporalOperator.Until(
+                node.loc, node.interval.lb, node.interval.ub, not_lhs, not_rhs
+            )
+        else:
+            node = cast(TemporalOperator, node)
+            until = TemporalOperator.Until(node.loc, node.interval.lb, node.interval.ub, not_lhs, not_rhs)
+        repl = Operator.LogicalNegate(node.loc, until)
 
-            s = ub-lb
-            amounts = []
-            for n in reversed(range(1, (ub-lb+1).bit_length())):
-                while s >= (2**n - 1):
-                    amounts.append(2**n - 1)
-                    s -= (2**n - 1)
-            
-            repl = child
-            for a in reversed(amounts):
-                repl = TemporalOperator.Future(expr.loc, 0, a, repl)
-
-            if lb > 0:
-                repl = TemporalOperator.Future(expr.loc, lb, lb, repl)
-                
-            return repl
-        elif is_operator(expr, OperatorKind.GLOBAL):
-            expr = cast(TemporalOperator, expr)
-            child = expr.children[0]
-            lb = expr.interval.lb
-            ub = expr.interval.ub
-            
-            if lb == ub:
-                return expr
-
-            s = ub-lb
-            amounts = []
-            for n in reversed(range(1, (ub-lb+1).bit_length())):
-                while s >= (2**n - 1):
-                    amounts.append(2**n - 1)
-                    s -= (2**n - 1)
-            
-            repl = child
-            for a in reversed(amounts):
-                repl = TemporalOperator.Global(expr.loc, 0, a, repl)
-
-            if lb > 0:
-                repl = TemporalOperator.Global(expr.loc, lb, lb, repl)
-                
-            return repl
-        elif is_operator(expr, OperatorKind.UNTIL):
-            expr = cast(TemporalOperator, expr)
-            lhs = expr.children[0]
-            rhs = expr.children[1]
-            lb = expr.interval.lb
-            ub = expr.interval.ub
-            
-            if lb == ub:
-                return expr
-
-            s = ub-lb
-            amounts = []
-            for n in reversed(range(1, (ub-lb+1).bit_length())):
-                while s >= (2**n - 1):
-                    amounts.append(2**n - 1)
-                    s -= (2**n - 1)
-            
-            repl = rhs
-            for a in reversed(amounts):
-                repl = TemporalOperator.Until(expr.loc, 0, a, lhs, repl)
-
-            if lb > 0:
-                repl = TemporalOperator.Until(expr.loc, lb, lb, lhs, repl)
-                
-            return repl
-
-        return expr
-
-    for subexpr in postorder(new, context):
-        new = decompose(subexpr)
-        subexpr.replace(new)
+        node.replace(repl)
+        if node is new:
+            new = repl
 
     return new
 
@@ -2359,18 +2426,34 @@ def has_no_extended_operators(program: Program, context: Context) -> bool:
         if isinstance(expr, Operator)
     )
 
+def get_atomic_exprs(start: Expression, context: Context) -> dict[int, Expression]:
+    """Returns a map from atomic ID to the expression with that ID in `start`. Unlike
+    `context.atomic_expr_map`, the expressions are guaranteed to be nodes of `start` (and so of
+    the same FT or PT spec set as `start`)."""
+    return {
+        context.atomic_id_map[expr]: expr
+        for expr in postorder(start, context)
+        if expr in context.atomic_id_map
+    }
+
+
 def has_computed_atomics(program: Program, context: Context) -> bool:
-    """Returns True if the program contains computed atomics. Computed atomics should be present for all Atomics or, if the booleanizer is disabled, for all Signals."""
-    return all(
-        expr in context.atomic_id_map
-        for expr in program.postorder(context)
-        if (isinstance(expr, Atomic)
-            or (
-                not context.enable_booleanizer
-                and isinstance(expr, Signal)
-            )
-        )
-    )
+    """Returns True if the program contains computed atomics. Computed atomics should be present for all Atomics or, if the booleanizer is disabled, for all Signals.
+    If the booleanizer is enabled, every non-constant Booleanizer child of a TL expression must also be wrapped in an Atomic (otherwise this would be trivially true before atomics are computed)."""
+    for expr in program.postorder(context):
+        if isinstance(expr, Atomic) or (not context.enable_booleanizer and isinstance(expr, Signal)):
+            if expr not in context.atomic_id_map:
+                return False
+        elif context.enable_booleanizer and expr.engine == types.R2U2Engine.TEMPORAL_LOGIC:
+            # Check children rather than parents: `compute_atomics` does not remove the TL parents
+            # of the expressions it wraps
+            if any(
+                child.engine == types.R2U2Engine.BOOLEANIZER
+                and not isinstance(child, (Atomic, Constant))
+                for child in expr.children
+            ):
+                return False
+    return True
 
 
 def is_pure_mltl(program: Program, context: Context) -> bool:

@@ -1,0 +1,4 @@
+simulate: warning: pt_warning.c2po:9: ignoring past-time formula; only future-time formulas are considered in simulation
+simulate: warning: pt_warning.c2po:10: ignoring past-time formula 'pt_label'; only future-time formulas are considered in simulation
+#a,b
+1,0

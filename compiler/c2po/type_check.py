@@ -1,9 +1,93 @@
-from typing import cast, Any
+import enum
+from typing import cast, Any, Optional
 from c2po import cpt, log, types, command
 
 
-def type_check_expr(start: cpt.Expression, context: cpt.Context, options: dict[str, Any]) -> bool:
-    """Returns True `start` is well-typed."""
+class TimeMode(enum.Enum):
+    """The tense an expression is type checked in. Mixing tenses is unsupported: FT operators are
+    rejected in PAST mode and PT operators in FUTURE mode. NONE is for expressions not tied to a
+    tense (definitions, input declarations); references to them are checked where they are used."""
+    FUTURE = "future"
+    PAST = "past"
+    NONE = "none"
+
+
+def compute_tense(start: cpt.Expression, context: cpt.Context) -> tuple[bool, bool]:
+    """
+    Returns whether `start` contains (future-time, past-time) temporal operators, including those
+    reached through references to definitions and formulas (see `context.symbol_tenses`).
+    """
+    has_ft, has_pt = False, False
+
+    for expr in cpt.postorder(start, context):
+        if cpt.is_future_time_operator(expr):
+            has_ft = True
+        elif cpt.is_past_time_operator(expr):
+            has_pt = True
+        elif (
+            isinstance(expr, cpt.Variable)
+            and expr.symbol not in context.bound_vars
+            and expr.symbol in context.symbol_tenses
+        ):
+            ref_ft, ref_pt = context.symbol_tenses[expr.symbol]
+            has_ft = has_ft or ref_ft
+            has_pt = has_pt or ref_pt
+
+    return has_ft, has_pt
+
+
+def describe_time_mode(time_mode: TimeMode, where: Optional[str]) -> str:
+    """Returns `where` if given, else the spec section `time_mode` corresponds to, for use in error
+    messages."""
+    if where is not None:
+        return where
+    return "FTSPEC" if time_mode is TimeMode.FUTURE else "PTSPEC"
+
+
+def check_reference_tense(
+    expr: cpt.Variable,
+    context: cpt.Context,
+    time_mode: TimeMode,
+    where: Optional[str] = None,
+) -> bool:
+    """
+    Returns True if the definition or formula that `expr` references may be used in `time_mode`.
+    Mixing tenses is unsupported: a reference to something containing PT operators may not appear
+    in an FTSPEC, and vice versa. References in TimeMode.NONE (e.g., inside DEFINE sections) are
+    checked when the enclosing definition is used.
+    """
+    if time_mode is TimeMode.NONE:
+        return True
+
+    has_ft, has_pt = context.symbol_tenses.get(expr.symbol, (False, False))
+
+    if time_mode is TimeMode.FUTURE and has_pt:
+        log.error(
+            f"mixed-time formulas unsupported, '{expr.symbol}' contains PT operators but is used in {describe_time_mode(time_mode, where)}",
+            expr.loc,
+        )
+        return False
+
+    if time_mode is TimeMode.PAST and has_ft:
+        log.error(
+            f"mixed-time formulas unsupported, '{expr.symbol}' contains FT operators but is used in {describe_time_mode(time_mode, where)}",
+            expr.loc,
+        )
+        return False
+
+    return True
+
+
+def type_check_expr(
+    start: cpt.Expression,
+    context: cpt.Context,
+    options: dict[str, Any],
+    time_mode: TimeMode,
+    where: Optional[str] = None,
+) -> bool:
+    """Returns True `start` is well-typed. `time_mode` is the tense `start` is checked in: the spec
+    section it belongs to, or TimeMode.NONE if it is not tied to one. `where` names what `start`
+    is in error messages about mixed tenses (defaults to the spec section, e.g., "FTSPEC")."""
     log.debug(2, f"type checking: {repr(start)}")
 
     for expr in cpt.postorder(start, context):
@@ -97,6 +181,8 @@ def type_check_expr(start: cpt.Expression, context: cpt.Context, options: dict[s
                 expr.type = context.variables[symbol]
             elif symbol in context.definitions:
                 expr.type = context.definitions[symbol].type
+                if not check_reference_tense(expr, context, time_mode, where):
+                    return False
             elif symbol in context.structs:
                 log.error(
                     "defined structs may not be used as variables, try declaring the struct first\n    ",
@@ -111,6 +197,8 @@ def type_check_expr(start: cpt.Expression, context: cpt.Context, options: dict[s
                 return False
             elif symbol in context.specifications:
                 expr.type = types.BoolType()
+                if not check_reference_tense(expr, context, time_mode, where):
+                    return False
             elif symbol in context.contracts:
                 log.error(
                     f"contracts not allowed as sub-expressions ('{symbol}')",
@@ -225,7 +313,7 @@ def type_check_expr(start: cpt.Expression, context: cpt.Context, options: dict[s
                 if not already_present:
                     context.signals[sig_name] = types.NoType()
                 tmp_signal = cpt.Signal(expr.loc, sig_name, array_type.member_type)
-                status = type_check_expr(tmp_signal, context, options)
+                status = type_check_expr(tmp_signal, context, options, time_mode, where)
                 if not already_present:
                     del context.signals[sig_name]
                 if not status:
@@ -363,18 +451,19 @@ def type_check_expr(start: cpt.Expression, context: cpt.Context, options: dict[s
                     )
                     return False
 
-            # check for mixed-time formulas
+            # check for mixed-time formulas -- expressions not tied to a tense (e.g., definitions)
+            # are checked where they are used (see `check_reference_tense`)
             if cpt.is_future_time_operator(expr):
-                if context.is_past_time():
+                if time_mode is TimeMode.PAST:
                     log.error(
-                        f"mixed-time formulas unsupported, found FT formula in PTSPEC\n    {expr}",
+                        f"mixed-time formulas unsupported, found FT formula in {describe_time_mode(time_mode, where)}\n    {expr}",
                         expr.loc,
                     )
                     return False
             elif cpt.is_past_time_operator(expr):
-                if context.is_future_time():
+                if time_mode is TimeMode.FUTURE:
                     log.error(
-                        f"mixed-time formulas unsupported, found PT formula in FTSPEC\n    {expr}",
+                        f"mixed-time formulas unsupported, found PT formula in {describe_time_mode(time_mode, where)}\n    {expr}",
                         expr.loc,
                     )
                     return False
@@ -703,7 +792,7 @@ def type_check_section(section: cpt.ProgramSection, symbols: set[str], context: 
                     context.add_signal(f"{signal}[{i}]", declaration.type.member_type)
                     for i in range(0, declaration.type.size)
                 ]
-                [type_check_expr(sig, context, options) for sig in signals]
+                [type_check_expr(sig, context, options, TimeMode.NONE) for sig in signals]
     elif isinstance(section, cpt.DefineSection):
         for definition in section.defines:
             if definition.symbol in symbols:
@@ -714,9 +803,21 @@ def type_check_section(section: cpt.ProgramSection, symbols: set[str], context: 
                 )
 
             symbols.add(definition.symbol)
-            is_good_def = type_check_expr(definition.expr, context, options)
+            is_good_def = type_check_expr(definition.expr, context, options, TimeMode.NONE)
+
+            has_ft, has_pt = False, False
+            if is_good_def:
+                has_ft, has_pt = compute_tense(definition.expr, context)
+                if has_ft and has_pt:
+                    log.error(
+                        f"mixed-time formulas unsupported, definition '{definition.symbol}' contains both FT and PT operators",
+                        definition.loc,
+                    )
+                    is_good_def = False
+
             if is_good_def:
                 context.add_definition(definition.symbol, definition.expr)
+                context.symbol_tenses[definition.symbol] = (has_ft, has_pt)
             status = status and is_good_def
     elif isinstance(section, cpt.StructSection):
         for struct in section.struct_defs:
@@ -757,10 +858,9 @@ def type_check_section(section: cpt.ProgramSection, symbols: set[str], context: 
                     )
             context.add_enum(enum.symbol, enum.members)
     elif isinstance(section, cpt.SpecSection):
-        if isinstance(section, cpt.FutureTimeSpecSection):
-            context.set_future_time()
-        else:
-            context.set_past_time()
+        time_mode = (
+            TimeMode.FUTURE if isinstance(section, cpt.FutureTimeSpecSection) else TimeMode.PAST
+        )
 
         for spec in section.specs:
             if spec.symbol != "" and spec.symbol in symbols:
@@ -771,7 +871,10 @@ def type_check_section(section: cpt.ProgramSection, symbols: set[str], context: 
                 )
 
             symbols.add(spec.symbol)
-            is_good_spec = type_check_expr(spec, context, options)
+            is_good_spec = type_check_expr(spec, context, options, time_mode)
+            if is_good_spec and isinstance(spec, cpt.Formula):
+                # Record the formula's tense so references to it can be checked
+                context.symbol_tenses[spec.symbol] = compute_tense(spec.get_expr(), context)
             status = status and is_good_spec
 
     return status

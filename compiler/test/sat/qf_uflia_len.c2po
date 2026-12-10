@@ -1,0 +1,9 @@
+INPUT
+    a0: bool;
+    i0, i1: int;
+
+FTSPEC
+    i0 == i1;
+    a0;
+    G[0,3] (i0 > 0);
+    F[2,4] (i0 < 0);
