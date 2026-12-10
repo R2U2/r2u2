@@ -330,6 +330,11 @@ r2u2_status_t r2u2_mltl_update(r2u2_monitor_t* monitor) {
             }
           }
           if (op0_rdy && !(get_verdict_truth(op0))){
+            if (get_verdict_truth(temp->edge) &&
+                get_verdict_time(op0) > get_verdict_time(temp->edge)) {
+              R2U2_DEBUG_PRINT("\tLeft Op False after edge; invalidating Since edge\n");
+              temp->edge = set_verdict_false(temp->edge);
+            }
             ctrl->next_time = get_verdict_time(op1) + 1;
             if (get_verdict_time(op1) >= sub_min_zero((get_verdict_time(temp->previous)), temp->lower_bound)){
               result = set_verdict_false(get_verdict_time(op1) + temp->lower_bound);
@@ -420,6 +425,11 @@ r2u2_status_t r2u2_mltl_update(r2u2_monitor_t* monitor) {
             }
           }
           if (op0_rdy && get_verdict_truth(op0)){
+            if (get_verdict_truth(temp->edge) &&
+                get_verdict_time(op0) > get_verdict_time(temp->edge)) {
+              R2U2_DEBUG_PRINT("\tLeft Op True after edge; invalidating Trigger edge\n");
+              temp->edge = set_verdict_false(temp->edge);
+            }
             ctrl->next_time = get_verdict_time(op1) + 1;
             if (get_verdict_time(op1) >= sub_min_zero((get_verdict_time(temp->previous)), temp->lower_bound)){
               result = set_verdict_true(get_verdict_time(op1) + temp->lower_bound);
