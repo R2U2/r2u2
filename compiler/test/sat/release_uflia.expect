@@ -1,7 +1,9 @@
 ((a0 && (a0 R[0,3] a1)) && (G[0,3] (! a1))) : unsat
-((a0 && (! (F[1,1] true))) && (a1 R[1,3] a0)) : sat
-((a0 && (! (F[1,1] true))) && (false R[0,2] (! a1))) : sat
-((a0 && (! (F[1,1] true))) && (false R[0,2] a1)) : unsat
-(a0 R[0,5] false) : sat
-(a1 && (a0 R[0,5] false)) : unsat
+(a1 R[1,3] a0) : sat
+((G[0,2] a1) && (! (a0 R[0,2] a1))) : unsat
+(((a0 && a1) && (a0 R[0,3] a1)) && (F[1,3] (! a1))) : sat
+(((G[0,3] (! a0)) && (a0 R[0,3] a1)) && (F[0,3] (! a1))) : unsat
+(false R[0,2] a1) : sat
+((false R[0,2] a1) && (F[0,2] (! a1))) : unsat
+(a0 R[0,5] false) : unsat
 program : unsat

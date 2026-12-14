@@ -145,9 +145,8 @@ In script or interactive mode, use `check_sat` after parsing and type checking:
     type_check
     check_sat uflia --print
 
-`--print` prints one line per specification. `--strict` asks whether a trace of *any* length
-satisfies the formula; the default non-strict encoding only considers traces of length equal to the
-computed propagation delay. `write_smt_encoding` dumps the SMT-LIB2 encoding without running a
+`--print` prints one line per specification. The encodings only consider traces of length equal to
+the computed propagation delay. `write_smt_encoding` dumps the SMT-LIB2 encoding without running a
 solver.
 
 See `test/sat/` for more examples.

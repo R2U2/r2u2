@@ -591,7 +591,7 @@ def optimize_eqsat(program: cpt.Program, context: cpt.Context, options: dict[str
 
         # Otherwise, we check if the new expression is equivalent to the old expression
         theory = sat.SMTTheory(options["theory"])
-        eqsat_smt_encoding = sat.to_smt_equiv(old, new, context, theory, strict=False)
+        eqsat_smt_encoding = sat.to_smt_equiv(old, new, context, theory)
         if eqsat_smt_encoding is None:
             log.error("failed to generate SMT encoding for equivalence", formula.loc)
             return command.ReturnCode.ERROR
