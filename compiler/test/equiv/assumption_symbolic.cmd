@@ -1,0 +1,3 @@
+parse_equiv assumption_symbolic.equiv
+type_check
+check_equiv uflia

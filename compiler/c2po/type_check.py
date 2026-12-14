@@ -895,6 +895,11 @@ def type_check(program: cpt.Program, context: cpt.Context, options: dict[str, An
         is_good = type_check_section(section, set(), context, options)
         status = status and is_good
 
+    # Assumptions (.equiv only) are not part of the program but use its signals
+    for assumption in context.assumptions:
+        is_good = type_check_expr(assumption, context, options, TimeMode.FUTURE)
+        status = status and is_good
+
     log.debug(1, f"type checking result: {status}")
     program.is_well_typed = status
     return command.ReturnCode.SUCCESS if status else command.ReturnCode.ERROR

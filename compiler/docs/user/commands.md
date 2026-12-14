@@ -1,8 +1,8 @@
 # C2PO Commands Reference
 
-_Auto-generated on 2026-12-03 by `compiler/scripts/generate_commands_doc.py`._
+_Auto-generated on 2026-12-10 by `compiler/scripts/generate_commands_doc.py`._
 
-Total commands: **67**
+Total commands: **68**
 
 ## Source: `assemble.py`
 
@@ -52,7 +52,7 @@ usage: write_bounds_rust [-h] [--print | --no-print] filename
 
 ### `compute_atomics`
 
-Compute atomics and store them in the context. Likely does not need to be run manually. An atomic is any expression that is *not* computed by the TL engine, but has at least one parent that is computed by the TL engine. Syntactically equivalent expressions share the same atomic ID.
+Compute atomics and store them in the context. Likely does not need to be run manually. An atomic is any expression that is *not* computed by the TL engine, but has at least one parent that is computed by the TL engine. With the booleanizer, structurally equal expressions share an atomic ID (and, within the FT or PT spec set, an Atomic node). Without the booleanizer, each signal's atomic ID is its signal ID.
 
 ```text
 usage: compute_atomics [-h]
@@ -91,7 +91,9 @@ usage: assemble [-h] [--scq-constant SCQ_CONSTANT] [--assembly-filename ASSEMBLY
 Compile a program after parsing with basic optimizations. No dependencies on external tools.
 
 ```text
-usage: compile [-h] [--scq-constant SCQ_CONSTANT] [--assembly-filename ASSEMBLY_FILENAME] [--print | --no-print]
+usage: compile [-h]
+               [--disable-rewrite {not_true,not_false,not_not,not_global_not,not_future_not,equal_bool_lhs,equal_bool_rhs,global_zero,global_true,global_global,global_point_future,global_future_point,future_zero,future_false,future_future,future_point_global,future_global_point,and_global_merge,and_global_factor,and_future_merge,and_until_merge,or_future_merge,or_future_factor,or_global_merge}]
+               [--scq-constant SCQ_CONSTANT] [--assembly-filename ASSEMBLY_FILENAME] [--print | --no-print]
                [--aux | --no-aux]
                binary-filename
 ```
@@ -108,6 +110,7 @@ usage: compile [-h] [--scq-constant SCQ_CONSTANT] [--assembly-filename ASSEMBLY_
 
 #### Options
 
+- `disable-rewrite` (optional, type: `str`, default: none, choices: `not_true, not_false, not_not, not_global_not, not_future_not, equal_bool_lhs, equal_bool_rhs, global_zero, global_true, global_global, global_point_future, global_future_point, future_zero, future_false, future_future, future_point_global, future_global_point, and_global_merge, and_global_factor, and_future_merge, and_until_merge, or_future_merge, or_future_factor, or_global_merge`) - do not apply the named rewrite; may be repeated (see list_rewrites for names)
 - `scq-constant` (optional, type: `int`, default: `0`) - A constant to add to the SCQ size of each node
 - `binary-filename` (required, type: `str`, default: none) - The filename to write the binary to
 - `assembly-filename` (optional, type: `str`, default: none) - The filename to write the assembly to
@@ -595,15 +598,28 @@ usage: run_r2u2 [-h] [--num-runs NUM_RUNS] [--print | --no-print] [--output OUTP
 
 ## Source: `rewrite.py`
 
+### `list_rewrites`
+
+Prints the name and rule of every rewrite applied by optimize_rewrites.
+
+```text
+usage: list_rewrites [-h]
+```
+
+No options.
+
 ### `optimize_rewrites`
 
 Applies MLTL rewrite rules in a single pass of the expression tree to reduce required SCQ memory.
 
 ```text
 usage: optimize_rewrites [-h]
+                         [--disable-rewrite {not_true,not_false,not_not,not_global_not,not_future_not,equal_bool_lhs,equal_bool_rhs,global_zero,global_true,global_global,global_point_future,global_future_point,future_zero,future_false,future_future,future_point_global,future_global_point,and_global_merge,and_global_factor,and_future_merge,and_until_merge,or_future_merge,or_future_factor,or_global_merge}]
 ```
 
-No options.
+#### Options
+
+- `disable-rewrite` (optional, type: `str`, default: none, choices: `not_true, not_false, not_not, not_global_not, not_future_not, equal_bool_lhs, equal_bool_rhs, global_zero, global_true, global_global, global_point_future, global_future_point, future_zero, future_false, future_future, future_point_global, future_global_point, and_global_merge, and_global_factor, and_future_merge, and_until_merge, or_future_merge, or_future_factor, or_global_merge`) - do not apply the named rewrite; may be repeated (see list_rewrites for names)
 
 ## Source: `sat.py`
 
@@ -612,15 +628,13 @@ No options.
 Check that all formulas in the program are equivalent using the SMT encoding
 
 ```text
-usage: check_equiv [-h] [--strict | --no-strict] [--quiet | --no-quiet] [--smt-max-time SMT_MAX_TIME]
-                   [--smt-max-memory SMT_MAX_MEMORY]
+usage: check_equiv [-h] [--quiet | --no-quiet] [--smt-max-time SMT_MAX_TIME] [--smt-max-memory SMT_MAX_MEMORY]
                    {uflia,qf_uflia,qf_bv}
 ```
 
 #### Options
 
 - `theory` (required, type: `str`, default: none, choices: `uflia, qf_uflia, qf_bv`) - The SMT theory to use
-- `strict` (optional, type: `bool`, default: `False`) - Whether to use the strict SMT encoding. If not provided, the encoding will be non-strict. Strict encoding checks whether a trace of any length satisfies the encoding, non-strict encoding only checks whether a trace of length cplen satisfies the encoding.
 - `quiet` (optional, type: `bool`, default: `False`) - Whether to print the results of the equivalence checks.
 - `smt-max-time` (optional, type: `int`, default: `5`) - The maximum time to allow for the SMT solver in seconds
 - `smt-max-memory` (optional, type: `int`, default: `0`) - The maximum memory to allow for the SMT solver in MB, use 0 for no maximum
@@ -630,15 +644,13 @@ usage: check_equiv [-h] [--strict | --no-strict] [--quiet | --no-quiet] [--smt-m
 Check the satisfiability of the program using the SMT encoding
 
 ```text
-usage: check_sat [-h] [--strict | --no-strict] [--print | --no-print] [--smt-max-time SMT_MAX_TIME]
-                 [--smt-max-memory SMT_MAX_MEMORY]
+usage: check_sat [-h] [--print | --no-print] [--smt-max-time SMT_MAX_TIME] [--smt-max-memory SMT_MAX_MEMORY]
                  {uflia,qf_uflia,qf_bv}
 ```
 
 #### Options
 
 - `theory` (required, type: `str`, default: none, choices: `uflia, qf_uflia, qf_bv`) - The SMT theory to use
-- `strict` (optional, type: `bool`, default: `False`) - Whether to use the strict SMT encoding. If not provided, the encoding will be non-strict. Strict encoding checks whether a trace of any length satisfies the encoding, non-strict encoding only checks whether a trace of length cplen satisfies the encoding.
 - `print` (optional, type: `bool`, default: `False`) - Whether to print the results of the satisfiability checks. If not provided, unsat and unknown results will be sent as warnings.
 - `smt-max-time` (optional, type: `int`, default: `5`) - The maximum time to allow for the SMT solver in seconds
 - `smt-max-memory` (optional, type: `int`, default: `0`) - The maximum memory to allow for the SMT solver in MB, use 0 for no maximum
@@ -648,28 +660,26 @@ usage: check_sat [-h] [--strict | --no-strict] [--print | --no-print] [--smt-max
 Write the SMT encoding(s) for the equivalence of all formulas in the program to the given location. If there are more than two formulas, the encodings will be written to a directory.
 
 ```text
-usage: write_equiv_smt_encoding [-h] [--strict | --no-strict] location {uflia,qf_uflia,qf_bv}
+usage: write_equiv_smt_encoding [-h] location {uflia,qf_uflia,qf_bv}
 ```
 
 #### Options
 
 - `location` (required, type: `str`, default: none) - The path to write the SMT encoding(s) to
 - `theory` (required, type: `str`, default: none, choices: `uflia, qf_uflia, qf_bv`) - The SMT theory to use
-- `strict` (optional, type: `bool`, default: `False`) - Whether to use the strict SMT encoding. If not provided, the encoding will be non-strict. Strict encoding checks whether a trace of any length satisfies the encoding, non-strict encoding only checks whether a trace of length cplen satisfies the encoding.
 
 ### `write_smt_encoding`
 
 Write the SMT encoding for the program or formula to the given location
 
 ```text
-usage: write_smt_encoding [-h] [--strict | --no-strict] [--formula FORMULA] location {uflia,qf_uflia,qf_bv}
+usage: write_smt_encoding [-h] [--formula FORMULA] location {uflia,qf_uflia,qf_bv}
 ```
 
 #### Options
 
 - `location` (required, type: `str`, default: none) - The path to write the SMT encoding to
 - `theory` (required, type: `str`, default: none, choices: `uflia, qf_uflia, qf_bv`) - The SMT theory to use
-- `strict` (optional, type: `bool`, default: `False`) - Whether to use the strict SMT encoding. If not provided, the encoding will be non-strict. Strict encoding checks whether a trace of any length satisfies the encoding, non-strict encoding only checks whether a trace of length cplen satisfies the encoding.
 - `formula` (optional, type: `str`, default: none) - The formula to write the SMT encoding for. If not provided, all formulas will be written
 
 ## Source: `scq.py`

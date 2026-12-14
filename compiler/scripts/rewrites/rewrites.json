@@ -672,6 +672,7 @@
             "pre": "F[1,1] (G[0,M] a2)",
             "post": "G[1,M] a2",
             "constraints": [],
+            "assumptions": ["G[M+1,M+1] a2"],
             "birewrite": false
         },
         {
@@ -690,6 +691,7 @@
             "pre": "F[1,1] (F[0,M] a0)",
             "post": "F[1,M] a0",
             "constraints": [],
+            "assumptions": ["G[M+1,M+1] (! a0)"],
             "birewrite": false
         },
         {
@@ -720,12 +722,14 @@
             "pre": "F[1,1] (a0 U[0,M] a1)",
             "post": "a0 U[1,M] a1",
             "constraints": [],
+            "assumptions": ["G[M+1,M+1] (! a1)"],
             "birewrite": false
         },
         {
             "pre": "F[1,1] (a0 R[0,M] a1)",
             "post": "a0 R[1,M] a1",
             "constraints": [],
+            "assumptions": ["G[M+1,M+1] a1"],
             "birewrite": false
         },
         {
@@ -755,25 +759,25 @@
             "birewrite": false
         },
         {
-            "pre": "(F[1,1] a0) U[0,M] ((F[1,1] a1) & (F[1,M] a2))",
+            "pre": "(F[1,1] a0) U[0,M] ((F[1,1] a1) & (F[1,1] (F[0,M] a2)))",
             "post": "F[1,1] (a0 U[0,M] (a1 & (F[0,M] a2)))",
             "constraints": [],
             "birewrite": false
         },
         {
-            "pre": "(F[1,1] a0) U[0,M] ((F[1,1] a1) & (G[1,M] a2))",
+            "pre": "(F[1,1] a0) U[0,M] ((F[1,1] a1) & (F[1,1] (G[0,M] a2)))",
             "post": "F[1,1] (a0 U[0,M] (a1 & (G[0,M] a2)))",
             "constraints": [],
             "birewrite": false
         },
         {
-            "pre": "(F[1,1] a0) U[0,M] ((F[1,1] a1) & ((a2 R[1,M] a3) | G[1,M] a4))",
+            "pre": "(F[1,1] a0) U[0,M] ((F[1,1] a1) & ((F[1,1] (a2 R[0,M] a3)) | (F[1,1] (G[0,M] a4))))",
             "post": "F[1,1] (a0 U[0,M] (a1 & ((a2 R[0,M] a3) | G[0,M] a4)))",
             "constraints": [],
             "birewrite": false
         },
         {
-            "pre": "(F[1,1] a0) U[0,M] ((F[1,1] a1) & (a2 R[1,M] a3))",
+            "pre": "(F[1,1] a0) U[0,M] ((F[1,1] a1) & (F[1,1] (a2 R[0,M] a3)))",
             "post": "F[1,1] (a0 U[0,M] (a1 & (a2 R[0,M] a3)))",
             "constraints": [],
             "birewrite": false
@@ -791,7 +795,7 @@
             "birewrite": false
         },
         {
-            "pre": "(F[1,1] a0) U[0,M] ((F[1,1] a1) & ((G[1,M] a2) & (F[1,1] a3)))",
+            "pre": "(F[1,1] a0) U[0,M] ((F[1,1] a1) & ((F[1,1] (G[0,M] a2)) & (F[1,1] a3)))",
             "post": "F[1,1] (a0 U[0,M] (a1 & ((G[0,M] a2) & a3)))",
             "constraints": [],
             "birewrite": false
@@ -1510,24 +1514,28 @@
             "pre": "(G[0,M] ((! a0 & (F[1,1] a0)) -> ((F[1,1](! a0)) R[1,M] (G[0,0] a1)))) & (a0 -> ((F[1,1](! a0)) R[0,M] a1))",
             "post": "G[0,M] (a0 -> a1)",
             "constraints": [],
+            "assumptions": ["G[M+1,M+M+1] a1"],
             "birewrite": false
         },
         {
             "pre": "(G[0,M] ((a0 & (F[1,1] (! a0))) -> ((F[1,1] a0) R[1,M] (G[0,0] a1)))) & ((! a0) -> ((F[1,1] a0) R[0,M] a1))",
             "post": "G[0,M] ((! a0) -> a1)",
             "constraints": [],
+            "assumptions": ["G[M+1,M+M+1] a1"],
             "birewrite": false
         },
         {
             "pre": "(G[0,M] ((! a0 & (F[1,1] a0)) -> (((F[1,1](! a0)) R[1,M] (G[0,0] a1)) & (F[1,1] a2)))) & (a0 -> (((F[1,1](! a0)) R[0,M] a1) & a2))",
             "post": "(G[0,M] ((a0 -> a1) & (((! a0) & (F[1,1] a0) -> (F[1,1] a2))))) & (a0 -> a2)",
             "constraints": [],
+            "assumptions": ["G[M+1,M+M+1] a1"],
             "birewrite": false
         },
         {
             "pre": "(G[0,M] ((a0 & (F[1,1] (! a0))) -> (((F[1,1] a0) R[1,M] (G[0,0] a1)) & (F[1,1] a2)))) & ((! a0) -> (((F[1,1] a0) R[0,M] a1) & a2))",
             "post": "(G[0,M] (((! a0) -> a1) & ((a0 & (F[1,1] (! a0)) -> (F[1,1] a2))))) & ((! a0) -> a2)",
             "constraints": [],
+            "assumptions": ["G[M+1,M+M+1] a1"],
             "birewrite": false
         }
     ]

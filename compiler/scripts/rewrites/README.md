@@ -12,6 +12,19 @@ C2PO equality saturation.
 - `generate_latex_table.py` — optional LaTeX table export
 - `equiv/`, `smt2/` — generated proof obligations
 
+## Rule format
+
+Each rule in `rewrites.json` has these fields:
+
+- `pre`, `post` — the MLTL formulas before and after the rewrite
+- `constraints` — arithmetic relations over the interval bounds (e.g., `"b0 <= b1"`)
+- `assumptions` (optional) — MLTL formulas assumed to hold at time 0 (e.g., `"G[0,b0] (a0 -> a1)"`)
+- `birewrite` — whether the rule applies in both directions
+- `subsume`, `const` (optional) — egglog generation settings
+
+Rules with `assumptions` are proved, but `generate_egglog.py` leaves them out of the egglog files,
+since egglog cannot check that an assumption holds. `M` is treated like any other symbolic bound.
+
 ## Run
 
 Requires `cvc5` and `z3` on `PATH` for the prove step.

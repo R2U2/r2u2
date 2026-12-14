@@ -50,7 +50,7 @@ def extract_rows(path: Path) -> list[dict[str, Any]]:
         for rewrite in rewrites:
             pre = format_formula(rewrite["pre"])
             post = format_formula(rewrite["post"])
-            constraints = rewrite.get("constraints", [])
+            constraints = rewrite.get("constraints", []) + rewrite.get("assumptions", [])
             if constraints:
                 constraint_text = "; ".join(format_formula(c) for c in constraints)
             else:

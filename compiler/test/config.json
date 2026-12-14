@@ -494,6 +494,34 @@
         {
             "script": "equiv/fail.cmd",
             "output": "equiv/fail.expect"
+        },
+        {
+            "script": "equiv/assumption.cmd",
+            "output": "equiv/assumption.expect"
+        },
+        {
+            "script": "equiv/assumption_fail.cmd",
+            "output": "equiv/assumption_fail.expect"
+        },
+        {
+            "script": "equiv/assumption_symbolic.cmd",
+            "output": "equiv/assumption_symbolic.expect"
+        },
+        {
+            "script": "equiv/assumption_time_zero.cmd",
+            "output": "equiv/assumption_time_zero.expect"
+        },
+        {
+            "script": "equiv/symbolic_interval_qf_uflia.cmd",
+            "output": "equiv/symbolic_interval_qf_uflia.expect"
+        },
+        {
+            "script": "equiv/symbolic_interval_qf_bv.cmd",
+            "output": "equiv/symbolic_interval_qf_bv.expect"
+        },
+        {
+            "script": "equiv/single_formula.cmd",
+            "output": "equiv/single_formula.expect"
         }
     ],
     "uflia-sat": [

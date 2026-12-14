@@ -199,8 +199,8 @@ extractor. Equality saturation currently runs on each formula individually. See
 primarily used with `.equiv` files in script or interactive mode. `check_equiv` checks pairs in
 order `(f0,f1)`, `(f1,f2)`, ... and prints one of `equiv`, `not-equiv`, or `unknown`.
 
-A `.equiv` file has optional constraint lines starting with `c:` followed by one MLTL formula per
-line. Atomic signals are `a0`, `a1`, ... and interval bounds may be symbolic (`b0`, `b1`, ...):
+A `.equiv` file has optional constraint lines starting with `c:` and assumption lines starting with
+`a:` (MLTL formulas that hold at time 0), followed by one MLTL formula per line. Atomic signals are `a0`, `a1`, ... and interval bounds may be symbolic (`b0`, `b1`, ...):
 
     c: b0 >= 0
     c: b1 >= b0

@@ -1,0 +1,2 @@
+check_equiv: error: symbolic_interval.equiv:1: symbolic temporal intervals are not supported for QF_UFLIA encoding, use uflia instead (all intervals in .equiv files are symbolic, even those with constant bounds)
+check_equiv: error: symbolic_interval.equiv:1: failed to generate SMT encoding for equivalence
