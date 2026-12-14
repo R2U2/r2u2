@@ -1,6 +1,30 @@
 name: Regression Tests
 on: push
 jobs:
+  verus:
+    runs-on: ubuntu-24.04
+    env:
+      VERUS_VERSION: 0.2026.08.09.92f466f
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Rust for Verus
+      uses: actions-rust-lang/setup-rust-toolchain@v1
+      with:
+        toolchain: 1.97.1
+
+    - name: Download Verus
+      run: |
+        curl -fL --retry 3 -o verus-x86-linux.zip \
+          "https://github.com/verus-lang/verus/releases/download/release%2F${VERUS_VERSION}/verus-${VERUS_VERSION}-x86-linux.zip"
+        unzip -q verus-x86-linux.zip
+        echo "$PWD/verus-x86-linux" >> "$GITHUB_PATH"
+
+    - name: Verify r2u2_core
+      working-directory: monitors/rust/r2u2_core
+      run: |
+        cargo update -p vstd --precise 0.0.0-2026-08-09-0044
+        cargo-verus verify --locked -- --rlimit 100 --smt-option smt.random_seed=7
+
   test:
     runs-on: ubuntu-latest
     steps:
@@ -17,6 +41,8 @@ jobs:
 
     - name: Set up Rust
       uses: actions-rust-lang/setup-rust-toolchain@v1
+      with:
+        toolchain: 1.97.1
 
     - uses: actions/cache@v3
       id: cache-z3-4-15-0

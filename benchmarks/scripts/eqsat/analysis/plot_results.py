@@ -7,7 +7,7 @@ Each figure uses one set of x-axis bins (percent difference vs. baseline). Plots
 ``100·(run-control)/control``, so larger reductions in ``run`` (lower metric than baseline)
 appear toward the negative side of the axis; stacked histogram x-axes are inverted so more
 negative values lie toward the right. Each value is rounded to the
-nearest whole percent before binning (sabre-total-bytes: nearest 5%); histogram bins
+nearest whole percent before binning; histogram bins
 match that step from the minimum to the maximum rounded value present. For each bin,
 bars are stacked
 by run type (ilp_ac, ilp_no_ac, greedy_ac, greedy_no_ac): segment height
@@ -719,7 +719,7 @@ def main() -> int:
 
     stack_labels = [t[0] for t in run_types]
     # Histograms in the same group share y-axis max (stacked bar height).
-    Y_GROUP_SCQ_SABRE = "scq_sabre"
+    Y_GROUP_SCQ = "scq"
     Y_GROUP_R2U2_INSTR = "r2u2_instr"
 
     jobs: list[tuple[str, str, str, str, int, str, str, bool, bool, str]] = [
@@ -733,7 +733,7 @@ def main() -> int:
             "upper right",
             True,
             True,
-            Y_GROUP_SCQ_SABRE,
+            Y_GROUP_SCQ,
         ),
         (
             "num-tl-instructions",
@@ -758,18 +758,6 @@ def main() -> int:
             False,
             False,
             Y_GROUP_R2U2_INSTR,
-        ),
-        (
-            "sabre-total-bytes",
-            "hist_sabre_total_bytes_pct_vs_control.png",
-            "Percent difference in sabre-total-bytes vs. baseline, rounded to nearest 5%)",
-            r"Percent difference in SABRe encoding vs. baseline",
-            5,
-            "pct",
-            "upper left",
-            False,
-            False,
-            Y_GROUP_SCQ_SABRE,
         ),
     ]
 
@@ -827,7 +815,7 @@ def main() -> int:
 
     y_max_by_group = {
         g: max(1, int(math.ceil(peak_by_y_group.get(g, 0) * 1.02)))
-        for g in (Y_GROUP_SCQ_SABRE, Y_GROUP_R2U2_INSTR)
+        for g in (Y_GROUP_SCQ, Y_GROUP_R2U2_INSTR)
     }
 
     for (

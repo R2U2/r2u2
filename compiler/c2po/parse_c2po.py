@@ -688,6 +688,46 @@ class C2POParser(sly.Parser):
         return self.mission_time
 
 
+def parse_expression(
+    expression: str, context: cpt.Context, filename: str = "<constraint>"
+) -> Optional[cpt.Expression]:
+    """Parse a standalone C2PO expression string using signals from `context`.
+
+    The expression is wrapped in a temporary FTSPEC so the existing grammar can
+    be reused. Signal names already present in `context.signals` are registered
+    as literals so they parse as `Signal` nodes.
+    """
+    lexer: C2POLexer = C2POLexer(filename)
+    parser: C2POParser = C2POParser(filename, context.mission_time)
+
+    # Only register bare identifiers; array element names like `x[0]` are not
+    # valid SYMBOL tokens and are accessed via indexing of the parent signal.
+    for sig in context.signals:
+        if "[" not in sig:
+            parser.literals[sig] = cpt.Signal
+
+    source = f"FTSPEC\n    {expression};\n"
+    try:
+        sections: list[cpt.C2POSection] = parser.parse(lexer.tokenize(source))
+    except SyntaxError:
+        return None
+
+    if not parser.status or not lexer.status:
+        return None
+
+    if not sections:
+        log.error("failed to parse expression", log.FileLocation(filename, 1))
+        return None
+
+    program = cpt.Program(0, sections)
+    specs = program.get_specs()
+    if not specs or not isinstance(specs[0], cpt.Formula):
+        log.error("failed to parse expression", log.FileLocation(filename, 1))
+        return None
+
+    return specs[0].get_expr()
+
+
 def parse_c2po(context: cpt.Context, options: dict[str, Any]) -> Optional[cpt.Program]:
     """Parse contents of input and returns corresponding program.
     

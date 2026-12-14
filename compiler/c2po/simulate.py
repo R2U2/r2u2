@@ -3,19 +3,19 @@ import enum
 import random
 from typing import Any, Callable, Optional, cast
 
-from c2po import cpt, types, log, command
+from c2po import cpt, types, log, command, parse_c2po, type_check
 
 
 class SimulateMode(enum.Enum):
-    SAT = "sat"
-    UNSAT = "unsat"
+    SATISFY = "satisfy"
+    VIOLATE = "violate"
     RANDOM = "random"
 
 
 def _import_z3() -> Any:
     """Import the z3 Python package, raising a clear error if it is not installed."""
     try:
-        import z3
+        import z3  # type: ignore
     except ImportError as exc:
         raise ImportError(
             "z3 Python package not found; install with 'pip install z3-solver'"
@@ -33,6 +33,119 @@ def _format_z3_value(value: Any, typ: types.Type, z3: Any) -> str:
         except AttributeError:
             return str(value)
     return str(value)
+
+
+def _make_z3_vars(context: cpt.Context, z3: Any) -> dict[str, Any]:
+    """Create a Z3 uninterpreted function for each signal in `context`."""
+    z3_vars = {}
+    for sig, typ in context.signals.items():
+        if isinstance(typ, types.BoolType):
+            z3_vars[sig] = z3.Function(sig, z3.IntSort(), z3.BoolSort())
+        elif isinstance(typ, types.IntType):
+            z3_vars[sig] = z3.Function(sig, z3.IntSort(), z3.IntSort())
+        elif isinstance(typ, types.FloatType):
+            z3_vars[sig] = z3.Function(sig, z3.IntSort(), z3.RealSort())
+        else:
+            raise ValueError(f"Unsupported signal type: {typ}")
+    return z3_vars
+
+
+def _constraint_z3_exprs(
+    context: cpt.Context, z3_vars: dict[str, Any]
+) -> list[Callable[[Any], Any]]:
+    """Convert each simulation constraint to a Z3 time-indexed expression."""
+    z3_exprs = []
+    for constraint in context.simulation_constraints:
+        unrolled = cpt.unroll_temporal_operators(constraint, context)
+        z3_exprs.append(cpt_to_z3(unrolled, context, z3_vars))
+    return z3_exprs
+
+
+def _add_global_constraints(
+    solver: Any,
+    constraint_z3_exprs: list[Callable[[Any], Any]],
+    length: int,
+    z3: Any,
+) -> None:
+    """Assert that every simulation constraint holds at each time step."""
+    for i in range(length):
+        for z3_expr in constraint_z3_exprs:
+            solver.add(z3_expr(z3.IntVal(i)))
+
+
+def _cell_to_z3(value: str, typ: types.Type, z3: Any) -> Any:
+    """Convert a CSV cell string back into a Z3 value of the given type."""
+    if types.is_bool_type(typ):
+        return z3.BoolVal(value in ("1", "true", "True"))
+    if types.is_float_type(typ):
+        return z3.RealVal(value)
+    return z3.IntVal(int(value))
+
+
+def _add_trace_blocking_constraints(
+    solver: Any,
+    z3_vars: dict[str, Any],
+    context: cpt.Context,
+    length: int,
+    z3: Any,
+) -> None:
+    """
+    Assert that the current model differs from every cached trace of the same
+    length and signal header.
+    """
+    header = list(z3_vars)
+    for cached in context.simulation_trace_cache:
+        if not cached or cached[0] != header:
+            continue
+        if len(cached) - 1 != length:
+            continue
+        equalities = []
+        for i, row in enumerate(cached[1:]):
+            if len(row) != len(header):
+                equalities = []
+                break
+            for sig, cell in zip(header, row):
+                equalities.append(
+                    z3_vars[sig](z3.IntVal(i))
+                    == _cell_to_z3(cell, context.signals[sig], z3)
+                )
+        if equalities:
+            solver.add(z3.Not(z3.And(equalities)))
+
+
+def _model_to_trace(
+    model: Any,
+    z3_vars: dict[str, Any],
+    context: cpt.Context,
+    length: int,
+    z3: Any,
+) -> list[list[str]]:
+    """Extract a CSV-style header-plus-rows trace from a Z3 model."""
+    header = list(z3_vars)
+    trace = [header]
+    for i in range(length):
+        trace.append(
+            [
+                _format_z3_value(
+                    model.eval(z3_vars[sig](z3.IntVal(i)), model_completion=True),
+                    context.signals[sig],
+                    z3,
+                )
+                for sig in z3_vars
+            ]
+        )
+    return trace
+
+
+def _cache_trace(context: cpt.Context, trace: list[list[str]]) -> None:
+    """Record a generated trace in the session cache (skips header-only traces)."""
+    if len(trace) <= 1:
+        return
+    context.simulation_trace_cache.append([row[:] for row in trace])
+    log.debug(
+        1,
+        f"cached simulation trace ({len(context.simulation_trace_cache)} total)",
+    )
 
 
 def cpt_to_z3(
@@ -189,14 +302,16 @@ def cpt_to_z3(
         )
 
 
-def simulate_sat(program: cpt.Program, context: cpt.Context, k: int, sat: bool) -> list[list[str]]:
+def simulate_sat(
+    program: cpt.Program, context: cpt.Context, length: int, sat: bool
+) -> list[list[str]]:
     """
     Simulate a CPT program, returning a satisfying trace if `sat` is True. The approach is naive:
     - Generate an uninterpreted function for each signal.
     - Create a Z3 expression for each spec, which is a function that takes an integer and returns a
       Z3 expression representing the value of the spec at that time step.
-    - For each time step in 0..k:
-        - Add the constraints for the spec at k.
+    - For each time step in 0..length:
+        - Add the constraints for the spec at that time step.
         - Check satisfiability.
         - If unsat, pop the constraints and continue.
         - If sat, continue
@@ -208,16 +323,7 @@ def simulate_sat(program: cpt.Program, context: cpt.Context, k: int, sat: bool) 
     """
     z3 = _import_z3()
 
-    z3_vars = {}
-    for sig, typ in context.signals.items():
-        if isinstance(typ, types.BoolType):
-            z3_vars[sig] = z3.Function(sig, z3.IntSort(), z3.BoolSort())
-        elif isinstance(typ, types.IntType):
-            z3_vars[sig] = z3.Function(sig, z3.IntSort(), z3.IntSort())
-        elif isinstance(typ, types.FloatType):
-            z3_vars[sig] = z3.Function(sig, z3.IntSort(), z3.RealSort())
-        else:
-            raise ValueError(f"Unsupported signal type: {typ}")
+    z3_vars = _make_z3_vars(context, z3)
 
     z3_exprs = []
     for spec in [s for s in program.get_specs() if isinstance(s, cpt.Formula)]:
@@ -226,8 +332,24 @@ def simulate_sat(program: cpt.Program, context: cpt.Context, k: int, sat: bool) 
         unrolled = cpt.unroll_temporal_operators(spec.get_expr(), context)
         z3_exprs.append(cpt_to_z3(unrolled, context, z3_vars))
 
+    constraint_z3_exprs = _constraint_z3_exprs(context, z3_vars)
+
     s = z3.Solver()
-    for i in range(k):
+    # Global constraints are permanent: they must hold at every time step even if
+    # a formula-satisfaction push is later popped.
+    _add_global_constraints(s, constraint_z3_exprs, length, z3)
+    _add_trace_blocking_constraints(s, z3_vars, context, length, z3)
+
+    if length > 0 and s.check() != z3.sat:
+        if constraint_z3_exprs or context.simulation_trace_cache:
+            log.error(
+                "simulation constraints (including trace-cache blocking) are unsatisfiable"
+            )
+        else:
+            log.error("no model available for simulated trace")
+        return [list(z3_vars)]
+
+    for i in range(length):
         log.debug(1, f"k = {i}")
         s.push()
 
@@ -247,34 +369,43 @@ def simulate_sat(program: cpt.Program, context: cpt.Context, k: int, sat: bool) 
             continue
 
     header = list(z3_vars)
-    if k <= 0:
+    if length <= 0:
         return [header]
 
     if s.check() != z3.sat:
         log.error("no model available for simulated trace")
         return [header]
 
-    model = s.model()
-    trace = [header]
-    for i in range(k):
-        trace.append(
-            [
-                _format_z3_value(
-                    model.eval(z3_vars[sig](z3.IntVal(i)), model_completion=True),
-                    context.signals[sig],
-                    z3,
-                )
-                for sig in z3_vars
-            ]
-        )
-    return trace
+    return _model_to_trace(s.model(), z3_vars, context, length, z3)
 
 
-def simulate_random(program: cpt.Program, context: cpt.Context, k: int) -> list[list[str]]:
-    """Simulate a CPT program with random signal values."""
+def simulate_random(
+    program: cpt.Program, context: cpt.Context, length: int
+) -> list[list[str]]:
+    """Simulate a CPT program with random signal values.
+
+    When simulation constraints or a non-empty trace cache are present, values are
+    drawn from a Z3 model that satisfies those constraints and avoids cached traces.
+    """
+    if context.simulation_constraints or context.simulation_trace_cache:
+        z3 = _import_z3()
+        z3_vars = _make_z3_vars(context, z3)
+        constraint_z3_exprs = _constraint_z3_exprs(context, z3_vars)
+        s = z3.Solver()
+        _add_global_constraints(s, constraint_z3_exprs, length, z3)
+        _add_trace_blocking_constraints(s, z3_vars, context, length, z3)
+        if length <= 0:
+            return [list(z3_vars)]
+        if s.check() != z3.sat:
+            log.error(
+                "simulation constraints (including trace-cache blocking) are unsatisfiable"
+            )
+            return [list(z3_vars)]
+        return _model_to_trace(s.model(), z3_vars, context, length, z3)
+
     header = list(context.signals)
     trace = [header]
-    for _ in range(max(k, 0)):
+    for _ in range(max(length, 0)):
         row = []
         for _, typ in context.signals.items():
             if types.is_bool_type(typ):
@@ -290,24 +421,31 @@ def simulate_random(program: cpt.Program, context: cpt.Context, k: int) -> list[
 
 
 def simulate(
-    program: cpt.Program, context: cpt.Context, k: int, mode: SimulateMode
+    program: cpt.Program, context: cpt.Context, length: int, mode: SimulateMode
 ) -> list[list[str]]:
     """
     Simulate a CPT program.
 
+    Successful traces (those with at least one data row) are appended to
+    `context.simulation_trace_cache` so later simulates cannot repeat them.
+    The cache is cleared when a new spec is parsed.
+
     FIXME: Shall we consider a way to model the system
     """
-    if k < 0:
-        k = program.max_wpd + 1
+    if length < 0:
+        length = program.max_wpd + 1
 
-    if mode == SimulateMode.SAT:
-        return simulate_sat(program, context, k, True)
-    elif mode == SimulateMode.UNSAT:
-        return simulate_sat(program, context, k, False)
+    if mode == SimulateMode.SATISFY:
+        trace = simulate_sat(program, context, length, True)
+    elif mode == SimulateMode.VIOLATE:
+        trace = simulate_sat(program, context, length, False)
     elif mode == SimulateMode.RANDOM:
-        return simulate_random(program, context, k)
+        trace = simulate_random(program, context, length)
     else:
         raise ValueError(f"Invalid simulate mode: {mode}")
+
+    _cache_trace(context, trace)
+    return trace
 
 
 def _trace_to_csv(trace: list[list[str]]) -> list[str]:
@@ -326,8 +464,8 @@ def simulate_command(
     Simulate a program and produce a CSV trace.
 
     `options` is a dictionary of options that must contain the following keys:
-    - `mode`: Simulation mode (`sat`, `unsat`, or `random`)
-    - `k`: Trace length. If negative, uses the maximum worst-case propagation delay plus one.
+    - `mode`: Simulation mode (`satisfy`, `violate`, or `random`)
+    - `len`: Trace length. If negative, uses the maximum worst-case propagation delay plus one.
     - `output`: Optional path to write the trace file
     - `print`: Whether to print the trace to the console
     """
@@ -337,17 +475,23 @@ def simulate_command(
         log.error(f"invalid simulate mode: {options['mode']}")
         return command.ReturnCode.ERROR
 
-    k = options["k"]
+    length = options["len"]
     output_file: Optional[str] = options["output"]
     print_trace: bool = options["print"]
 
     try:
-        trace = simulate(program, context, k, mode)
+        trace = simulate(program, context, length, mode)
     except ImportError as e:
         log.error(str(e))
         return command.ReturnCode.ERROR
     except ValueError as e:
         log.error(str(e))
+        return command.ReturnCode.ERROR
+
+    # `simulate` resolves a negative len to max_wpd+1; mirror that for the
+    # emptiness check so a failed solve is reported as an error.
+    effective_length = length if length >= 0 else program.max_wpd + 1
+    if effective_length > 0 and len(trace) <= 1:
         return command.ReturnCode.ERROR
 
     output_lines = _trace_to_csv(trace)
@@ -361,25 +505,25 @@ def simulate_command(
                 f.write("\n")
 
     if print_trace:
-        print("\n".join(output_lines))
+        print("\n".join(output_lines), flush=True)
 
     return command.ReturnCode.SUCCESS
 
 
 simulate_cmd = command.Command(
     name="simulate",
-    description="Simulate a program and generate a CSV trace (sat/unsat modes require the z3 Python package)",
+    description="Simulate a program and generate a CSV trace (satisfy/violate modes require the z3 Python package)",
     options=[
         {
             "name": "mode",
-            "description": "Simulation mode: sat generates a satisfying trace, unsat a violating trace, random unconstrained values",
+            "description": "Simulation mode: satisfy generates a satisfying trace, violate a violating trace, random unconstrained values",
             "required": True,
             "type": str,
             "default": None,
             "choices": [member.value for member in SimulateMode],
         },
         {
-            "name": "k",
+            "name": "len",
             "description": "Trace length. If negative, uses the maximum worst-case propagation delay plus one",
             "required": False,
             "type": int,
@@ -407,3 +551,80 @@ simulate_cmd = command.Command(
     guards=[command.DESUGARED],
 )
 command.CommandRegistry.register(simulate_cmd)
+
+
+def add_constraint_command(
+    program: cpt.Program, context: cpt.Context, options: dict[str, Any]
+) -> command.ReturnCode:
+    """
+    Parse an expression and add it to the corpus of global simulation constraints.
+
+    `options` must contain:
+    - `expression`: C2PO expression string (e.g. `x > 5`) that must evaluate to bool
+    """
+    expression = options["expression"]
+    expr = parse_c2po.parse_expression(expression, context)
+    if expr is None:
+        return command.ReturnCode.PARSE_ERROR
+
+    # Simulation constraints are compiled to Z3, not the booleanizer engine, so
+    # temporarily allow non-bool signals during type checking.
+    prev_booleanizer = context.enable_booleanizer
+    context.enable_booleanizer = True
+    try:
+        if not type_check.type_check_expr(expr, context, options):
+            return command.ReturnCode.ERROR
+    finally:
+        context.enable_booleanizer = prev_booleanizer
+
+    if not types.is_bool_type(expr.type):
+        log.error(
+            f"constraint must be a bool expression, found '{expr.type}': {expression}"
+        )
+        return command.ReturnCode.ERROR
+
+    context.simulation_constraints.append(expr)
+    log.debug(1, f"added simulation constraint: {expr}")
+    return command.ReturnCode.SUCCESS
+
+
+add_constraint_cmd = command.Command(
+    name="add_constraint",
+    description=(
+        "Add a global simulation constraint (C2PO bool expression). "
+        "All constraints must hold at every time step of subsequent simulate calls"
+    ),
+    options=[
+        {
+            "name": "expression",
+            "description": 'Constraint expression in quotes, e.g. "x > 5"',
+            "required": True,
+            "type": str,
+            "default": None,
+            "choices": None,
+        },
+    ],
+    func=add_constraint_command,
+    guards=[command.WELL_TYPED],
+)
+command.CommandRegistry.register(add_constraint_cmd)
+
+
+def clear_simulation_cache_command(
+    program: cpt.Program, context: cpt.Context, options: dict[str, Any]
+) -> command.ReturnCode:
+    """Clear the simulation trace cache so previously generated traces may be repeated."""
+    n = len(context.simulation_trace_cache)
+    context.simulation_trace_cache.clear()
+    log.debug(1, f"cleared simulation trace cache ({n} traces removed)")
+    return command.ReturnCode.SUCCESS
+
+
+clear_simulation_cache_cmd = command.Command(
+    name="clear_simulation_cache",
+    description="Clear the simulation trace cache, allowing previously generated traces to be repeated",
+    options=[],
+    func=clear_simulation_cache_command,
+    guards=[],
+)
+command.CommandRegistry.register(clear_simulation_cache_cmd)

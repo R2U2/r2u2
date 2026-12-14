@@ -9,4 +9,5 @@ equiv
 outputs
 commands
 options
+plugins
 ```

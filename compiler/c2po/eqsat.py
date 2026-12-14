@@ -133,8 +133,11 @@ def to_egglog(
     # Assign an integer to every non-Booleanizer expression (that is not an Atomic) in the program
     for expr in cpt.postorder(start, context):
         if (
-            expr.engine == types.R2U2Engine.BOOLEANIZER 
+            expr.engine == types.R2U2Engine.BOOLEANIZER
             and not isinstance(expr, cpt.Atomic)
+            # Boolean constants (e.g., the `true` in `true U[a,b] p`) may be
+            # assigned to the Booleanizer but are still TL operands.
+            and not (isinstance(expr, cpt.Constant) and types.is_bool_type(expr.type))
         ):
             continue
 

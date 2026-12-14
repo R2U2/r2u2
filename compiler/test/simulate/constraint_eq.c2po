@@ -1,0 +1,5 @@
+INPUT
+    x: int;
+
+FTSPEC
+    true;

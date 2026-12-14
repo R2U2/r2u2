@@ -49,7 +49,6 @@ COMPARE_KEYS = [
     "scq",
     "num-tl-temporal-instructions",
     "num-tl-instructions",
-    "sabre-total-bytes",
 ]
 
 # Keys match table column groups (egglog; gurobi encoding phase; gurobi solver).

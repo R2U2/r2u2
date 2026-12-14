@@ -1,0 +1,5 @@
+INPUT
+    a,b: bool;
+
+FTSPEC
+    a;

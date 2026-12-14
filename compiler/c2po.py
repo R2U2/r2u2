@@ -2,8 +2,10 @@ import argparse
 import sys
 import tempfile
 import c2po.main
+import c2po.command
 import c2po.log
 import c2po.sat
+import c2po.rewrite
 
 parser = argparse.ArgumentParser(description="C2PO - Configuration Compiler for Property Organization")
 parser.add_argument(
@@ -11,6 +13,13 @@ parser.add_argument(
     action="version",
     version=f"C2PO v{c2po.log.VERSION}",
     help="print version and exit",
+)
+parser.add_argument(
+    "--plugin",
+    action="append",
+    default=[],
+    metavar="PLUGIN",
+    help="load a plugin (module name, .py file, or package directory) before running; may be repeated",
 )
 parser.add_argument(
     "-s",
@@ -140,6 +149,14 @@ parser.add_argument(
     help="enable MLTL rewrite rule optimizations",
 )
 parser.add_argument(
+    "--disable-rewrite",
+    action="append",
+    default=[],
+    metavar="NAME",
+    choices=list(c2po.rewrite.REWRITES),
+    help="do not apply the named MLTL rewrite rule; may be repeated (see --list-rewrites)",
+)
+parser.add_argument(
     "--extops", 
     action=argparse.BooleanOptionalAction, 
     default=False,
@@ -243,6 +260,11 @@ parser.add_argument(
 
 args = parser.parse_args()
 
+for plugin in args.plugin:
+    plugin_return_code = c2po.command.load_plugin(plugin)
+    if plugin_return_code.is_error():
+        sys.exit(plugin_return_code.value)
+
 if args.script:
     return_code = c2po.main.script(args.script)
     sys.exit(return_code.value)
@@ -294,6 +316,7 @@ elif args.spec or args.formula:
             smt_max_time=args.smt_max_time,
             smt_max_memory=args.smt_max_memory,
             smt_solver_path=args.smt_solver,
+            disabled_rewrites=args.disable_rewrite,
         )
     finally:
         if formula_file is not None:

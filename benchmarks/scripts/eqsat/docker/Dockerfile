@@ -150,6 +150,7 @@ COPY benchmarks/mtl-patterns /opt/benchmarks/mtl-patterns
 COPY benchmarks/mavlink /opt/benchmarks/mavlink
 COPY benchmarks/fluxgate /opt/benchmarks/fluxgate
 COPY benchmarks/utm /opt/benchmarks/utm
+COPY benchmarks/fret/mltl /opt/benchmarks/fret/mltl
 
 COPY benchmarks/scripts/eqsat/docker/paper-results/control.json /opt/benchmarks/paper-results/control.json
 COPY benchmarks/scripts/eqsat/docker/paper-results/greedy_no_ac.json /opt/benchmarks/paper-results/greedy_no_ac.json
@@ -169,9 +170,9 @@ COPY benchmarks/scripts/eqsat/docker/smoke_test.sh /opt/benchmarks/scripts/smoke
 COPY benchmarks/scripts/eqsat/analysis /opt/benchmarks/analysis
 COPY benchmarks/scripts/eqsat/docker/analysis/ /opt/benchmarks/analysis/
 
-RUN chmod +x /opt/benchmarks/scripts/*.sh /opt/benchmarks/analysis/*.sh && \
-    mv /opt/compiler/scripts/rewrites /opt/rewrites && \
-    cp /opt/compiler/scripts/prove.sh /opt/rewrites/prove.sh && \
-    chmod +x /opt/rewrites/generate_egglog_and_prove.sh
+# Rewrite scripts stay under the compiler: prove_rewrites.sh locates the
+# compiler relative to its own directory.
+RUN chmod +x /opt/benchmarks/scripts/*.sh /opt/benchmarks/analysis/*.sh \
+    /opt/compiler/scripts/rewrites/*.sh
 
 WORKDIR /opt/

@@ -358,12 +358,7 @@ multi_operators_to_binary
 generate_map
 assemble /dev/null
 print_stats "            \"num-tl-temporal-instructions\": %asmtltemp,\n"
-print_stats "            \"num-tl-instructions\": %asmtl,\n"
-
-remove_release_operators 
-convert_atomics_to_signals
-generate_sabre_code --word-size 8 /dev/null
-print_stats "            \"sabre-total-bytes\": %sabrebytes\n"
+print_stats "            \"num-tl-instructions\": %asmtl\n"
 
 print_stats "        }\n"
 print_stats "    },\n"
@@ -402,11 +397,7 @@ print_stats "            \"gurobi-solving-time\": %eqsatgurtime,\n"
 multi_operators_to_binary
 assemble /dev/null
 print_stats "            \"num-tl-temporal-instructions\": %asmtltemp,\n"
-print_stats "            \"num-tl-instructions\": %asmtl,\n"
-
-remove_release_operators
-generate_sabre_code --word-size 8 /dev/null
-print_stats "            \"sabre-total-bytes\": %sabrebytes\n"
+print_stats "            \"num-tl-instructions\": %asmtl\n"
 
 print_stats "        }\n"
 print_stats "    },\n"

@@ -14,6 +14,7 @@ Patterns (first match wins):
   */boeing-wbs/*.c2po
   */nasa-atc/*.c2po
   */mtl-patterns/*.mltl
+  */fret/*.mltl
   *.mltl
 EOF
 }
@@ -38,6 +39,7 @@ while IFS= read -r file; do
     */boeing-wbs/*.c2po) echo "${file}" >>"$OUT_FILE" ;;
     */nasa-atc/*.c2po) echo "${file}" >>"$OUT_FILE" ;;
     */mtl-patterns/*.mltl) echo "${file}" >>"$OUT_FILE" ;;
+    */fret/*.mltl) echo "${file}" >>"$OUT_FILE" ;;
     *.mltl) echo "${file}" >>"$OUT_FILE" ;;
   esac
 done < <(find "$BENCHMARK_ROOT" -type f \( -name '*.mltl' -o -name '*.c2po' \) | sort)
