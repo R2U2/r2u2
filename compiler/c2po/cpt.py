@@ -1555,6 +1555,8 @@ class Context:
         # Used in equivalence checking
         self.bounds: list[SymbolicIntervalVariable] = []
         self.constraints: list[Expression] = []
+        # MLTL formulas assumed to hold at time 0
+        self.assumptions: list[Expression] = []
 
         # Global simulation constraints (must hold at every time step)
         self.simulation_constraints: list[Expression] = []
@@ -1616,6 +1618,7 @@ class Context:
         self.binary = bytes()
         self.bounds.clear()
         self.constraints.clear()
+        self.assumptions.clear()
         self.simulation_constraints.clear()
         self.simulation_trace_cache.clear()
         self.stats = stats.Stats()
@@ -1686,6 +1689,7 @@ class Context:
         new.binary = self.binary
         new.bounds = [cast(SymbolicIntervalVariable, b.deepcopy(new)) for b in self.bounds]
         new.constraints = [c.deepcopy(new) for c in self.constraints]
+        new.assumptions = [a.deepcopy(new) for a in self.assumptions]
         new.simulation_constraints = [
             c.deepcopy(new) for c in self.simulation_constraints
         ]

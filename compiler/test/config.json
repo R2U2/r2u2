@@ -494,6 +494,34 @@
         {
             "script": "equiv/fail.cmd",
             "output": "equiv/fail.expect"
+        },
+        {
+            "script": "equiv/assumption.cmd",
+            "output": "equiv/assumption.expect"
+        },
+        {
+            "script": "equiv/assumption_fail.cmd",
+            "output": "equiv/assumption_fail.expect"
+        },
+        {
+            "script": "equiv/assumption_symbolic.cmd",
+            "output": "equiv/assumption_symbolic.expect"
+        },
+        {
+            "script": "equiv/assumption_time_zero.cmd",
+            "output": "equiv/assumption_time_zero.expect"
+        },
+        {
+            "script": "equiv/symbolic_interval_qf_uf.cmd",
+            "output": "equiv/symbolic_interval_qf_uf.expect"
+        },
+        {
+            "script": "equiv/symbolic_interval_qf_bv.cmd",
+            "output": "equiv/symbolic_interval_qf_bv.expect"
+        },
+        {
+            "script": "equiv/single_formula.cmd",
+            "output": "equiv/single_formula.expect"
         }
     ],
     "uflia-sat": [
@@ -602,96 +630,40 @@
             "output": "sat/bz_unsat_3.expect"
         },
         {
-            "script": "sat/strict_sat_1_uflia.cmd",
-            "output": "sat/strict_sat_1.expect"
-        },
-        {
-            "script": "sat/strict_sat_1_uflia_no_strict.cmd",
-            "output": "sat/strict_sat_1_no_strict.expect"
-        },
-        {
-            "script": "sat/strict_sat_2_uflia.cmd",
-            "output": "sat/strict_sat_2.expect"
-        },
-        {
-            "script": "sat/sat_1_qf_uflia.cmd",
-            "output": "sat/sat_1.expect"
+            "script": "sat/vacuous_global_uflia.cmd",
+            "output": "sat/vacuous_global.expect"
         },
         {
             "script": "sat/negate_uflia.cmd",
             "output": "sat/negate_uflia.expect"
         },
         {
-            "script": "sat/negate_qf_uflia.cmd",
-            "output": "sat/negate_qf_uflia.expect"
-        },
-        {
             "script": "sat/enum_range_uflia.cmd",
             "output": "sat/enum_range_uflia.expect"
-        },
-        {
-            "script": "sat/enum_range_qf_uflia.cmd",
-            "output": "sat/enum_range_qf_uflia.expect"
         },
         {
             "script": "sat/unsupported_type_uflia.cmd",
             "output": "sat/unsupported_type_uflia.expect"
         },
         {
-            "script": "sat/unsupported_type_qf_uflia.cmd",
-            "output": "sat/unsupported_type_qf_uflia.expect"
+            "script": "sat/name_clash_uflia.cmd",
+            "output": "sat/name_clash.expect"
+        },
+        {
+            "script": "sat/integer_uflia.cmd",
+            "output": "sat/integer_uflia.expect"
         },
         {
             "script": "sat/array_eq_uflia.cmd",
             "output": "sat/array_eq_uflia.expect"
         },
         {
-            "script": "sat/array_eq_qf_uflia.cmd",
-            "output": "sat/array_eq_qf_uflia.expect"
-        },
-        {
-            "script": "sat/qf_uflia_len.cmd",
-            "output": "sat/qf_uflia_len.expect"
-        },
-        {
             "script": "sat/nary_program.cmd",
             "output": "sat/nary_program.expect"
         },
         {
-            "script": "sat/empty_trace_uflia.cmd",
-            "output": "sat/empty_trace_uflia.expect"
-        },
-        {
-            "script": "sat/empty_trace_qf_uflia.cmd",
-            "output": "sat/empty_trace_qf_uflia.expect"
-        },
-        {
-            "script": "sat/empty_trace_cmp_uflia.cmd",
-            "output": "sat/empty_trace_cmp_uflia.expect"
-        },
-        {
-            "script": "sat/empty_trace_cmp_qf_uflia.cmd",
-            "output": "sat/empty_trace_cmp_qf_uflia.expect"
-        },
-        {
             "script": "sat/release_uflia.cmd",
             "output": "sat/release_uflia.expect"
-        },
-        {
-            "script": "sat/sat_7_qf_uflia.cmd",
-            "output": "sat/sat_7.expect"
-        },
-        {
-            "script": "sat/unsat_8_qf_uflia.cmd",
-            "output": "sat/unsat_8.expect"
-        },
-        {
-            "script": "sat/unsat_9_qf_uflia.cmd",
-            "output": "sat/unsat_9.expect"
-        },
-        {
-            "script": "sat/release_qf_uflia.cmd",
-            "output": "sat/release_qf_uflia.expect"
         }
     ],
     "qf-bv-sat": [
@@ -748,20 +720,8 @@
             "output": "sat/unsat_7.expect"
         },
         {
-            "script": "sat/strict_sat_1_qf_bv.cmd",
-            "output": "sat/strict_sat_1.expect"
-        },
-        {
-            "script": "sat/strict_sat_1_qf_bv_no_strict.cmd",
-            "output": "sat/strict_sat_1_no_strict.expect"
-        },
-        {
-            "script": "sat/strict_sat_2_qf_bv.cmd",
-            "output": "sat/strict_sat_2.expect"
-        },
-        {
-            "script": "sat/empty_trace_qf_bv.cmd",
-            "output": "sat/empty_trace_qf_bv.expect"
+            "script": "sat/vacuous_global_qf_bv.cmd",
+            "output": "sat/vacuous_global.expect"
         },
         {
             "script": "sat/sat_7_qf_bv.cmd",
@@ -776,8 +736,118 @@
             "output": "sat/unsat_9.expect"
         },
         {
+            "script": "sat/name_clash_qf_bv.cmd",
+            "output": "sat/name_clash.expect"
+        },
+        {
             "script": "sat/release_qf_bv.cmd",
             "output": "sat/release_qf_bv.expect"
+        }
+    ],
+    "qf-uf-sat": [
+        {
+            "script": "sat/sat_1_qf_uf.cmd",
+            "output": "sat/sat_1.expect"
+        },
+        {
+            "script": "sat/sat_2_qf_uf.cmd",
+            "output": "sat/sat_2.expect"
+        },
+        {
+            "script": "sat/sat_3_qf_uf.cmd",
+            "output": "sat/sat_3.expect"
+        },
+        {
+            "script": "sat/sat_4_qf_uf.cmd",
+            "output": "sat/sat_4.expect"
+        },
+        {
+            "script": "sat/sat_5_qf_uf.cmd",
+            "output": "sat/sat_5.expect"
+        },
+        {
+            "script": "sat/sat_6_qf_uf.cmd",
+            "output": "sat/sat_6.expect"
+        },
+        {
+            "script": "sat/unsat_1_qf_uf.cmd",
+            "output": "sat/unsat_1.expect"
+        },
+        {
+            "script": "sat/unsat_2_qf_uf.cmd",
+            "output": "sat/unsat_2.expect"
+        },
+        {
+            "script": "sat/unsat_3_qf_uf.cmd",
+            "output": "sat/unsat_3.expect"
+        },
+        {
+            "script": "sat/unsat_4_qf_uf.cmd",
+            "output": "sat/unsat_4.expect"
+        },
+        {
+            "script": "sat/unsat_5_qf_uf.cmd",
+            "output": "sat/unsat_5.expect"
+        },
+        {
+            "script": "sat/unsat_6_qf_uf.cmd",
+            "output": "sat/unsat_6.expect"
+        },
+        {
+            "script": "sat/unsat_7_qf_uf.cmd",
+            "output": "sat/unsat_7.expect"
+        },
+        {
+            "script": "sat/vacuous_global_qf_uf.cmd",
+            "output": "sat/vacuous_global.expect"
+        },
+        {
+            "script": "sat/sat_7_qf_uf.cmd",
+            "output": "sat/sat_7.expect"
+        },
+        {
+            "script": "sat/unsat_8_qf_uf.cmd",
+            "output": "sat/unsat_8.expect"
+        },
+        {
+            "script": "sat/unsat_9_qf_uf.cmd",
+            "output": "sat/unsat_9.expect"
+        },
+        {
+            "script": "sat/release_qf_uf.cmd",
+            "output": "sat/release_qf_uf.expect"
+        },
+        {
+            "script": "sat/until_qf_uf.cmd",
+            "output": "sat/until_qf_uf.expect"
+        },
+        {
+            "script": "sat/negate_qf_uf.cmd",
+            "output": "sat/negate_qf_uf.expect"
+        },
+        {
+            "script": "sat/enum_range_qf_uf.cmd",
+            "output": "sat/enum_range_qf_uf.expect"
+        },
+        {
+            "script": "sat/array_eq_qf_uf.cmd",
+            "output": "sat/array_eq_qf_uf.expect"
+        },
+        {
+            "script": "sat/qf_uf_len.cmd",
+            "output": "sat/qf_uf_len.expect"
+        },
+        {
+            "script": "sat/name_clash_qf_uf.cmd",
+            "output": "sat/name_clash.expect"
+        },
+        {
+            "script": "sat/integer_qf_uf.cmd",
+            "output": "sat/integer_qf_uf.expect"
+        },
+        {
+            "script": "sat/unsupported_type_qf_uf.cmd",
+            "output": "sat/unsupported_type_qf_uf.expect"
         }
     ],
     "eqsat-greedy": [

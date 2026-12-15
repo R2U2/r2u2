@@ -1,0 +1,9 @@
+check_sat: warning: nonlinear arithmetic detected, setting logic to UFNIA
+check_sat: warning: nonlinear arithmetic detected, setting logic to UFNIA
+check_sat: warning: nonlinear arithmetic detected, setting logic to UFNIA
+((i0 == -5) && (i0 > -6)) : sat
+((i0 == -5) && (i0 == -3)) : unsat
+((G[0,3] ((i0 + i1) == 4)) && (F[2,3] ((i0 - i1) == 1))) : unsat
+((a0 U[0,3] ((i0 % 3) == 2)) && (G[0,3] ((i0 == ((2 * i1) + 2)) && (i1 == 3)))) : sat
+((a0 U[0,3] ((i0 / 2) > i1)) && (G[0,3] ((i0 <= i1) && (i0 >= 0)))) : unsat
+program : unsat

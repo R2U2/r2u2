@@ -9,6 +9,12 @@ This script:
 4. Checks rewrites.json to determine if a rule is a birewrite
 5. Generates corresponding .egg files
 
+The mission time M becomes an egglog pattern variable that matches any bound, just like b0, b1, ...
+This is sound because rules are proved for every value of M.
+
+Rules with assumptions are skipped: egglog cannot check that an assumption holds where a rewrite
+applies, so using the rule unconditionally would be unsound.
+
 Generated on 2025-12-22 by Cursor AI.
 """
 import argparse
@@ -214,6 +220,7 @@ Examples:
     print()
     
     success_count = 0
+    skipped_count = 0
     error_count = 0
     temporal_rules_content = []
     const_folding_rules_content = []
@@ -264,6 +271,11 @@ Examples:
                 error_count += 1
                 continue
             
+            if context.assumptions:
+                print("skipped (has assumptions)")
+                skipped_count += 1
+                continue
+
             # Convert to egglog format
             pre_expr = expr_to_egglog(pre_spec.get_expr())
             post_expr = expr_to_egglog(post_spec.get_expr())
@@ -358,7 +370,7 @@ Examples:
         "const-folding rules",
     )
     print()
-    print(f"Summary: {success_count} rules processed, {error_count} failed")
+    print(f"Summary: {success_count} rules processed, {skipped_count} skipped (have assumptions), {error_count} failed")
     print(f"Output written to: {output_directory}")
 
 

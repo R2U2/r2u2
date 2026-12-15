@@ -16,7 +16,8 @@ def generate_equiv_file(rule, index, output_dir):
     Generate a .equiv file for a single rule.
     
     Args:
-        rule: Dictionary containing 'pre', 'post', 'constraints', and 'birewrite'
+        rule: Dictionary containing 'pre', 'post', 'constraints', 'birewrite', and optionally
+            'assumptions' (MLTL formulas assumed to hold at time 0)
         index: Zero-based index of the rule in the JSON array
         output_dir: Directory where the .equiv file should be written
     """
@@ -28,6 +29,9 @@ def generate_equiv_file(rule, index, output_dir):
     if rule.get('constraints'):
         for constraint in rule['constraints']:
             lines.append(f"c: {constraint}")
+
+    for assumption in rule.get('assumptions', []):
+        lines.append(f"a: {assumption}")
     
     lines.append(rule['pre'])
     lines.append(rule['post'])

@@ -20,7 +20,7 @@ usage: c2po.py [-h] [--version] [--plugin PLUGIN] [-s SCRIPT] [-i]
                [--eqsat-max-memory EQSAT_MAX_MEMORY]
                [--num-gurobi-threads NUM_GUROBI_THREADS]
                [--egglog-path EGGLOG_PATH] [--check-sat | --no-check-sat]
-               [--smt-encoding {uflia,qf_uflia,qf_bv}]
+               [--smt-encoding {uflia,qf_bv,qf_uf}]
                [--smt-max-time SMT_MAX_TIME] [--smt-max-memory SMT_MAX_MEMORY]
                [--smt-solver SMT_SOLVER]
 
@@ -69,7 +69,7 @@ None.
 - `--num-gurobi-threads NUM_GUROBI_THREADS` - set number of Gurobi threads for EQSat ILP extraction, use 0 for Gurobi default (default: 0)
 - `--egglog-path EGGLOG_PATH` - path to egglog executable, if not set will search PATH
 - `--check-sat, --no-check-sat` - enable satisfiability checking of future-time formulas
-- `--smt-encoding {uflia,qf_uflia,qf_bv}` - specify the SMT encoding to use for satisfiability checking (default: uflia)
+- `--smt-encoding {uflia,qf_bv,qf_uf}` - specify the SMT encoding to use for satisfiability checking (default: uflia)
 - `--smt-max-time SMT_MAX_TIME` - set the total maximum time to allow for SMT calls in seconds (default: 5)
 - `--smt-max-memory SMT_MAX_MEMORY` - set the total maximum memory to allow for SMT calls in MB, use 0 for no maximum (default: 0)
 - `--smt-solver SMT_SOLVER` - path to SMTLIB2-compliant executable, if not set will search for one in PATH

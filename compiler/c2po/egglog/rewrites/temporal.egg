@@ -514,12 +514,6 @@
 )
 
 (rewrite
-  (Future (Interval 1 1) (Global (Interval 0 M) a2))
-  (Global (Interval 1 M) a2)
-  :ruleset mltl-rewrites
-)
-
-(rewrite
   (Future (Interval 1 1) (Global (Interval 0 b1) a0))
   (Global (Interval 1 (+ b1 1)) a0)
   :ruleset mltl-rewrites
@@ -528,12 +522,6 @@
 (rewrite
   (Future (Interval 1 1) (Global (Interval b1 b1) a0))
   (Global (Interval (+ b1 1) (+ b1 1)) a0)
-  :ruleset mltl-rewrites
-)
-
-(rewrite
-  (Future (Interval 1 1) (Future (Interval 0 M) a0))
-  (Future (Interval 1 M) a0)
   :ruleset mltl-rewrites
 )
 
@@ -558,18 +546,6 @@
 (rewrite
   (Future (Interval 1 1) (Future (Interval 1 b1) a0))
   (Future (Interval 2 (+ b1 1)) a0)
-  :ruleset mltl-rewrites
-)
-
-(rewrite
-  (Future (Interval 1 1) (Until (Interval 0 M) a0 a1))
-  (Until (Interval 1 M) a0 a1)
-  :ruleset mltl-rewrites
-)
-
-(rewrite
-  (Future (Interval 1 1) (Release (Interval 0 M) a0 a1))
-  (Release (Interval 1 M) a0 a1)
   :ruleset mltl-rewrites
 )
 
@@ -599,25 +575,25 @@
 )
 
 (rewrite
-  (Until (Interval 0 M) (Future (Interval 1 1) a0) (And2 (Future (Interval 1 1) a1) (Future (Interval 1 M) a2)))
+  (Until (Interval 0 M) (Future (Interval 1 1) a0) (And2 (Future (Interval 1 1) a1) (Future (Interval 1 1) (Future (Interval 0 M) a2))))
   (Future (Interval 1 1) (Until (Interval 0 M) a0 (And2 a1 (Future (Interval 0 M) a2))))
   :ruleset mltl-rewrites
 )
 
 (rewrite
-  (Until (Interval 0 M) (Future (Interval 1 1) a0) (And2 (Future (Interval 1 1) a1) (Global (Interval 1 M) a2)))
+  (Until (Interval 0 M) (Future (Interval 1 1) a0) (And2 (Future (Interval 1 1) a1) (Future (Interval 1 1) (Global (Interval 0 M) a2))))
   (Future (Interval 1 1) (Until (Interval 0 M) a0 (And2 a1 (Global (Interval 0 M) a2))))
   :ruleset mltl-rewrites
 )
 
 (rewrite
-  (Until (Interval 0 M) (Future (Interval 1 1) a0) (And2 (Future (Interval 1 1) a1) (Or2 (Release (Interval 1 M) a2 a3) (Global (Interval 1 M) a4))))
+  (Until (Interval 0 M) (Future (Interval 1 1) a0) (And2 (Future (Interval 1 1) a1) (Or2 (Future (Interval 1 1) (Release (Interval 0 M) a2 a3)) (Future (Interval 1 1) (Global (Interval 0 M) a4)))))
   (Future (Interval 1 1) (Until (Interval 0 M) a0 (And2 a1 (Or2 (Release (Interval 0 M) a2 a3) (Global (Interval 0 M) a4)))))
   :ruleset mltl-rewrites
 )
 
 (rewrite
-  (Until (Interval 0 M) (Future (Interval 1 1) a0) (And2 (Future (Interval 1 1) a1) (Release (Interval 1 M) a2 a3)))
+  (Until (Interval 0 M) (Future (Interval 1 1) a0) (And2 (Future (Interval 1 1) a1) (Future (Interval 1 1) (Release (Interval 0 M) a2 a3))))
   (Future (Interval 1 1) (Until (Interval 0 M) a0 (And2 a1 (Release (Interval 0 M) a2 a3))))
   :ruleset mltl-rewrites
 )
@@ -635,7 +611,7 @@
 )
 
 (rewrite
-  (Until (Interval 0 M) (Future (Interval 1 1) a0) (And2 (Future (Interval 1 1) a1) (And2 (Global (Interval 1 M) a2) (Future (Interval 1 1) a3))))
+  (Until (Interval 0 M) (Future (Interval 1 1) a0) (And2 (Future (Interval 1 1) a1) (And2 (Future (Interval 1 1) (Global (Interval 0 M) a2)) (Future (Interval 1 1) a3))))
   (Future (Interval 1 1) (Until (Interval 0 M) a0 (And2 a1 (And2 (Global (Interval 0 M) a2) a3))))
   :ruleset mltl-rewrites
 )
@@ -1337,30 +1313,6 @@
   (Or2 (Release (Interval 0 M) (Or2 a0 a1) (Implies a2 a3)) (Release (Interval 0 M) a1 (Not a2)))
   (Release (Interval 0 M) (Or2 a0 a1) (Implies a2 a3))
   :subsume
-  :ruleset mltl-rewrites
-)
-
-(rewrite
-  (And2 (Global (Interval 0 M) (Implies (And2 (Not a0) (Future (Interval 1 1) a0)) (Release (Interval 1 M) (Future (Interval 1 1) (Not a0)) (Global (Interval 0 0) a1)))) (Implies a0 (Release (Interval 0 M) (Future (Interval 1 1) (Not a0)) a1)))
-  (Global (Interval 0 M) (Implies a0 a1))
-  :ruleset mltl-rewrites
-)
-
-(rewrite
-  (And2 (Global (Interval 0 M) (Implies (And2 a0 (Future (Interval 1 1) (Not a0))) (Release (Interval 1 M) (Future (Interval 1 1) a0) (Global (Interval 0 0) a1)))) (Implies (Not a0) (Release (Interval 0 M) (Future (Interval 1 1) a0) a1)))
-  (Global (Interval 0 M) (Implies (Not a0) a1))
-  :ruleset mltl-rewrites
-)
-
-(rewrite
-  (And2 (Global (Interval 0 M) (Implies (And2 (Not a0) (Future (Interval 1 1) a0)) (And2 (Release (Interval 1 M) (Future (Interval 1 1) (Not a0)) (Global (Interval 0 0) a1)) (Future (Interval 1 1) a2)))) (Implies a0 (And2 (Release (Interval 0 M) (Future (Interval 1 1) (Not a0)) a1) a2)))
-  (And2 (Global (Interval 0 M) (And2 (Implies a0 a1) (Implies (And2 (Not a0) (Future (Interval 1 1) a0)) (Future (Interval 1 1) a2)))) (Implies a0 a2))
-  :ruleset mltl-rewrites
-)
-
-(rewrite
-  (And2 (Global (Interval 0 M) (Implies (And2 a0 (Future (Interval 1 1) (Not a0))) (And2 (Release (Interval 1 M) (Future (Interval 1 1) a0) (Global (Interval 0 0) a1)) (Future (Interval 1 1) a2)))) (Implies (Not a0) (And2 (Release (Interval 0 M) (Future (Interval 1 1) a0) a1) a2)))
-  (And2 (Global (Interval 0 M) (And2 (Implies (Not a0) a1) (Implies (And2 a0 (Future (Interval 1 1) (Not a0))) (Future (Interval 1 1) a2)))) (Implies (Not a0) a2))
   :ruleset mltl-rewrites
 )
 

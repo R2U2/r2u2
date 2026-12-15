@@ -1179,17 +1179,17 @@ def compute_bounds(program: cpt.Program, context: cpt.Context) -> dict[str, tupl
     num_aliases_bytes = sum([
         (len(i.symbol)) for i in assembly if isinstance(i, AliasInstruction)
     ])
-    num_signals = max(context.signal_mapping.values(), default=-1) + 1
+    max_signal_id = max(context.signal_mapping.values(), default=-1) + 1
     # The monitor indexes its atomic buffer by atomic ID, so the bound is one past the largest ID
-    # in use (not the number of IDs, which may be sparse)
-    num_atomics = max(
+    # in use (not the number of IDs, since some IDs may be skipped)
+    max_atomic_id = max(
         (context.atomic_id_map[expr] for expr in program.postorder(context) if expr in context.atomic_id_map),
         default=-1,
     ) + 1
     if not context.enable_booleanizer:
         # Without the booleanizer, signals are loaded directly into the atomic buffer at their
         # signal index, including signals the specification does not use
-        num_atomics = max(num_atomics, num_signals)
+        max_atomic_id = max(max_atomic_id, max_signal_id)
     total_scq_size = sum([
         (i.instruction.operand1_value if i.type == CGType.SCQ else 0) for i in assembly if isinstance(i, CGInstruction)
     ])
@@ -1223,12 +1223,12 @@ def compute_bounds(program: cpt.Program, context: cpt.Context) -> dict[str, tupl
             "c rust"
         ),
         "R2U2_MAX_SIGNALS": (
-            num_signals if context.enable_booleanizer else 0,
+            max_signal_id if context.enable_booleanizer else 0,
             "Maximum number of input signals",
             "c rust"
         ),
         "R2U2_MAX_ATOMICS": (
-            num_atomics,
+            max_atomic_id,
             "Maximum number of Booleans passed from the frontend (from the booleanizer or directly loaded atomics) to the temporal logic engine",
             "c rust"
         ),

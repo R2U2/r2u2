@@ -135,7 +135,7 @@ the SAT result:
 
 Useful CLI options:
 
-- `--smt-encoding {uflia,qf_uflia,qf_bv}` - SMT theory (default: `uflia`)
+- `--smt-encoding {uflia,qf_bv,qf_uf}` - SMT theory (default: `uflia`)
 - `--smt-max-time` / `--smt-max-memory` - solver resource limits
 - `--smt-solver` - path to an SMTLIB2-compliant executable (otherwise C2PO searches `PATH`)
 
@@ -145,9 +145,8 @@ In script or interactive mode, use `check_sat` after parsing and type checking:
     type_check
     check_sat uflia --print
 
-`--print` prints one line per specification. `--strict` asks whether a trace of *any* length
-satisfies the formula; the default non-strict encoding only considers traces of length equal to the
-computed propagation delay. `write_smt_encoding` dumps the SMT-LIB2 encoding without running a
+`--print` prints one line per specification. The encodings only consider traces of length equal to
+the computed propagation delay. `write_smt_encoding` dumps the SMT-LIB2 encoding without running a
 solver.
 
 See `test/sat/` for more examples.
@@ -200,8 +199,8 @@ extractor. Equality saturation currently runs on each formula individually. See
 primarily used with `.equiv` files in script or interactive mode. `check_equiv` checks pairs in
 order `(f0,f1)`, `(f1,f2)`, ... and prints one of `equiv`, `not-equiv`, or `unknown`.
 
-A `.equiv` file has optional constraint lines starting with `c:` followed by one MLTL formula per
-line. Atomic signals are `a0`, `a1`, ... and interval bounds may be symbolic (`b0`, `b1`, ...):
+A `.equiv` file has optional constraint lines starting with `c:` and assumption lines starting with
+`a:` (MLTL formulas that hold at time 0), followed by one MLTL formula per line. Atomic signals are `a0`, `a1`, ... and interval bounds may be symbolic (`b0`, `b1`, ...):
 
     c: b0 >= 0
     c: b1 >= b0

@@ -3,8 +3,8 @@ from c2po import cpt, log, command, types
 
 def compute_atomics(program: cpt.Program, context: cpt.Context, options: dict[str, Any]) -> command.ReturnCode:
     """
-    Compute atomics and store them in `context`.
-    An atomic is any expression that is *not* computed by the TL engine, but has at least one parent that is computed by the TL engine.
+    Compute atomics and store them in `context`. An atomic is any expression that is *not* computed
+    by the TL engine, but has at least one parent that is computed by the TL engine.
 
     With the booleanizer, structurally equal expressions (see `cpt.StructuralKeys`) share an atomic:
     within a spec set they share one `Atomic` node, and across the FT and PT sets (which must not
@@ -71,9 +71,9 @@ def compute_atomics(program: cpt.Program, context: cpt.Context, options: dict[st
             # We just cast signals as atomics when we have no frontend
             if not context.enable_booleanizer:
                 if isinstance(expr, cpt.Signal):
-                    # If the signal id is negative it means its not in the signal mapping, so we assign
-                    # it a temporary atomic id. This will have to be resolved later if the user wants to
-                    # assemble the program, but we catch this in the
+                    # If the signal id is negative it means its not in the signal mapping, so we
+                    # assign it a temporary atomic id. This will have to be resolved later if the
+                    # user wants to assemble the program, but we catch this in the
                     # 'has_atomic_consistent_signal_mapping' check, which checks that each Signal's
                     # signal ID is the same as its atomic ID.
                     if expr.signal_id < 0:

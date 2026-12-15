@@ -25,8 +25,8 @@ def check_sat_result(result: SatResult) -> bool:
 
 class SMTTheory(enum.Enum):
     UFLIA = "uflia"
-    QF_UFLIA = "qf_uflia"
     QF_BV = "qf_bv"
+    QF_UF = "qf_uf"
 
 def find_smt_solver() -> Optional[str]:
     """Finds the SMT solver in the PATH. Returns the path to the SMT solver if found, otherwise returns None."""
@@ -55,10 +55,7 @@ def run_smt_solver(
     # command = [smt_solver_path] + [opt.replace('"', '') for opt in smt_options]
     command = [smt_solver_path]
     
-    if (
-        theory == SMTTheory.UFLIA
-        or theory == SMTTheory.QF_UFLIA
-    ) and "cvc5" in smt_solver_path:
+    if theory == SMTTheory.UFLIA and "cvc5" in smt_solver_path:
         # cvc5 requires the --finite-model-find option for UFLIA encoding
         command += ["--finite-model-find", "--fmf-bound"]
     
@@ -166,16 +163,20 @@ def smt_symbol(name: str) -> str:
     return "|" + name.replace("|", "_").replace("\\", "_") + "|"
 
 def is_lia_supported_type(t: types.Type) -> bool:
-    """Returns True if expressions of type `t` can be encoded in the (QF_)UFLIA encodings: bools and
+    """Returns True if expressions of type `t` can be encoded in the UFLIA and QF_UF encodings: bools and
     integers, including enums (see `smt_signal_value`)."""
     return types.is_bool_type(t) or types.is_integer_type(t)
+
+def smt_int(value: int) -> str:
+    """Returns `value` as an SMT-LIB term. SMT-LIB has no negative literals: -5 is written (- 5)."""
+    return str(value) if value >= 0 else f"(- {-value})"
 
 def smt_signal_value(fun: str, t: types.Type, context: cpt.Context) -> str:
     """Returns the SMT term for the value at time `k` of a signal declared as the function `fun`.
 
     An enum signal is declared as an unconstrained Int, so out-of-range values are mapped to the
     enum's first member. Every model then only gives values of the enum's members, and every trace of
-    members is still a model, so this is exact without quantifiers (as required by QF_UFLIA)."""
+    members is still a model, so this is exact without quantifiers."""
     value = f"({fun} k)"
     if not types.is_enum_type(t) or t.symbol not in context.enums:
         return value
@@ -183,49 +184,15 @@ def smt_signal_value(fun: str, t: types.Type, context: cpt.Context) -> str:
     members = [cast(cpt.Constant, m).value for m in context.enums[t.symbol].values()]
     if len(members) == 0:
         return value
-    in_range = " ".join(f"(= {value} {m})" for m in sorted(set(members)))
-    return f"(ite (or {in_range} false) {value} {members[0]})"
+    in_range = " ".join(f"(= {value} {smt_int(m)})" for m in sorted(set(members)))
+    return f"(ite (or {in_range} false) {value} {smt_int(members[0])})"
 
-def holds_on_empty(start: cpt.Expression, context: cpt.Context) -> bool:
-    """Returns whether `start` holds on the empty trace. See `empty_values`."""
-    return empty_values(start, context)[id(start)]
-
-def empty_values(start: cpt.Expression, context: cpt.Context) -> dict[int, bool]:
-    """Returns, for each node of `start` (by `id`), whether it holds on the empty trace under the
-    finite-trace MLTL semantics:
-
-    - atoms (Boolean signals, comparisons, any other non-logical expression) do not hold
-    - `true`/`false` and the logical operators have their usual meaning
-    - G[a,b] and R[a,b] hold vacuously (|pi| <= a), F[a,b] and U[a,b] do not (they need |pi| > a)
-
-    This is also the value of a formula at any position past the end of a trace: the suffix there is
-    empty. The encodings use it to pad bit-vectors (QF_BV) and to allow empty traces in strict mode."""
-    value: dict[int, bool] = {}
-    for expr in cpt.postorder(start, context):
-        children = [value[id(c)] for c in expr.children if id(c) in value]
-        if isinstance(expr, cpt.Constant) and types.is_bool_type(expr.type):
-            v = bool(expr.value)
-        elif isinstance(expr, cpt.Atomic):
-            v = value[id(expr.children[0])]
-        elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_NEGATE):
-            v = not children[0]
-        elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_AND):
-            v = all(children)
-        elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_OR):
-            v = any(children)
-        elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_XOR):
-            v = children[0] != children[1]
-        elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_IMPLIES):
-            v = (not children[0]) or children[1]
-        elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_EQUIV):
-            v = children[0] == children[1]
-        elif cpt.is_operator(expr, cpt.OperatorKind.GLOBAL) or cpt.is_operator(expr, cpt.OperatorKind.RELEASE):
-            v = True
-        else:
-            # F, U, and atoms
-            v = False
-        value[id(expr)] = v
-    return value
+def uses_symbolic_intervals(start: cpt.Expression, context: cpt.Context) -> bool:
+    """Returns True if `start` has a temporal operator with a symbolic interval. This includes
+    intervals with constant bounds in .equiv files, since `parse_equiv` makes every interval symbolic."""
+    return any(
+        isinstance(expr, cpt.SymbolicTemporalOperator) for expr in cpt.postorder(start, context)
+    )
 
 def to_smt_type(t: types.Type) -> str:
     """Convert a C2PO type to an SMT type."""
@@ -237,14 +204,26 @@ def to_smt_type(t: types.Type) -> str:
         return "Real"
     return "NoType"
 
-def to_qf_bv_smtlib2(start: cpt.Expression, context: cpt.Context, strict: bool) -> Optional[str]:
+def to_qf_bv_smtlib2(start: cpt.Expression, context: cpt.Context) -> Optional[str]:
     """Encodes the given expression into an SMT encoding using the QF_BV theory and returns it. Returns None if the encoding fails."""
     log.debug(
-        1, f"encoding MLTL formula in QF_BV logic (strict: {strict}):\n\t{repr(start)}",
+        1, f"encoding MLTL formula in QF_BV logic:\n\t{repr(start)}",
     )
 
     if len(context.bounds) > 0 or len(context.constraints) > 0:
         log.error("symbolic bounds and constraints are not supported for QF_BV encoding")
+        return None
+
+    if len(context.assumptions) > 0:
+        log.error("assumptions are not supported for QF_BV encoding")
+        return None
+
+    if uses_symbolic_intervals(start, context):
+        log.error(
+            "symbolic temporal intervals are not supported for QF_BV encoding, use uflia instead "
+            "(all intervals in .equiv files are symbolic, even those with constant bounds)",
+            start.loc,
+        )
         return None
 
     # The encoding does not implement Release directly, so convert all instances: p R q = !(!p U !q)
@@ -287,21 +266,27 @@ def to_qf_bv_smtlib2(start: cpt.Expression, context: cpt.Context, strict: bool) 
         atomic_map[variable] = smt_symbol(f"f_{variable}")
         smt_commands.append(f"(declare-fun {atomic_map[variable]} () {bv_sort})")
 
+    # Example with wpd = 4 (bv_width = 5), where p@i is the value of p at time i:
+    #
+    #                  MSB                 LSB
+    #     bit           4    3    2    1    0
+    #                +----+----+----+----+----+
+    #     p          | p@0| p@1| p@2| p@3| p@4|
+    #                +----+----+----+----+----+
+    #     p << 2     | p@2| p@3| p@4|  0 |  0 |   bit for time i now holds p@(i+2)
+    #                +----+----+----+----+----+
+    #                  ^              \______/
+    #                  |              past the end of the trace
+    #                  asserted bit (time 0, the whole trace)
+    #
     # Bit j of an expression's bit-vector is its value on the suffix of length j+1 (bit `bv_width-1`
-    # is the whole trace). Shifting left looks ahead; the bits shifted in are positions past the end
-    # of the suffix, where an expression has its value on the empty trace.
-    empty = empty_values(start, context)
-
-    def shift(term: str, amount: int, pad: bool) -> str:
-        """`term` shifted left by `amount`, padded with `pad`: the value on the empty trace of the
-        expression `term` encodes."""
-        if pad:
-            return f"(bvor (bvshl {term} {to_bv(amount)}) {to_bv(2**amount - 1)})"
+    # is the whole trace). Shifting left looks ahead; the bits shifted in (zeros) are positions past
+    # the end of the suffix. Only the leading bit of the formula is asserted, and every subformula's
+    # look-ahead from there stays within `bv_width` = wpd + 1 positions, so those bits never affect
+    # the result.
+    def shift(term: str, amount: int) -> str:
+        """`term` shifted left by `amount`."""
         return f"(bvshl {term} {to_bv(amount)})"
-
-    def short_suffixes(lb: int) -> str:
-        """Mask of the bits of suffixes of length at most `lb`."""
-        return to_bv(2**lb - 1)
 
     status = True
     for expr in cpt.postorder(start, context):
@@ -317,7 +302,8 @@ def to_qf_bv_smtlib2(start: cpt.Expression, context: cpt.Context, strict: bool) 
             expr_map[expr] = key_map[key]
             continue
 
-        expr_id = f"f_e{cnt}"
+        # Signals and variables have a prefix (`f_` or `p_`), so these names cannot clash with them
+        expr_id = f"e{cnt}"
         cnt += 1
         expr_map[expr] = expr_id
         key_map[key] = expr_id
@@ -354,9 +340,9 @@ def to_qf_bv_smtlib2(start: cpt.Expression, context: cpt.Context, strict: bool) 
                 f"({fun_signature.format(expr_id)} (bvxnor {expr_map[expr.children[0]]} {expr_map[expr.children[1]]}))"
             )
         elif cpt.is_operator(expr, cpt.OperatorKind.GLOBAL) or cpt.is_operator(expr, cpt.OperatorKind.FUTURE):
-            # As in SABRE: shift by lb, combine windows of length 1, 2, 4, ... up to the largest
+            # As in SABRE: shift by lb, combine intervals of length 1, 2, 4, ... up to the largest
             # power of two j <= n = ub-lb+1, then combine once more with a shift by the leftover n-j
-            # (<= j), so the two windows of length j cover [0, n-1] exactly.
+            # (<= j), so the two intervals of length j cover [0, n-1] exactly.
             expr = cast(cpt.TemporalOperator, expr)
             child = expr.children[0]
             lb = expr.interval.lb
@@ -373,30 +359,23 @@ def to_qf_bv_smtlib2(start: cpt.Expression, context: cpt.Context, strict: bool) 
 
             cur = expr_map[child]
             if lb > 0:
-                cur = define(shift(cur, lb, empty[id(child)]))
+                cur = define(shift(cur, lb))
 
             j = 1
             while j <= n // 2:
-                cur = define(f"({op} {cur} {shift(cur, j, empty[id(child)])})")
+                cur = define(f"({op} {cur} {shift(cur, j)})")
                 j *= 2
 
             if n - j > 0:
-                cur = define(f"({op} {cur} {shift(cur, n - j, empty[id(child)])})")
+                cur = define(f"({op} {cur} {shift(cur, n - j)})")
 
-            if op == "bvand":
-                # G holds vacuously on suffixes of length at most lb
-                smt_commands.append(f"({fun_signature.format(expr_id)} (bvor {cur} {short_suffixes(lb)}))")
-            else:
-                # F does not hold on suffixes of length at most lb
-                smt_commands.append(f"({fun_signature.format(expr_id)} (bvand {cur} (bvnot {short_suffixes(lb)})))")
+            smt_commands.append(f"({fun_signature.format(expr_id)} {cur})")
         elif cpt.is_operator(expr, cpt.OperatorKind.UNTIL):
-            # Same windows as G/F. `lhs_acc` is lhs on the whole current window, `until` is lhs U rhs
-            # within it (without the |pi| > lb condition, applied by the final mask).
+            # Same intervals as G/F. `lhs_acc` is lhs on the whole current interval, `until` is lhs U rhs
+            # within it.
             expr = cast(cpt.TemporalOperator, expr)
             lhs = expr.children[0]
             rhs = expr.children[1]
-            lhs_pad = empty[id(lhs)]
-            rhs_pad = empty[id(rhs)]
             lb = expr.interval.lb
             n = expr.interval.ub - lb + 1
             step = 0
@@ -411,22 +390,21 @@ def to_qf_bv_smtlib2(start: cpt.Expression, context: cpt.Context, strict: bool) 
             lhs_acc = expr_map[lhs]
             until = expr_map[rhs]
             if lb > 0:
-                lhs_acc = define(shift(lhs_acc, lb, lhs_pad))
-                until = define(shift(until, lb, rhs_pad))
+                lhs_acc = define(shift(lhs_acc, lb))
+                until = define(shift(until, lb))
 
             j = 1
             while j <= n // 2:
                 until, lhs_acc = (
-                    define(f"(bvor {until} (bvand {lhs_acc} {shift(until, j, rhs_pad)}))"),
-                    define(f"(bvand {lhs_acc} {shift(lhs_acc, j, lhs_pad)})"),
+                    define(f"(bvor {until} (bvand {lhs_acc} {shift(until, j)}))"),
+                    define(f"(bvand {lhs_acc} {shift(lhs_acc, j)})"),
                 )
                 j *= 2
 
             if n - j > 0:
-                until = define(f"(bvor {until} (bvand {lhs_acc} {shift(until, n - j, rhs_pad)}))")
+                until = define(f"(bvor {until} (bvand {lhs_acc} {shift(until, n - j)}))")
 
-            # U does not hold on suffixes of length at most lb
-            smt_commands.append(f"({fun_signature.format(expr_id)} (bvand {until} (bvnot {short_suffixes(lb)})))")
+            smt_commands.append(f"({fun_signature.format(expr_id)} {until})")
         else:
             log.error(f"unsupported expression {expr}")
             status = False
@@ -435,14 +413,8 @@ def to_qf_bv_smtlib2(start: cpt.Expression, context: cpt.Context, strict: bool) 
     if not status:
         return None
 
-    if strict:
-        # Some suffix (of length 1 to bv_width) satisfies the formula, or the empty trace does
-        if holds_on_empty(start, context):
-            smt_commands.append("(assert true)")
-        else:
-            smt_commands.append(f"(assert (bvugt {expr_map[start]} {zeros()}))")
-    else:
-        smt_commands.append(f"(assert (= ((_ extract {start.wpd} {start.wpd}) {expr_map[start]}) (_ bv1 1)))")
+    # The formula holds on the whole trace (the leading bit)
+    smt_commands.append(f"(assert (= ((_ extract {start.wpd} {start.wpd}) {expr_map[start]}) (_ bv1 1)))")
 
     smt_commands.append("(check-sat)")
 
@@ -450,51 +422,62 @@ def to_qf_bv_smtlib2(start: cpt.Expression, context: cpt.Context, strict: bool) 
 
     return smt
 
-def to_qf_uflia_smtlib2(start: cpt.Expression, context: cpt.Context, strict: bool) -> Optional[str]:
-    """Returns a string representing an SMT-LIB2 encoding of the MLTL sat problem using the QF_UFLIA logic."""
+def to_qf_uf_smtlib2(start: cpt.Expression, context: cpt.Context) -> Optional[str]:
+    """Returns a string representing an SMT-LIB2 encoding of the MLTL sat problem using the QF_UF logic.
+
+    This is the "fast" Boolean translation of Hariharan et al., "Maximum Satisfiability of
+    Mission-Time Linear Temporal Logic" (FORMATS 2023): each subformula has one Bool per time it is
+    needed at, defined by the Bools of its children. Integer expressions are encoded the same way with
+    Ints, in which case the logic is QF_LIA (or QF_NIA) instead, since QF_UF has no integers."""
     log.debug(
-        1, f"encoding MLTL formula in QF_UFLIA logic (strict: {strict}):\n\t{repr(start)}"
+        1, f"encoding MLTL formula in QF_UF logic:\n\t{repr(start)}"
     )
 
     if len(context.bounds) > 0 or len(context.constraints) > 0:
-        log.error("symbolic bounds and constraints are not supported for QF_UFLIA encoding")
+        log.error("symbolic bounds and constraints are not supported for QF_UF encoding")
+        return None
+
+    if len(context.assumptions) > 0:
+        log.error("assumptions are not supported for QF_UF encoding")
+        return None
+
+    if uses_symbolic_intervals(start, context):
+        log.error(
+            "symbolic temporal intervals are not supported for QF_UF encoding, use uflia instead "
+            "(all intervals in .equiv files are symbolic, even those with constant bounds)",
+            start.loc,
+        )
         return None
 
     # The encoding does not implement Release directly, so convert all instances: p R q = !(!p U !q)
     start = cpt.remove_releases(start, context)
 
+    is_integer: bool = False
     is_nonlinear: bool = False
     smt_commands: list[str] = [PREAMBLE]
-    smt_commands.append("(set-logic QF_UFLIA)")
+    smt_commands.append("(set-logic QF_UF)")
 
     expr_map: dict[cpt.Expression, str] = {}
-    # Structurally equal expressions share one function definition
+    # Structurally equal expressions share one set of constants
     keys = cpt.StructuralKeys()
     key_map: dict[int, str] = {}
     cnt = 0
 
-    # Only declare signals and variables of supported types: formulas that use the others are
-    # rejected when encoding the use
     atomic_map: dict[str, str] = {}
-    for signal, typ in context.signals.items():
-        if not is_lia_supported_type(typ):
-            continue
-        atomic_map[signal] = smt_symbol(f"f_{signal}")
-        smt_commands.append(f"(declare-fun {atomic_map[signal]} (Int) {to_smt_type(typ)})")
+    for signal in context.signals.keys():
+        atomic_map[signal] = f"f_{signal}"
 
-    for variable, typ in context.variables.items():
-        if not is_lia_supported_type(typ):
-            continue
-        atomic_map[variable] = smt_symbol(f"p_{variable}")
-        smt_commands.append(f"(declare-fun {atomic_map[variable]} (Int) {to_smt_type(typ)})")
+    for variable in context.variables.keys():
+        atomic_map[variable] = f"p_{variable}"
 
-    status = True
+    # Distinct expressions, children before parents
+    exprs: list[cpt.Expression] = []
     for expr in cpt.postorder(start, context):
         if not is_lia_supported_type(expr.type):
             # Stop here: the parents of `expr` would refer to an encoding that does not exist
             log.error(f"unsupported type '{expr.type}' for expression {expr}")
             return None
-        
+
         if expr in expr_map:
             continue
 
@@ -507,166 +490,180 @@ def to_qf_uflia_smtlib2(start: cpt.Expression, context: cpt.Context, strict: boo
             expr_map[expr] = key_map[key]
             continue
 
-        expr_id = f"f_e{cnt}"
-        cnt += 1
+        if isinstance(expr, (cpt.Signal, cpt.Variable)):
+            expr_id = atomic_map[expr.symbol]
+        else:
+            # Signals and variables start with `f_` and `p_`, so these names cannot clash with them
+            expr_id = f"e{cnt}"
+            cnt += 1
         expr_map[expr] = expr_id
         key_map[key] = expr_id
+        exprs.append(expr)
 
-        fun_signature = (
-            f"define-fun {expr_id} ((k Int) (len Int)) {to_smt_type(expr.type)}"
-        )
+    # Compute the times at which each expression is needed, parents before children. 
+    # The formula is needed at time 0, and an expression needed at time k needs
+    #
+    #     G[lb,ub] p, F[lb,ub] p:    p at [k+lb, k+ub]
+    #     p U[lb,ub] q:              p at [k+lb, k+ub-1], q at [k+lb, k+ub]
+    #     all other operators:       each child at k
+    #
+    # This is a set and not an interval since a shared expression can be needed at times far apart.
+    times: dict[str, set[int]] = {expr_map[expr]: set() for expr in exprs}
+    times[expr_map[start]].add(0)
+    for expr in reversed(exprs):
+        expr_times = times[expr_map[expr]]
+        for i, child in enumerate(expr.children):
+            if not isinstance(expr, cpt.TemporalOperator):
+                times[expr_map[child]].update(expr_times)
+                continue
 
-        if isinstance(expr, cpt.Constant) and types.is_bool_type(expr.type) and expr.value:
-            smt_commands.append(f"({fun_signature} true)")
-        elif isinstance(expr, cpt.Constant) and types.is_bool_type(expr.type) and not expr.value:
-            smt_commands.append(f"({fun_signature} false)")
-        elif isinstance(expr, cpt.Constant):
-            smt_commands.append(f"({fun_signature} {expr.value})")
-        elif isinstance(expr, cpt.Signal) and types.is_bool_type(expr.type):
-            smt_commands.append(
-                f"({fun_signature} (and (> len k) ({atomic_map[expr.symbol]} k)))"
-            )
-        elif isinstance(expr, (cpt.Signal, cpt.Variable)):
-            smt_commands.append(
-                f"({fun_signature} {smt_signal_value(atomic_map[expr.symbol], expr.type, context)})"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_ADD):
-            smt_commands.append(
-                f"({fun_signature} (+ ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len)))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_SUBTRACT):
-            smt_commands.append(
-                f"({fun_signature} (- ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len)))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_MULTIPLY):
-            is_nonlinear = True
-            smt_commands.append(
-                f"({fun_signature} (* ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len)))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_DIVIDE):
-            is_nonlinear = True
-            smt_commands.append(
-                f"({fun_signature} (div ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len)))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_MODULO):
-            is_nonlinear = True
-            smt_commands.append(
-                f"({fun_signature} (mod ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len)))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_NEGATE):
-            smt_commands.append(
-                f"({fun_signature} (- ({expr_map[expr.children[0]]} k len)))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.EQUAL):
-            smt_commands.append(
-                f"({fun_signature} (and (> len k) (= ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len))))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.NOT_EQUAL):
-            smt_commands.append(
-                f"({fun_signature} (and (> len k) (not (= ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len)))))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.GREATER_THAN):
-            smt_commands.append(
-                f"({fun_signature} (and (> len k) (> ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len))))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.GREATER_THAN_OR_EQUAL):
-            smt_commands.append(
-                f"({fun_signature} (and (> len k) (>= ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len))))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.LESS_THAN):
-            smt_commands.append(
-                f"({fun_signature} (and (> len k) (< ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len))))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.LESS_THAN_OR_EQUAL):
-            smt_commands.append(
-                f"({fun_signature} (and (> len k) (<= ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len))))"
-            )
-        # Logical operators are not guarded by (> len k): past the end of the trace, atoms are false
-        # (they are guarded) and the operators keep their meaning, e.g., the negation of an atom holds
-        elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_NEGATE):
-            smt_commands.append(
-                f"({fun_signature} (not ({expr_map[expr.children[0]]} k len)))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_AND):
-            operands = " ".join(
-                [f"({expr_map[child]} k len)" for child in expr.children]
-            )
-            smt_commands.append(f"({fun_signature} (and {operands}))")
-        elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_OR):
-            operands = " ".join(
-                [f"({expr_map[child]} k len)" for child in expr.children]
-            )
-            smt_commands.append(f"({fun_signature} (or {operands}))")
-        elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_IMPLIES):
-            smt_commands.append(
-                f"({fun_signature} (=> ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len)))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_EQUIV):
-            smt_commands.append(
-                f"({fun_signature} (= ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len)))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.GLOBAL):
-            # pi,k |= G[lb,ub] p iff |pi| <= lb+k or pi,i |= p for all lb+k <= i <= ub+k. Positions
-            # past the end are evaluated too (as the empty trace).
-            expr = cast(cpt.TemporalOperator, expr)
             lb = expr.interval.lb
             ub = expr.interval.ub
-            conds = [
-                f"({expr_map[expr.children[0]]} (+ k {i}) len)"
-                for i in range(lb, ub + 1)
-            ]
-            smt_commands.append(
-                f"({fun_signature} "
-                f"(or (<= len (+ {lb} k)) "
-                f"(and {' '.join(conds)})))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.FUTURE):
-            expr = cast(cpt.TemporalOperator, expr)
-            lb = expr.interval.lb
-            ub = expr.interval.ub
-            conds = [
-                f"({expr_map[expr.children[0]]} (+ k {i}) len)"
-                for i in range(lb, ub + 1)
-            ]
-            smt_commands.append(
-                f"({fun_signature} "
-                f"(and (> len (+ {lb} k)) "
-                f"(or {' '.join(conds)})))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.UNTIL):
-            expr = cast(cpt.TemporalOperator, expr)
-            lb = expr.interval.lb
-            ub = expr.interval.ub
+            if cpt.is_operator(expr, cpt.OperatorKind.UNTIL) and i == 0:
+                ub -= 1
+            for k in expr_times:
+                times[expr_map[child]].update(range(k + lb, k + ub + 1))
 
-            unroll = f"({expr_map[expr.children[1]]} (+ {ub} k) len)"
-            for i in reversed(range(lb, ub)):
-                unroll = f"(or ({expr_map[expr.children[1]]} (+ {i} k) len) (and ({expr_map[expr.children[0]]} (+ {i} k) len) {unroll}))"
+    def at(expr: cpt.Expression, k: int) -> str:
+        """The constant for the value of `expr` at time `k`."""
+        return smt_symbol(f"{expr_map[expr]}_{k}")
 
-            smt_commands.append(
-                f"({fun_signature} (and (> len (+ {lb} k)) {unroll}))"
-            )
-        else:
-            log.error(f"unsupported expression {expr}")
-            status = False
-            continue
+    status = True
+    for expr in exprs:
+        if not types.is_bool_type(expr.type):
+            is_integer = True
+
+        for k in sorted(times[expr_map[expr]]):
+            smt_commands.append(f"(declare-fun {at(expr, k)} () {to_smt_type(expr.type)})")
+
+            if (
+                isinstance(expr, (cpt.Signal, cpt.Variable))
+                and types.is_enum_type(expr.type)
+                and len(context.enums.get(expr.type.symbol, {})) > 0
+            ):
+                # Only allow the values of the enum's members
+                members = [cast(cpt.Constant, m).value for m in context.enums[expr.type.symbol].values()]
+                in_range = " ".join(f"(= {at(expr, k)} {smt_int(m)})" for m in sorted(set(members)))
+                smt_commands.append(f"(assert (or {in_range} false))")
+            elif isinstance(expr, (cpt.Signal, cpt.Variable)):
+                continue
+            elif isinstance(expr, cpt.Constant) and types.is_bool_type(expr.type) and expr.value:
+                smt_commands.append(f"(assert {at(expr, k)})")
+            elif isinstance(expr, cpt.Constant) and types.is_bool_type(expr.type) and not expr.value:
+                smt_commands.append(f"(assert (not {at(expr, k)}))")
+            elif isinstance(expr, cpt.Constant):
+                smt_commands.append(f"(assert (= {at(expr, k)} {smt_int(expr.value)}))")
+            elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_ADD):
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (+ {at(expr.children[0], k)} {at(expr.children[1], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_SUBTRACT):
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (- {at(expr.children[0], k)} {at(expr.children[1], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_MULTIPLY):
+                is_nonlinear = True
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (* {at(expr.children[0], k)} {at(expr.children[1], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_DIVIDE):
+                is_nonlinear = True
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (div {at(expr.children[0], k)} {at(expr.children[1], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_MODULO):
+                is_nonlinear = True
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (mod {at(expr.children[0], k)} {at(expr.children[1], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_NEGATE):
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (- {at(expr.children[0], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.EQUAL):
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (= {at(expr.children[0], k)} {at(expr.children[1], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.NOT_EQUAL):
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (not (= {at(expr.children[0], k)} {at(expr.children[1], k)}))))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.GREATER_THAN):
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (> {at(expr.children[0], k)} {at(expr.children[1], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.GREATER_THAN_OR_EQUAL):
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (>= {at(expr.children[0], k)} {at(expr.children[1], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.LESS_THAN):
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (< {at(expr.children[0], k)} {at(expr.children[1], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.LESS_THAN_OR_EQUAL):
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (<= {at(expr.children[0], k)} {at(expr.children[1], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_NEGATE):
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (not {at(expr.children[0], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_AND):
+                operands = " ".join([at(child, k) for child in expr.children])
+                smt_commands.append(f"(assert (= {at(expr, k)} (and {operands})))")
+            elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_OR):
+                operands = " ".join([at(child, k) for child in expr.children])
+                smt_commands.append(f"(assert (= {at(expr, k)} (or {operands})))")
+            elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_IMPLIES):
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (=> {at(expr.children[0], k)} {at(expr.children[1], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_EQUIV):
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (= {at(expr.children[0], k)} {at(expr.children[1], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.GLOBAL):
+                expr = cast(cpt.TemporalOperator, expr)
+                lb = expr.interval.lb
+                ub = expr.interval.ub
+                conds = [at(expr.children[0], k + i) for i in range(lb, ub + 1)]
+                smt_commands.append(f"(assert (= {at(expr, k)} (and {' '.join(conds)} true)))")
+            elif cpt.is_operator(expr, cpt.OperatorKind.FUTURE):
+                expr = cast(cpt.TemporalOperator, expr)
+                lb = expr.interval.lb
+                ub = expr.interval.ub
+                conds = [at(expr.children[0], k + i) for i in range(lb, ub + 1)]
+                smt_commands.append(f"(assert (= {at(expr, k)} (or {' '.join(conds)} false)))")
+            elif cpt.is_operator(expr, cpt.OperatorKind.UNTIL):
+                expr = cast(cpt.TemporalOperator, expr)
+                lhs = expr.children[0]
+                rhs = expr.children[1]
+                lb = expr.interval.lb
+                ub = expr.interval.ub
+
+                unroll = at(rhs, k + ub)
+                for i in reversed(range(lb, ub)):
+                    unroll = f"(or {at(rhs, k + i)} (and {at(lhs, k + i)} {unroll}))"
+
+                smt_commands.append(f"(assert (= {at(expr, k)} {unroll}))")
+            else:
+                log.error(f"unsupported expression {expr}")
+                status = False
+                break
 
     if not status:
         return None
 
-    if strict:
-        # Any trace length, including the empty trace
-        smt_commands.append("(declare-fun len () Int)")
-        smt_commands.append("(assert (>= len 0))")
-        smt_commands.append(f"(assert ({expr_map[start]} 0 len))")
-    else:
-        # wpd + 1 as a proxy for cplen (okay since wpd + 1 >= cplen; e.g., cplen(p) = 1 but wpd(p) = 0)
-        smt_commands.append(f"(assert ({expr_map[start]} 0 {start.wpd + 1}))")
+    # The formula holds at time 0
+    smt_commands.append(f"(assert {at(start, 0)})")
 
     smt_commands.append("(check-sat)")
 
     if is_nonlinear:
-        log.warning("nonlinear arithmetic detected, setting logic to QF_UFNIA")
-        smt_commands[1] = "(set-logic QF_UFNIA)"
+        log.warning("nonlinear arithmetic detected, setting logic to QF_NIA")
+        smt_commands[1] = "(set-logic QF_NIA)"
+    elif is_integer:
+        smt_commands[1] = "(set-logic QF_LIA)"
 
     smt = "\n".join(smt_commands)
 
@@ -675,13 +672,15 @@ def to_qf_uflia_smtlib2(start: cpt.Expression, context: cpt.Context, strict: boo
 def to_uflia_smtlib2(
     start: cpt.Expression,
     context: cpt.Context,
-    strict: bool,
 ) -> Optional[str]:
-    """Encodes the given expression into an SMT encoding using the UFLIA theory and returns it. Returns None if the encoding fails."""
+    """Encodes the given expression into an SMT encoding using the UFLIA theory and returns it. Returns None if the encoding fails.
+
+    The constraints and assumptions in `context` are asserted alongside `start`. Assumptions are MLTL
+    formulas that hold at time 0."""
     log.debug(2, f"bounds: {context.bounds}")
     log.debug(2, f"constraints: {context.constraints}")
+    log.debug(2, f"assumptions: {context.assumptions}")
     is_nonlinear: bool = False
-    has_mission_time: bool = False
     status: bool = True
 
     def smt_min_expr(expr1: str, expr2: str) -> str:
@@ -692,7 +691,6 @@ def to_uflia_smtlib2(
 
     def interval_constraint_to_smt(constraint: cpt.Expression, cache: dict[cpt.Expression, str]) -> str:
         nonlocal is_nonlinear
-        nonlocal has_mission_time
         nonlocal status
 
         for expr in cpt.postorder(constraint, context):
@@ -702,9 +700,8 @@ def to_uflia_smtlib2(
                 cache[expr] = expr.symbol
             elif isinstance(expr, cpt.MissionTime):
                 cache[expr] = "M"
-                has_mission_time = True
             elif isinstance(expr, cpt.Constant):
-                cache[expr] = str(expr.value)
+                cache[expr] = smt_int(expr.value)
             elif cpt.is_operator(expr, cpt.OperatorKind.EQUAL):
                 cache[expr] = f"(= {cache[expr.children[0]]} {cache[expr.children[1]]})"
             elif cpt.is_operator(expr, cpt.OperatorKind.NOT_EQUAL):
@@ -741,6 +738,8 @@ def to_uflia_smtlib2(
 
         return cache[constraint]
 
+    # cplen covers every look-ahead from position 0, so no position past the end of the trace is ever
+    # read. The mission time M is an ordinary symbolic bound: the trace may extend past M.
     def expr_to_smt(
         expr: cpt.Expression,
         cnt: int,
@@ -752,7 +751,6 @@ def to_uflia_smtlib2(
         key map (structurally equal expressions share one function definition, see
         `cpt.StructuralKeys`), and constraint cache. Returns "" if no definition is needed."""
         nonlocal is_nonlinear
-        nonlocal has_mission_time
         nonlocal status
 
         if not is_lia_supported_type(expr.type):
@@ -770,7 +768,8 @@ def to_uflia_smtlib2(
             expr_map[expr] = key_map[key]
             return ""
 
-        expr_id = f"f_e{cnt}"
+        # Signals and variables have a prefix (`f_` or `p_`), so these names cannot clash with them
+        expr_id = f"e{cnt}"
         expr_map[expr] = expr_id
         key_map[key] = expr_id
 
@@ -783,9 +782,10 @@ def to_uflia_smtlib2(
         elif isinstance(expr, cpt.Constant) and types.is_bool_type(expr.type) and not expr.value:
             return f"({fun_signature} false)"
         elif isinstance(expr, cpt.Constant):
-            return f"({fun_signature} {expr.value})"
+            return f"({fun_signature} {smt_int(expr.value)})"
         elif isinstance(expr, (cpt.Signal, cpt.Variable)) and types.is_bool_type(expr.type):
-            return f"({fun_signature} (and (> len k) ({atomic_map[expr.symbol]} k)))"
+            body = f"({atomic_map[expr.symbol]} k)"
+            return f"({fun_signature} {body})"
         elif isinstance(expr, (cpt.Signal, cpt.Variable)):
             return f"({fun_signature} {smt_signal_value(atomic_map[expr.symbol], expr.type, context)})"
         elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_ADD):
@@ -804,17 +804,23 @@ def to_uflia_smtlib2(
         elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_NEGATE):
             return f"({fun_signature} (- ({expr_map[expr.children[0]]} k len)))"
         elif cpt.is_operator(expr, cpt.OperatorKind.EQUAL):
-            return f"({fun_signature} (and (> len k) (= ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len))))"
+            body = f"(= ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len))"
+            return f"({fun_signature} {body})"
         elif cpt.is_operator(expr, cpt.OperatorKind.NOT_EQUAL):
-            return f"({fun_signature} (and (> len k) (not (= ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len)))))"
+            body = f"(not (= ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len)))"
+            return f"({fun_signature} {body})"
         elif cpt.is_operator(expr, cpt.OperatorKind.GREATER_THAN):
-            return f"({fun_signature} (and (> len k) (> ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len))))"
+            body = f"(> ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len))"
+            return f"({fun_signature} {body})"
         elif cpt.is_operator(expr, cpt.OperatorKind.GREATER_THAN_OR_EQUAL):
-            return f"({fun_signature} (and (> len k) (>= ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len))))"
+            body = f"(>= ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len))"
+            return f"({fun_signature} {body})"
         elif cpt.is_operator(expr, cpt.OperatorKind.LESS_THAN):
-            return f"({fun_signature} (and (> len k) (< ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len))))"
+            body = f"(< ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len))"
+            return f"({fun_signature} {body})"
         elif cpt.is_operator(expr, cpt.OperatorKind.LESS_THAN_OR_EQUAL):
-            return f"({fun_signature} (and (> len k) (<= ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len))))"
+            body = f"(<= ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len))"
+            return f"({fun_signature} {body})"
         elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_NEGATE):
             return f"({fun_signature} (not ({expr_map[expr.children[0]]} k len)))"
         elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_AND):
@@ -839,9 +845,11 @@ def to_uflia_smtlib2(
                 # Special case for G[0,0] phi and G[1,1] phi -- no need for quantifier
                 # This is necessary for performance reasons, many FRET formulas timeout without this optimization
                 if lb == "0" and ub == "0":
-                    return f"({fun_signature} (or (<= len k) ({expr_map[expr.children[0]]} k len)))"
+                    body = f"({expr_map[expr.children[0]]} k len)"
+                    return f"({fun_signature} {body})"
                 elif lb == "1" and ub == "1":
-                    return f"({fun_signature} (or (<= len (+ 1 k)) ({expr_map[expr.children[0]]} (+ 1 k) len)))"
+                    body = f"({expr_map[expr.children[0]]} (+ 1 k) len)"
+                    return f"({fun_signature} {body})"
 
                 result = f"(assert (<= {lb} {ub}))\n"
             else: 
@@ -850,11 +858,14 @@ def to_uflia_smtlib2(
                 ub = expr.interval.ub
 
                 if lb == 0 and ub == 0:
-                    return f"({fun_signature} (or (<= len k) ({expr_map[expr.children[0]]} k len)))"
+                    body = f"({expr_map[expr.children[0]]} k len)"
+                    return f"({fun_signature} {body})"
                 elif lb == 1 and ub == 1:
-                    return f"({fun_signature} (or (<= len (+ 1 k)) ({expr_map[expr.children[0]]} (+ 1 k) len)))"
+                    body = f"({expr_map[expr.children[0]]} (+ 1 k) len)"
+                    return f"({fun_signature} {body})"
 
-            return result + f"({fun_signature} (or (<= len (+ {lb} k)) (forall ((i Int)) (=> (and (<= (+ {lb} k) i) (<= i (+ {ub} k))) ({expr_map[expr.children[0]]} i len)))))"
+            body = f"(forall ((i Int)) (=> (and (<= (+ {lb} k) i) (<= i (+ {ub} k))) ({expr_map[expr.children[0]]} i len)))"
+            return result + f"({fun_signature} {body})"
         elif cpt.is_operator(expr, cpt.OperatorKind.FUTURE):
             # pi,k |= F[lb,ub] p iff there exists i such that lb+k <= i <= ub+k and pi,i |= p
             result = ""
@@ -866,9 +877,11 @@ def to_uflia_smtlib2(
                 # Special case for F[0,0] phi and F[1,1] phi -- no need for quantifier
                 # This is necessary for performance reasons, many FRET formulas timeout without this optimization
                 if lb == "0" and ub == "0":
-                    return f"({fun_signature} (and (> len k) ({expr_map[expr.children[0]]} k len)))"
+                    body = f"({expr_map[expr.children[0]]} k len)"
+                    return f"({fun_signature} {body})"
                 elif lb == "1" and ub == "1":
-                    return f"({fun_signature} (and (> len (+ 1 k)) ({expr_map[expr.children[0]]} (+ 1 k) len)))"
+                    body = f"({expr_map[expr.children[0]]} (+ 1 k) len)"
+                    return f"({fun_signature} {body})"
 
                 result = f"(assert (<= {lb} {ub}))\n"
             else: 
@@ -877,11 +890,14 @@ def to_uflia_smtlib2(
                 ub = expr.interval.ub
 
                 if lb == 0 and ub == 0:
-                    return f"({fun_signature} (and (> len k) ({expr_map[expr.children[0]]} k len)))"
+                    body = f"({expr_map[expr.children[0]]} k len)"
+                    return f"({fun_signature} {body})"
                 elif lb == 1 and ub == 1:
-                    return f"({fun_signature} (and (> len (+ 1 k)) ({expr_map[expr.children[0]]} (+ 1 k) len)))"
+                    body = f"({expr_map[expr.children[0]]} (+ 1 k) len)"
+                    return f"({fun_signature} {body})"
 
-            return result + f"({fun_signature} (and (> len (+ {lb} k)) (exists ((i Int)) (and (<= (+ {lb} k) i) (<= i (+ {ub} k)) ({expr_map[expr.children[0]]} i len)))))"
+            body = f"(exists ((i Int)) (and (<= (+ {lb} k) i) (<= i (+ {ub} k)) ({expr_map[expr.children[0]]} i len)))"
+            return result + f"({fun_signature} {body})"
         elif cpt.is_operator(expr, cpt.OperatorKind.UNTIL):
             # pi,k |= p U[lb,ub] q iff there exists i such that lb+k <= i <= ub+k and 
             #   pi,i |= q and for all j such that lb+k <= j < i it holds that pi,j |= p
@@ -896,7 +912,8 @@ def to_uflia_smtlib2(
                 lb = expr.interval.lb
                 ub = expr.interval.ub
 
-            return result + f"({fun_signature} (and (> len (+ {lb} k)) (exists ((i Int)) (and (<= (+ {lb} k) i) (<= i (+ {ub} k)) ({expr_map[expr.children[1]]} i len) (forall ((j Int)) (=> (and (<= (+ {lb} k) j) (< j i)) ({expr_map[expr.children[0]]} j len)))))))"
+            body = f"(exists ((i Int)) (and (<= (+ {lb} k) i) (<= i (+ {ub} k)) ({expr_map[expr.children[1]]} i len) (forall ((j Int)) (=> (and (<= (+ {lb} k) j) (< j i)) ({expr_map[expr.children[0]]} j len)))))"
+            return result + f"({fun_signature} {body})"
         elif cpt.is_operator(expr, cpt.OperatorKind.RELEASE):
             # pi,k |= p R[lb,ub] q iff for all i such that lb+k <= i <= ub+k it holds that
             #   pi,i |= q or there exists j such that lb+k <= j < i it holds that pi,j |= p
@@ -911,7 +928,8 @@ def to_uflia_smtlib2(
                 lb = expr.interval.lb
                 ub = expr.interval.ub
 
-            return result + f"({fun_signature} (or (<= len (+ {lb} k)) (forall ((i Int)) (=> (and (<= (+ {lb} k) i) (<= i (+ {ub} k))) (or ({expr_map[expr.children[1]]} i len) (exists ((j Int)) (and (<= (+ {lb} k) j) (< j i) ({expr_map[expr.children[0]]} j len))))))))"
+            body = f"(forall ((i Int)) (=> (and (<= (+ {lb} k) i) (<= i (+ {ub} k))) (or ({expr_map[expr.children[1]]} i len) (exists ((j Int)) (and (<= (+ {lb} k) j) (< j i) ({expr_map[expr.children[0]]} j len))))))"
+            return result + f"({fun_signature} {body})"
         else:
             log.error(f"unsupported expression {expr}")
             status = False
@@ -930,12 +948,7 @@ def to_uflia_smtlib2(
         - cplen(F[lb,ub] phi) = cplen(phi) + ub
         - cplen(phi U[lb,ub] psi) = max(cplen(phi) - 1, cplen(psi)) + ub
         """
-        nonlocal has_mission_time
         nonlocal status
-
-        if has_mission_time:
-            cplen = "(+ M 1)"
-            return cplen
 
         for expr in cpt.postorder(expr_, context):
             if expr in cplen_cache:
@@ -1038,26 +1051,32 @@ def to_uflia_smtlib2(
     keys = cpt.StructuralKeys()
     key_map: dict[int, str] = {}
     cnt = 0
-    for expr in cpt.postorder(start, context):
-        smt_expr = expr_to_smt(expr, cnt, expr_map, key_map, constr_cache)
-        if not status:
-            # Stop here: the parents of `expr` would refer to an encoding that does not exist
-            return None
-        if smt_expr == "":
-            continue
-        smt_commands.append(smt_expr)
-        cnt += 1
 
-    if not strict:
-        cplen_cache: dict[cpt.Expression, str] = {}
-        cplen = expr_to_cplen(start, constr_cache, cplen_cache)
-        smt_commands.append(f"(define-fun cplen () Int {cplen})")
-        smt_commands.append(f"(assert ({expr_map[start]} 0 cplen))")
-    else:
-        # Any trace length, including the empty trace
-        smt_commands.append("(declare-fun len () Int)")
-        smt_commands.append("(assert (>= len 0))")
-        smt_commands.append(f"(assert ({expr_map[start]} 0 len))")
+    # Build SMT expressions for all assumptions and `start`
+    roots = [*context.assumptions, start]
+    for root in roots:
+        for expr in cpt.postorder(root, context):
+            smt_expr = expr_to_smt(expr, cnt, expr_map, key_map, constr_cache)
+            if not status:
+                # Stop here: the parents of `expr` would refer to an encoding that does not exist
+                return None
+            if smt_expr == "":
+                continue
+            smt_commands.append(smt_expr)
+            cnt += 1
+
+    # The trace must be long enough for the assumptions as well as for `start`
+    cplen_cache: dict[cpt.Expression, str] = {}
+    cplen = expr_to_cplen(start, constr_cache, cplen_cache)
+    for assumption in context.assumptions:
+        assumption_cplen = expr_to_cplen(assumption, constr_cache, cplen_cache)
+        if assumption_cplen != cplen:
+            cplen = smt_max_expr(cplen, assumption_cplen)
+    smt_commands.append(f"(define-fun cplen () Int {cplen})")
+
+    # Assert all assumptions and `start`
+    for root in roots:
+        smt_commands.append(f"(assert ({expr_map[root]} 0 cplen))")
 
     if not status:
         return None
@@ -1076,18 +1095,17 @@ def to_smt(
     expr: cpt.Expression,
     context: cpt.Context,
     theory: SMTTheory,
-    strict: bool,
 ) -> Optional[str]:
     """Encodes the given expression into an SMT encoding and returns it. Returns None if the encoding fails."""
     log.debug(2, f"encoding expression:\n\t{repr(expr)}")
 
     start = util.get_rusage_time()
     if theory == SMTTheory.UFLIA:
-        smt = to_uflia_smtlib2(expr, context, strict)
-    elif theory == SMTTheory.QF_UFLIA:
-        smt = to_qf_uflia_smtlib2(expr, context, strict)
+        smt = to_uflia_smtlib2(expr, context)
     elif theory == SMTTheory.QF_BV:
-        smt = to_qf_bv_smtlib2(expr, context, strict)
+        smt = to_qf_bv_smtlib2(expr, context)
+    elif theory == SMTTheory.QF_UF:
+        smt = to_qf_uf_smtlib2(expr, context)
     else:
         log.error(f"unsupported SMT theory {theory}")
         return None
@@ -1104,7 +1122,6 @@ def write_smt_encoding(program: cpt.Program, context: cpt.Context, options: dict
     `options` is a dictionary of options for the writing.
     - `location`: The path to write the SMT encoding to
     - `theory`: The SMT theory to use
-    - `strict`: Whether to use the strict SMT encoding. If not provided, the encoding will be non-strict. Strict encoding checks whether a trace of any length satisfies the encoding, non-strict encoding only checks whether a trace of length cplen satisfies the encoding.
     - `formula`: The formula to write the SMT encoding for. If not provided, all formulas will be written
 
     Returns:
@@ -1115,9 +1132,8 @@ def write_smt_encoding(program: cpt.Program, context: cpt.Context, options: dict
         theory: SMTTheory,
         location: pathlib.Path,
         output_is_dir: bool,
-        strict: bool,
     ) -> command.ReturnCode:
-        smt_encoding = to_smt(formula.get_expr(), context, theory, strict)
+        smt_encoding = to_smt(formula.get_expr(), context, theory)
         if smt_encoding is None:
             log.error(f"failed to write SMT encoding for formula{cpt.spec_label(formula)}", formula.loc)
             return command.ReturnCode.ERROR
@@ -1150,7 +1166,7 @@ def write_smt_encoding(program: cpt.Program, context: cpt.Context, options: dict
         elif cpt.is_past_time_spec(program, formula):
             log.error(f"formula '{options['formula']}' is past-time; only future-time formulas can be encoded to SMT", formula.loc)
             return command.ReturnCode.ERROR
-        return write_smt(formula, theory, location, output_is_dir, options["strict"])
+        return write_smt(formula, theory, location, output_is_dir)
 
     cpt.warn_past_time_specs_ignored(program.pt_spec_set, "only future-time formulas are considered in SMT encoding")
 
@@ -1164,7 +1180,7 @@ def write_smt_encoding(program: cpt.Program, context: cpt.Context, options: dict
         if isinstance(formula, cpt.Contract):
             log.debug(2, f"found contract{cpt.spec_label(formula)}, skipping", formula.loc)
             continue
-        result = write_smt(formula, theory, location, output_is_dir, options["strict"])
+        result = write_smt(formula, theory, location, output_is_dir)
         if result != command.ReturnCode.SUCCESS:
             return result
 
@@ -1188,13 +1204,6 @@ write_smt_encoding_command = command.Command(
         "default": None,
         "choices": [member.value for member in SMTTheory]
     }, {
-        "name": "strict",
-        "description": "Whether to use the strict SMT encoding. If not provided, the encoding will be non-strict. Strict encoding checks whether a trace of any length satisfies the encoding, non-strict encoding only checks whether a trace of length cplen satisfies the encoding.",
-        "required": False,
-        "type": bool,
-        "default": False,
-        "choices": None
-    }, {
         "name": "formula",
         "description": "The formula to write the SMT encoding for. If not provided, all formulas will be written",
         "required": False,
@@ -1212,15 +1221,12 @@ def check_sat(program: cpt.Program, context: cpt.Context, options: dict[str, Any
     
     `options` is a dictionary of options for the checking.
     - `theory`: The SMT theory to use
-    - `strict`: Whether to use the strict SMT encoding. If not provided, the encoding will be non-strict. Strict encoding checks whether a trace of any length satisfies the encoding, non-strict encoding only checks whether a trace of length cplen satisfies the encoding.
     - `print`: Whether to print the results of the satisfiability checks. If not provided, unsat and unknown results will be sent as warnings.
     - `smt_max_time`: The maximum time to allow for the SMT solver in seconds
     - `smt_max_memory`: The maximum memory to allow for the SMT solver in MB, use 0 for no maximum
 
     Returns:
         a ReturnCode.SUCCESS if the satisfiability was checked successfully, ReturnCode.ERROR otherwise
-
-    TODO: Add back incremental encoding support for strict encoding
     """
     theory = SMTTheory(options["theory"]) # We have to cast to SMTTheory since the command parser will return a string
 
@@ -1241,7 +1247,7 @@ def check_sat(program: cpt.Program, context: cpt.Context, options: dict[str, Any
         expr = spec.get_expr()
         exprs.append(expr)
 
-        sat_smt_encoding = to_smt(expr, context, theory, options["strict"])
+        sat_smt_encoding = to_smt(expr, context, theory)
         if sat_smt_encoding is None:
             log.error("failed to generate SMT encoding for specification", spec.loc)
             return command.ReturnCode.ERROR
@@ -1271,7 +1277,7 @@ def check_sat(program: cpt.Program, context: cpt.Context, options: dict[str, Any
         return command.ReturnCode.SUCCESS if status else command.ReturnCode.ERROR
 
     formula = cpt.Operator.LogicalAnd(program.loc, exprs, set_parents=False)
-    sat_smt_encoding = to_smt(formula, context, theory, options["strict"])
+    sat_smt_encoding = to_smt(formula, context, theory)
     if sat_smt_encoding is None:
         log.error("failed to generate SMT encoding for program", program.loc)
         return command.ReturnCode.ERROR
@@ -1307,13 +1313,6 @@ check_sat_command = command.Command(
         "default": None,
         "choices": [member.value for member in SMTTheory]
     }, {
-        "name": "strict",
-        "description": "Whether to use the strict SMT encoding. If not provided, the encoding will be non-strict. Strict encoding checks whether a trace of any length satisfies the encoding, non-strict encoding only checks whether a trace of length cplen satisfies the encoding.",
-        "required": False,
-        "type": bool,
-        "default": False,
-        "choices": None
-    }, {
         "name": "print",
         "description": "Whether to print the results of the satisfiability checks. If not provided, unsat and unknown results will be sent as warnings.",
         "required": False,
@@ -1345,8 +1344,10 @@ def to_smt_equiv(
     expr2: cpt.Expression,
     context: cpt.Context,
     theory: SMTTheory,
-    strict: bool,
 ) -> Optional[str]:
+    """Encodes the negation of `expr1 <-> expr2` into SMT and returns it, so "unsat" means they are
+    equivalent (under the constraints and assumptions in `context`). Returns None if the encoding
+    fails."""
     log.debug(
         1, f"encoding equivalence SMT encoding for:\n\t{repr(expr1)}\n\t\t<->\n\t{repr(expr2)}",
     )
@@ -1357,7 +1358,7 @@ def to_smt_equiv(
         set_parents=False,
     )
 
-    return to_smt(neg_equiv_expr, context, theory, strict)
+    return to_smt(neg_equiv_expr, context, theory)
 
 def write_equiv_smt(program: cpt.Program, context: cpt.Context, options: dict[str, Any]) -> command.ReturnCode:
     """
@@ -1366,7 +1367,6 @@ def write_equiv_smt(program: cpt.Program, context: cpt.Context, options: dict[st
     `options` is a dictionary of options for the writing.
     - `location`: The path to write the SMT encoding(s) to
     - `theory`: The SMT theory to use
-    - `strict`: Whether to use the strict SMT encoding. If not provided, the encoding will be non-strict. Strict encoding checks whether a trace of any length satisfies the encoding, non-strict encoding only checks whether a trace of length cplen satisfies the encoding.
 
     Returns:
         a ReturnCode.SUCCESS if the encoding was written successfully, ReturnCode.ERROR otherwise
@@ -1404,7 +1404,7 @@ def write_equiv_smt(program: cpt.Program, context: cpt.Context, options: dict[st
             log.debug(2, f"found contract{cpt.spec_label(formula2)}, skipping", formula2.loc)
             continue
 
-        equiv_smt = to_smt_equiv(formula1.get_expr(), formula2.get_expr(), context, theory, options["strict"])
+        equiv_smt = to_smt_equiv(formula1.get_expr(), formula2.get_expr(), context, theory)
         if not equiv_smt:
             log.error("failed to generate SMT encoding for equivalence", formula1.loc)
             return command.ReturnCode.ERROR
@@ -1432,13 +1432,6 @@ write_equiv_smt_command = command.Command(
         "type": str,
         "default": None,
         "choices": [member.value for member in SMTTheory]
-    }, {
-        "name": "strict",
-        "description": "Whether to use the strict SMT encoding. If not provided, the encoding will be non-strict. Strict encoding checks whether a trace of any length satisfies the encoding, non-strict encoding only checks whether a trace of length cplen satisfies the encoding.",
-        "required": False,
-        "type": bool,
-        "default": False,
-        "choices": None
     }],
     func=write_equiv_smt,
     guards=[command.DESUGARED],
@@ -1450,7 +1443,6 @@ def check_equiv(program: cpt.Program, context: cpt.Context, options: dict[str, A
     
     `options` is a dictionary of options for the checking.
     - `theory`: The SMT theory to use
-    - `strict`: Whether to use the strict SMT encoding. If not provided, the encoding will be non-strict. Strict encoding checks whether a trace of any length satisfies the encoding, non-strict encoding only checks whether a trace of length cplen satisfies the encoding.
     - `quiet`: Whether to print the results of the equivalence checks.
     - `smt_max_time`: The maximum time to allow for the SMT solver in seconds
     - `smt_max_memory`: The maximum memory to allow for the SMT solver in MB, use 0 for no maximum
@@ -1473,6 +1465,10 @@ def check_equiv(program: cpt.Program, context: cpt.Context, options: dict[str, A
     )
 
     ft_specs = program.ft_spec_set.get_specs()
+    if len(ft_specs) < 2:
+        log.warning("fewer than two formulas in the program, nothing to compare")
+        return command.ReturnCode.SUCCESS
+
     for spec1, spec2 in zip(ft_specs, ft_specs[1:]):
         if isinstance(spec1, cpt.Contract):
             log.warning("found contract, skipping")
@@ -1486,11 +1482,10 @@ def check_equiv(program: cpt.Program, context: cpt.Context, options: dict[str, A
 
         expr1 = spec1.get_expr()
         expr2 = spec2.get_expr()
-        equiv_smt = to_smt_equiv(expr1, expr2, context, theory, options["strict"])
+        equiv_smt = to_smt_equiv(expr1, expr2, context, theory)
         if equiv_smt is None:
             log.error("failed to generate SMT encoding for equivalence", spec1.loc)
-            status = False
-            continue
+            return command.ReturnCode.ERROR
 
         result = run_smt_solver(
             equiv_smt,
@@ -1526,14 +1521,6 @@ check_equiv_command = command.Command(
         "type": str,
         "default": None,
         "choices": [member.value for member in SMTTheory]
-    }, 
-    {
-        "name": "strict",
-        "description": "Whether to use the strict SMT encoding. If not provided, the encoding will be non-strict. Strict encoding checks whether a trace of any length satisfies the encoding, non-strict encoding only checks whether a trace of length cplen satisfies the encoding.",
-        "required": False,
-        "type": bool,
-        "default": False,
-        "choices": None
     },
     {
         "name": "quiet",
