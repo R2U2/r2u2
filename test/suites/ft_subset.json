@@ -11,6 +11,18 @@
             "mltl": "ft_subset.c2po",
             "trace": "input0052.csv",
             "oracle": "ft_subset.log"
+        },
+        {
+            "name": "ft_scq_nested_eventually",
+            "mltl": "ft_scq_nested_eventually.c2po",
+            "trace": "ft_scq_nested_eventually.csv",
+            "oracle": "ft_scq_nested_eventually.log"
+        },
+        {
+            "name": "ft_scq_three_runs",
+            "mltl": "ft_scq_nested_eventually.c2po",
+            "trace": "ft_scq_three_runs.csv",
+            "oracle": "ft_scq_three_runs.log"
         }
     ]
 }

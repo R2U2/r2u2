@@ -117,12 +117,6 @@ parser.add_argument(
     help="mission time, overriding inference from a trace file if present",
 )
 parser.add_argument(
-    "--scq-constant",
-    type=int,
-    default=0,
-    help="increase the SCQ sizes of all nodes by this constant",
-)
-parser.add_argument(
     "-bz", 
     "--booleanizer", 
     action="store_const",
@@ -294,7 +288,6 @@ elif args.spec or args.formula:
             only_type_check=args.type_check,
             only_compile=args.compile,
             mission_time=args.mission_time,
-            scq_constant=args.scq_constant,
             enable_booleanizer=args.booleanizer,
             enable_aux=args.aux,
             enable_cse=args.cse,

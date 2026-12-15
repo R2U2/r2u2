@@ -67,7 +67,7 @@ No options.
 Assemble a program into a binary. Computes atomics and SCQ sizes beforehand.
 
 ```text
-usage: assemble [-h] [--scq-constant SCQ_CONSTANT] [--assembly-filename ASSEMBLY_FILENAME] [--print | --no-print]
+usage: assemble [-h] [--assembly-filename ASSEMBLY_FILENAME] [--print | --no-print]
                 [--aux | --no-aux]
                 binary-filename
 ```
@@ -80,7 +80,6 @@ usage: assemble [-h] [--scq-constant SCQ_CONSTANT] [--assembly-filename ASSEMBLY
 
 #### Options
 
-- `scq-constant` (optional, type: `int`, default: `0`) - A constant to add to the SCQ size of each node
 - `binary-filename` (required, type: `str`, default: none) - The filename to write the binary to
 - `assembly-filename` (optional, type: `str`, default: none) - The filename to write the assembly to
 - `print` (optional, type: `bool`, default: `False`) - Print the assembly to the console
@@ -91,7 +90,7 @@ usage: assemble [-h] [--scq-constant SCQ_CONSTANT] [--assembly-filename ASSEMBLY
 Compile a program after parsing with basic optimizations. No dependencies on external tools.
 
 ```text
-usage: compile [-h] [--scq-constant SCQ_CONSTANT] [--assembly-filename ASSEMBLY_FILENAME] [--print | --no-print]
+usage: compile [-h] [--assembly-filename ASSEMBLY_FILENAME] [--print | --no-print]
                [--aux | --no-aux]
                binary-filename
 ```
@@ -108,7 +107,6 @@ usage: compile [-h] [--scq-constant SCQ_CONSTANT] [--assembly-filename ASSEMBLY_
 
 #### Options
 
-- `scq-constant` (optional, type: `int`, default: `0`) - A constant to add to the SCQ size of each node
 - `binary-filename` (required, type: `str`, default: none) - The filename to write the binary to
 - `assembly-filename` (optional, type: `str`, default: none) - The filename to write the assembly to
 - `print` (optional, type: `bool`, default: `False`) - Print the assembly to the console
@@ -679,12 +677,8 @@ usage: write_smt_encoding [-h] [--strict | --no-strict] [--formula FORMULA] loca
 Compute SCQ sizes for the program. Likely does not need to be run manually.
 
 ```text
-usage: compute_scq_sizes [-h] [--scq-constant SCQ_CONSTANT]
+usage: compute_scq_sizes [-h]
 ```
-
-#### Options
-
-- `scq-constant` (optional, type: `int`, default: `0`) - A constant to add to the SCQ size of each node
 
 ## Source: `serialize.py`
 

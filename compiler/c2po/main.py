@@ -261,7 +261,6 @@ def cli(
     only_type_check: bool,
     only_compile: bool,
     mission_time: int,
-    scq_constant: int,
     enable_booleanizer: bool,
     enable_aux: bool,
     enable_cse: bool,
@@ -354,7 +353,7 @@ def cli(
     script_lines.append("remove_extended_operators")
 
     if output_filename:
-        script_lines.append(f"assemble {'--aux' if enable_aux else '--no-aux'} {'--print' if not quiet else ''} {'--scq-constant ' + str(scq_constant) if scq_constant > 0 else ''} {output_filename}")
+        script_lines.append(f"assemble {'--aux' if enable_aux else '--no-aux'} {'--print' if not quiet else ''} {output_filename}")
 
     if write_bounds_filename:
         bounds_path = pathlib.Path(write_bounds_filename)
@@ -413,7 +412,6 @@ def main_rs(
         only_type_check=False,
         only_compile=False,
         mission_time=-1,
-        scq_constant=0,
         enable_extops=False,
         enable_rewrite=enable_rewrite,
         enable_eqsat=False,

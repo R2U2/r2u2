@@ -7,7 +7,7 @@ usage: c2po.py [-h] [--version] [--plugin PLUGIN] [-s SCRIPT] [-i]
                [--spec SPEC | --formula FORMULA] [--trace TRACE] [--map MAP]
                [-o OUTPUT] [--write-bounds WRITE_BOUNDS] [-q] [-v] [--debug]
                [-p] [-tc] [-c] [--mission-time MISSION_TIME]
-               [--scq-constant SCQ_CONSTANT] [-bz] [--aux | --no-aux]
+               [-bz] [--aux | --no-aux]
                [--cse | --no-cse] [--rewrite | --no-rewrite]
                [--extops | --no-extops] [--eqsat | --no-eqsat]
                [--eqsat-check-equiv | --no-eqsat-check-equiv]
@@ -51,7 +51,6 @@ None.
 - `-tc, --type-check` - run only the parser and type checker
 - `-c, --compile` - run only the parser, type checker, and passes
 - `--mission-time MISSION_TIME` - mission time, overriding inference from a trace file if present
-- `--scq-constant SCQ_CONSTANT` - increase the SCQ sizes of all nodes by this constant
 - `-bz, --booleanizer` - enable booleanizer
 - `--aux, --no-aux` - enable aux data (e.g., contract status and specification naming)
 - `--cse, --no-cse` - enable CSE optimization
