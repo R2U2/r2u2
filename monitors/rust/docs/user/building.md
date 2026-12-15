@@ -9,10 +9,10 @@ A standard build of the included R2U2 monitor CLI as provided requires:
 
 - Posix environment (Linux, MacOS, Etc.)
 - Python3 (version 3.9 or greater)
-- [Rust](https://www.rust-lang.org/tools/install) 1.82.0 or greater
+- [Rust](https://www.rust-lang.org/tools/install) 1.85.1 or greater
 
 :::{note}
-Building just `r2u2_core` as discussed when [embedding](./embedding.md) only requires [Rust](https://www.rust-lang.org/tools/install) 1.82.0 or greater.
+Building just `r2u2_core` as discussed when [embedding](./embedding.md) only requires [Rust](https://www.rust-lang.org/tools/install) 1.85.1 or greater.
 :::
 
 ## Build the R2U2 CLI interface
