@@ -25,8 +25,8 @@ def check_sat_result(result: SatResult) -> bool:
 
 class SMTTheory(enum.Enum):
     UFLIA = "uflia"
-    QF_UFLIA = "qf_uflia"
     QF_BV = "qf_bv"
+    QF_UF = "qf_uf"
 
 def find_smt_solver() -> Optional[str]:
     """Finds the SMT solver in the PATH. Returns the path to the SMT solver if found, otherwise returns None."""
@@ -55,10 +55,7 @@ def run_smt_solver(
     # command = [smt_solver_path] + [opt.replace('"', '') for opt in smt_options]
     command = [smt_solver_path]
     
-    if (
-        theory == SMTTheory.UFLIA
-        or theory == SMTTheory.QF_UFLIA
-    ) and "cvc5" in smt_solver_path:
+    if theory == SMTTheory.UFLIA and "cvc5" in smt_solver_path:
         # cvc5 requires the --finite-model-find option for UFLIA encoding
         command += ["--finite-model-find", "--fmf-bound"]
     
@@ -166,16 +163,20 @@ def smt_symbol(name: str) -> str:
     return "|" + name.replace("|", "_").replace("\\", "_") + "|"
 
 def is_lia_supported_type(t: types.Type) -> bool:
-    """Returns True if expressions of type `t` can be encoded in the (QF_)UFLIA encodings: bools and
+    """Returns True if expressions of type `t` can be encoded in the UFLIA and QF_UF encodings: bools and
     integers, including enums (see `smt_signal_value`)."""
     return types.is_bool_type(t) or types.is_integer_type(t)
+
+def smt_int(value: int) -> str:
+    """Returns `value` as an SMT-LIB term. SMT-LIB has no negative literals: -5 is written (- 5)."""
+    return str(value) if value >= 0 else f"(- {-value})"
 
 def smt_signal_value(fun: str, t: types.Type, context: cpt.Context) -> str:
     """Returns the SMT term for the value at time `k` of a signal declared as the function `fun`.
 
     An enum signal is declared as an unconstrained Int, so out-of-range values are mapped to the
     enum's first member. Every model then only gives values of the enum's members, and every trace of
-    members is still a model, so this is exact without quantifiers (as required by QF_UFLIA)."""
+    members is still a model, so this is exact without quantifiers."""
     value = f"({fun} k)"
     if not types.is_enum_type(t) or t.symbol not in context.enums:
         return value
@@ -183,8 +184,8 @@ def smt_signal_value(fun: str, t: types.Type, context: cpt.Context) -> str:
     members = [cast(cpt.Constant, m).value for m in context.enums[t.symbol].values()]
     if len(members) == 0:
         return value
-    in_range = " ".join(f"(= {value} {m})" for m in sorted(set(members)))
-    return f"(ite (or {in_range} false) {value} {members[0]})"
+    in_range = " ".join(f"(= {value} {smt_int(m)})" for m in sorted(set(members)))
+    return f"(ite (or {in_range} false) {value} {smt_int(members[0])})"
 
 def uses_symbolic_intervals(start: cpt.Expression, context: cpt.Context) -> bool:
     """Returns True if `start` has a temporal operator with a symbolic interval. This includes
@@ -301,7 +302,8 @@ def to_qf_bv_smtlib2(start: cpt.Expression, context: cpt.Context) -> Optional[st
             expr_map[expr] = key_map[key]
             continue
 
-        expr_id = f"f_e{cnt}"
+        # Signals and variables have a prefix (`f_` or `p_`), so these names cannot clash with them
+        expr_id = f"e{cnt}"
         cnt += 1
         expr_map[expr] = expr_id
         key_map[key] = expr_id
@@ -420,23 +422,28 @@ def to_qf_bv_smtlib2(start: cpt.Expression, context: cpt.Context) -> Optional[st
 
     return smt
 
-def to_qf_uflia_smtlib2(start: cpt.Expression, context: cpt.Context) -> Optional[str]:
-    """Returns a string representing an SMT-LIB2 encoding of the MLTL sat problem using the QF_UFLIA logic."""
+def to_qf_uf_smtlib2(start: cpt.Expression, context: cpt.Context) -> Optional[str]:
+    """Returns a string representing an SMT-LIB2 encoding of the MLTL sat problem using the QF_UF logic.
+
+    This is the "fast" Boolean translation of Hariharan et al., "Maximum Satisfiability of
+    Mission-Time Linear Temporal Logic" (FORMATS 2023): each subformula has one Bool per time it is
+    needed at, defined by the Bools of its children. Integer expressions are encoded the same way with
+    Ints, in which case the logic is QF_LIA (or QF_NIA) instead, since QF_UF has no integers."""
     log.debug(
-        1, f"encoding MLTL formula in QF_UFLIA logic:\n\t{repr(start)}"
+        1, f"encoding MLTL formula in QF_UF logic:\n\t{repr(start)}"
     )
 
     if len(context.bounds) > 0 or len(context.constraints) > 0:
-        log.error("symbolic bounds and constraints are not supported for QF_UFLIA encoding")
+        log.error("symbolic bounds and constraints are not supported for QF_UF encoding")
         return None
 
     if len(context.assumptions) > 0:
-        log.error("assumptions are not supported for QF_UFLIA encoding")
+        log.error("assumptions are not supported for QF_UF encoding")
         return None
 
     if uses_symbolic_intervals(start, context):
         log.error(
-            "symbolic temporal intervals are not supported for QF_UFLIA encoding, use uflia instead "
+            "symbolic temporal intervals are not supported for QF_UF encoding, use uflia instead "
             "(all intervals in .equiv files are symbolic, even those with constant bounds)",
             start.loc,
         )
@@ -445,38 +452,32 @@ def to_qf_uflia_smtlib2(start: cpt.Expression, context: cpt.Context) -> Optional
     # The encoding does not implement Release directly, so convert all instances: p R q = !(!p U !q)
     start = cpt.remove_releases(start, context)
 
+    is_integer: bool = False
     is_nonlinear: bool = False
     smt_commands: list[str] = [PREAMBLE]
-    smt_commands.append("(set-logic QF_UFLIA)")
+    smt_commands.append("(set-logic QF_UF)")
 
     expr_map: dict[cpt.Expression, str] = {}
-    # Structurally equal expressions share one function definition
+    # Structurally equal expressions share one set of constants
     keys = cpt.StructuralKeys()
     key_map: dict[int, str] = {}
     cnt = 0
 
-    # Only declare signals and variables of supported types: formulas that use the others are
-    # rejected when encoding the use
     atomic_map: dict[str, str] = {}
-    for signal, typ in context.signals.items():
-        if not is_lia_supported_type(typ):
-            continue
-        atomic_map[signal] = smt_symbol(f"f_{signal}")
-        smt_commands.append(f"(declare-fun {atomic_map[signal]} (Int) {to_smt_type(typ)})")
+    for signal in context.signals.keys():
+        atomic_map[signal] = f"f_{signal}"
 
-    for variable, typ in context.variables.items():
-        if not is_lia_supported_type(typ):
-            continue
-        atomic_map[variable] = smt_symbol(f"p_{variable}")
-        smt_commands.append(f"(declare-fun {atomic_map[variable]} (Int) {to_smt_type(typ)})")
+    for variable in context.variables.keys():
+        atomic_map[variable] = f"p_{variable}"
 
-    status = True
+    # Distinct expressions, children before parents
+    exprs: list[cpt.Expression] = []
     for expr in cpt.postorder(start, context):
         if not is_lia_supported_type(expr.type):
             # Stop here: the parents of `expr` would refer to an encoding that does not exist
             log.error(f"unsupported type '{expr.type}' for expression {expr}")
             return None
-        
+
         if expr in expr_map:
             continue
 
@@ -489,155 +490,180 @@ def to_qf_uflia_smtlib2(start: cpt.Expression, context: cpt.Context) -> Optional
             expr_map[expr] = key_map[key]
             continue
 
-        expr_id = f"f_e{cnt}"
-        cnt += 1
+        if isinstance(expr, (cpt.Signal, cpt.Variable)):
+            expr_id = atomic_map[expr.symbol]
+        else:
+            # Signals and variables start with `f_` and `p_`, so these names cannot clash with them
+            expr_id = f"e{cnt}"
+            cnt += 1
         expr_map[expr] = expr_id
         key_map[key] = expr_id
+        exprs.append(expr)
 
-        fun_signature = (
-            f"define-fun {expr_id} ((k Int)) {to_smt_type(expr.type)}"
-        )
+    # Compute the times at which each expression is needed, parents before children. 
+    # The formula is needed at time 0, and an expression needed at time k needs
+    #
+    #     G[lb,ub] p, F[lb,ub] p:    p at [k+lb, k+ub]
+    #     p U[lb,ub] q:              p at [k+lb, k+ub-1], q at [k+lb, k+ub]
+    #     all other operators:       each child at k
+    #
+    # This is a set and not an interval since a shared expression can be needed at times far apart.
+    times: dict[str, set[int]] = {expr_map[expr]: set() for expr in exprs}
+    times[expr_map[start]].add(0)
+    for expr in reversed(exprs):
+        expr_times = times[expr_map[expr]]
+        for i, child in enumerate(expr.children):
+            if not isinstance(expr, cpt.TemporalOperator):
+                times[expr_map[child]].update(expr_times)
+                continue
 
-        if isinstance(expr, cpt.Constant) and types.is_bool_type(expr.type) and expr.value:
-            smt_commands.append(f"({fun_signature} true)")
-        elif isinstance(expr, cpt.Constant) and types.is_bool_type(expr.type) and not expr.value:
-            smt_commands.append(f"({fun_signature} false)")
-        elif isinstance(expr, cpt.Constant):
-            smt_commands.append(f"({fun_signature} {expr.value})")
-        elif isinstance(expr, cpt.Signal) and types.is_bool_type(expr.type):
-            smt_commands.append(
-                f"({fun_signature} ({atomic_map[expr.symbol]} k))"
-            )
-        elif isinstance(expr, (cpt.Signal, cpt.Variable)):
-            smt_commands.append(
-                f"({fun_signature} {smt_signal_value(atomic_map[expr.symbol], expr.type, context)})"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_ADD):
-            smt_commands.append(
-                f"({fun_signature} (+ ({expr_map[expr.children[0]]} k) ({expr_map[expr.children[1]]} k)))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_SUBTRACT):
-            smt_commands.append(
-                f"({fun_signature} (- ({expr_map[expr.children[0]]} k) ({expr_map[expr.children[1]]} k)))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_MULTIPLY):
-            is_nonlinear = True
-            smt_commands.append(
-                f"({fun_signature} (* ({expr_map[expr.children[0]]} k) ({expr_map[expr.children[1]]} k)))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_DIVIDE):
-            is_nonlinear = True
-            smt_commands.append(
-                f"({fun_signature} (div ({expr_map[expr.children[0]]} k) ({expr_map[expr.children[1]]} k)))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_MODULO):
-            is_nonlinear = True
-            smt_commands.append(
-                f"({fun_signature} (mod ({expr_map[expr.children[0]]} k) ({expr_map[expr.children[1]]} k)))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_NEGATE):
-            smt_commands.append(
-                f"({fun_signature} (- ({expr_map[expr.children[0]]} k)))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.EQUAL):
-            smt_commands.append(
-                f"({fun_signature} (= ({expr_map[expr.children[0]]} k) ({expr_map[expr.children[1]]} k)))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.NOT_EQUAL):
-            smt_commands.append(
-                f"({fun_signature} (not (= ({expr_map[expr.children[0]]} k) ({expr_map[expr.children[1]]} k))))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.GREATER_THAN):
-            smt_commands.append(
-                f"({fun_signature} (> ({expr_map[expr.children[0]]} k) ({expr_map[expr.children[1]]} k)))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.GREATER_THAN_OR_EQUAL):
-            smt_commands.append(
-                f"({fun_signature} (>= ({expr_map[expr.children[0]]} k) ({expr_map[expr.children[1]]} k)))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.LESS_THAN):
-            smt_commands.append(
-                f"({fun_signature} (< ({expr_map[expr.children[0]]} k) ({expr_map[expr.children[1]]} k)))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.LESS_THAN_OR_EQUAL):
-            smt_commands.append(
-                f"({fun_signature} (<= ({expr_map[expr.children[0]]} k) ({expr_map[expr.children[1]]} k)))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_NEGATE):
-            smt_commands.append(
-                f"({fun_signature} (not ({expr_map[expr.children[0]]} k)))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_AND):
-            operands = " ".join(
-                [f"({expr_map[child]} k)" for child in expr.children]
-            )
-            smt_commands.append(f"({fun_signature} (and {operands}))")
-        elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_OR):
-            operands = " ".join(
-                [f"({expr_map[child]} k)" for child in expr.children]
-            )
-            smt_commands.append(f"({fun_signature} (or {operands}))")
-        elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_IMPLIES):
-            smt_commands.append(
-                f"({fun_signature} (=> ({expr_map[expr.children[0]]} k) ({expr_map[expr.children[1]]} k)))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_EQUIV):
-            smt_commands.append(
-                f"({fun_signature} (= ({expr_map[expr.children[0]]} k) ({expr_map[expr.children[1]]} k)))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.GLOBAL):
-            expr = cast(cpt.TemporalOperator, expr)
             lb = expr.interval.lb
             ub = expr.interval.ub
-            conds = [
-                f"({expr_map[expr.children[0]]} (+ k {i}))"
-                for i in range(lb, ub + 1)
-            ]
-            smt_commands.append(
-                f"({fun_signature} "
-                f"(and {' '.join(conds)}))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.FUTURE):
-            expr = cast(cpt.TemporalOperator, expr)
-            lb = expr.interval.lb
-            ub = expr.interval.ub
-            conds = [
-                f"({expr_map[expr.children[0]]} (+ k {i}))"
-                for i in range(lb, ub + 1)
-            ]
-            smt_commands.append(
-                f"({fun_signature} "
-                f"(or {' '.join(conds)}))"
-            )
-        elif cpt.is_operator(expr, cpt.OperatorKind.UNTIL):
-            expr = cast(cpt.TemporalOperator, expr)
-            lb = expr.interval.lb
-            ub = expr.interval.ub
+            if cpt.is_operator(expr, cpt.OperatorKind.UNTIL) and i == 0:
+                ub -= 1
+            for k in expr_times:
+                times[expr_map[child]].update(range(k + lb, k + ub + 1))
 
-            unroll = f"({expr_map[expr.children[1]]} (+ {ub} k))"
-            for i in reversed(range(lb, ub)):
-                unroll = f"(or ({expr_map[expr.children[1]]} (+ {i} k)) (and ({expr_map[expr.children[0]]} (+ {i} k)) {unroll}))"
+    def at(expr: cpt.Expression, k: int) -> str:
+        """The constant for the value of `expr` at time `k`."""
+        return smt_symbol(f"{expr_map[expr]}_{k}")
 
-            smt_commands.append(
-                f"({fun_signature} {unroll})"
-            )
-        else:
-            log.error(f"unsupported expression {expr}")
-            status = False
-            continue
+    status = True
+    for expr in exprs:
+        if not types.is_bool_type(expr.type):
+            is_integer = True
+
+        for k in sorted(times[expr_map[expr]]):
+            smt_commands.append(f"(declare-fun {at(expr, k)} () {to_smt_type(expr.type)})")
+
+            if (
+                isinstance(expr, (cpt.Signal, cpt.Variable))
+                and types.is_enum_type(expr.type)
+                and len(context.enums.get(expr.type.symbol, {})) > 0
+            ):
+                # Only allow the values of the enum's members
+                members = [cast(cpt.Constant, m).value for m in context.enums[expr.type.symbol].values()]
+                in_range = " ".join(f"(= {at(expr, k)} {smt_int(m)})" for m in sorted(set(members)))
+                smt_commands.append(f"(assert (or {in_range} false))")
+            elif isinstance(expr, (cpt.Signal, cpt.Variable)):
+                continue
+            elif isinstance(expr, cpt.Constant) and types.is_bool_type(expr.type) and expr.value:
+                smt_commands.append(f"(assert {at(expr, k)})")
+            elif isinstance(expr, cpt.Constant) and types.is_bool_type(expr.type) and not expr.value:
+                smt_commands.append(f"(assert (not {at(expr, k)}))")
+            elif isinstance(expr, cpt.Constant):
+                smt_commands.append(f"(assert (= {at(expr, k)} {smt_int(expr.value)}))")
+            elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_ADD):
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (+ {at(expr.children[0], k)} {at(expr.children[1], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_SUBTRACT):
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (- {at(expr.children[0], k)} {at(expr.children[1], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_MULTIPLY):
+                is_nonlinear = True
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (* {at(expr.children[0], k)} {at(expr.children[1], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_DIVIDE):
+                is_nonlinear = True
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (div {at(expr.children[0], k)} {at(expr.children[1], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_MODULO):
+                is_nonlinear = True
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (mod {at(expr.children[0], k)} {at(expr.children[1], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.ARITHMETIC_NEGATE):
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (- {at(expr.children[0], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.EQUAL):
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (= {at(expr.children[0], k)} {at(expr.children[1], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.NOT_EQUAL):
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (not (= {at(expr.children[0], k)} {at(expr.children[1], k)}))))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.GREATER_THAN):
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (> {at(expr.children[0], k)} {at(expr.children[1], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.GREATER_THAN_OR_EQUAL):
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (>= {at(expr.children[0], k)} {at(expr.children[1], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.LESS_THAN):
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (< {at(expr.children[0], k)} {at(expr.children[1], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.LESS_THAN_OR_EQUAL):
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (<= {at(expr.children[0], k)} {at(expr.children[1], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_NEGATE):
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (not {at(expr.children[0], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_AND):
+                operands = " ".join([at(child, k) for child in expr.children])
+                smt_commands.append(f"(assert (= {at(expr, k)} (and {operands})))")
+            elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_OR):
+                operands = " ".join([at(child, k) for child in expr.children])
+                smt_commands.append(f"(assert (= {at(expr, k)} (or {operands})))")
+            elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_IMPLIES):
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (=> {at(expr.children[0], k)} {at(expr.children[1], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_EQUIV):
+                smt_commands.append(
+                    f"(assert (= {at(expr, k)} (= {at(expr.children[0], k)} {at(expr.children[1], k)})))"
+                )
+            elif cpt.is_operator(expr, cpt.OperatorKind.GLOBAL):
+                expr = cast(cpt.TemporalOperator, expr)
+                lb = expr.interval.lb
+                ub = expr.interval.ub
+                conds = [at(expr.children[0], k + i) for i in range(lb, ub + 1)]
+                smt_commands.append(f"(assert (= {at(expr, k)} (and {' '.join(conds)} true)))")
+            elif cpt.is_operator(expr, cpt.OperatorKind.FUTURE):
+                expr = cast(cpt.TemporalOperator, expr)
+                lb = expr.interval.lb
+                ub = expr.interval.ub
+                conds = [at(expr.children[0], k + i) for i in range(lb, ub + 1)]
+                smt_commands.append(f"(assert (= {at(expr, k)} (or {' '.join(conds)} false)))")
+            elif cpt.is_operator(expr, cpt.OperatorKind.UNTIL):
+                expr = cast(cpt.TemporalOperator, expr)
+                lhs = expr.children[0]
+                rhs = expr.children[1]
+                lb = expr.interval.lb
+                ub = expr.interval.ub
+
+                unroll = at(rhs, k + ub)
+                for i in reversed(range(lb, ub)):
+                    unroll = f"(or {at(rhs, k + i)} (and {at(lhs, k + i)} {unroll}))"
+
+                smt_commands.append(f"(assert (= {at(expr, k)} {unroll}))")
+            else:
+                log.error(f"unsupported expression {expr}")
+                status = False
+                break
 
     if not status:
         return None
 
-    # The formula holds at position 0. Every look-ahead from there stays within wpd + 1 positions
-    # (wpd + 1 >= cplen), so the signal values past that do not affect the result.
-    smt_commands.append(f"(assert ({expr_map[start]} 0))")
+    # The formula holds at time 0
+    smt_commands.append(f"(assert {at(start, 0)})")
 
     smt_commands.append("(check-sat)")
 
     if is_nonlinear:
-        log.warning("nonlinear arithmetic detected, setting logic to QF_UFNIA")
-        smt_commands[1] = "(set-logic QF_UFNIA)"
+        log.warning("nonlinear arithmetic detected, setting logic to QF_NIA")
+        smt_commands[1] = "(set-logic QF_NIA)"
+    elif is_integer:
+        smt_commands[1] = "(set-logic QF_LIA)"
 
     smt = "\n".join(smt_commands)
 
@@ -675,7 +701,7 @@ def to_uflia_smtlib2(
             elif isinstance(expr, cpt.MissionTime):
                 cache[expr] = "M"
             elif isinstance(expr, cpt.Constant):
-                cache[expr] = str(expr.value)
+                cache[expr] = smt_int(expr.value)
             elif cpt.is_operator(expr, cpt.OperatorKind.EQUAL):
                 cache[expr] = f"(= {cache[expr.children[0]]} {cache[expr.children[1]]})"
             elif cpt.is_operator(expr, cpt.OperatorKind.NOT_EQUAL):
@@ -742,7 +768,8 @@ def to_uflia_smtlib2(
             expr_map[expr] = key_map[key]
             return ""
 
-        expr_id = f"f_e{cnt}"
+        # Signals and variables have a prefix (`f_` or `p_`), so these names cannot clash with them
+        expr_id = f"e{cnt}"
         expr_map[expr] = expr_id
         key_map[key] = expr_id
 
@@ -755,7 +782,7 @@ def to_uflia_smtlib2(
         elif isinstance(expr, cpt.Constant) and types.is_bool_type(expr.type) and not expr.value:
             return f"({fun_signature} false)"
         elif isinstance(expr, cpt.Constant):
-            return f"({fun_signature} {expr.value})"
+            return f"({fun_signature} {smt_int(expr.value)})"
         elif isinstance(expr, (cpt.Signal, cpt.Variable)) and types.is_bool_type(expr.type):
             body = f"({atomic_map[expr.symbol]} k)"
             return f"({fun_signature} {body})"
@@ -1075,10 +1102,10 @@ def to_smt(
     start = util.get_rusage_time()
     if theory == SMTTheory.UFLIA:
         smt = to_uflia_smtlib2(expr, context)
-    elif theory == SMTTheory.QF_UFLIA:
-        smt = to_qf_uflia_smtlib2(expr, context)
     elif theory == SMTTheory.QF_BV:
         smt = to_qf_bv_smtlib2(expr, context)
+    elif theory == SMTTheory.QF_UF:
+        smt = to_qf_uf_smtlib2(expr, context)
     else:
         log.error(f"unsupported SMT theory {theory}")
         return None

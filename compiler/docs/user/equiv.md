@@ -38,8 +38,8 @@ Example with an assumption (`equiv` with the `a:` line, `not-equiv` without it):
 
 Notes:
 
-- Only the `uflia` theory supports constraints, assumptions, and temporal operators in `.equiv` files. `qf_uflia` and `qf_bv` report
-  an error, since every interval in a `.equiv` file is treated as symbolic.
+- Only the `uflia` theory supports constraints, assumptions, and temporal operators in `.equiv` files. `qf_bv` and
+  `qf_uf` report an error, since every interval in a `.equiv` file is treated as symbolic.
 - Constraints (`c:`) are arithmetic relations over interval bounds. Assumptions (`a:`) are MLTL
   formulas over atomics and propositions. They may appear in any order, but must all come before the
   first formula.

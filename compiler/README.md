@@ -135,7 +135,7 @@ the SAT result:
 
 Useful CLI options:
 
-- `--smt-encoding {uflia,qf_uflia,qf_bv}` - SMT theory (default: `uflia`)
+- `--smt-encoding {uflia,qf_bv,qf_uf}` - SMT theory (default: `uflia`)
 - `--smt-max-time` / `--smt-max-memory` - solver resource limits
 - `--smt-solver` - path to an SMTLIB2-compliant executable (otherwise C2PO searches `PATH`)
 

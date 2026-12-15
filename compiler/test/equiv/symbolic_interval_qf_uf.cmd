@@ -1,3 +1,3 @@
 parse_equiv symbolic_interval.equiv
 type_check
-check_equiv qf_uflia
+check_equiv qf_uf
