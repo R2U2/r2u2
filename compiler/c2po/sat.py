@@ -1024,6 +1024,8 @@ def to_uflia_smtlib2(
     keys = cpt.StructuralKeys()
     key_map: dict[int, str] = {}
     cnt = 0
+
+    # Build SMT expressions for all assumptions and `start`
     roots = [*context.assumptions, start]
     for root in roots:
         for expr in cpt.postorder(root, context):
@@ -1044,6 +1046,8 @@ def to_uflia_smtlib2(
         if assumption_cplen != cplen:
             cplen = smt_max_expr(cplen, assumption_cplen)
     smt_commands.append(f"(define-fun cplen () Int {cplen})")
+
+    # Assert all assumptions and `start`
     for root in roots:
         smt_commands.append(f"(assert ({expr_map[root]} 0 cplen))")
 
