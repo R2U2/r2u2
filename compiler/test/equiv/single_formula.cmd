@@ -1,3 +1,3 @@
 parse_equiv single_formula.equiv
 type_check
-check_equiv uflia
+check_equiv quantified

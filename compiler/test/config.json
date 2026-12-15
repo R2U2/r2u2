@@ -512,19 +512,19 @@
             "output": "equiv/assumption_time_zero.expect"
         },
         {
-            "script": "equiv/symbolic_interval_qf_uf.cmd",
-            "output": "equiv/symbolic_interval_qf_uf.expect"
+            "script": "equiv/symbolic_interval_unrolled.cmd",
+            "output": "equiv/symbolic_interval_unrolled.expect"
         },
         {
-            "script": "equiv/symbolic_interval_qf_bv.cmd",
-            "output": "equiv/symbolic_interval_qf_bv.expect"
+            "script": "equiv/symbolic_interval_bitvector.cmd",
+            "output": "equiv/symbolic_interval_bitvector.expect"
         },
         {
             "script": "equiv/single_formula.cmd",
             "output": "equiv/single_formula.expect"
         }
     ],
-    "uflia-sat": [
+    "quantified-sat": [
         {
             "spec": "sat/mixed_ft_pt.c2po",
             "options": [
@@ -538,67 +538,67 @@
             "output": "sat/pt_skipped.expect"
         },
         {
-            "script": "sat/sat_1_uflia.cmd",
+            "script": "sat/sat_1_quantified.cmd",
             "output": "sat/sat_1.expect"
         },
         {
-            "script": "sat/sat_2_uflia.cmd",
+            "script": "sat/sat_2_quantified.cmd",
             "output": "sat/sat_2.expect"
         },
         {
-            "script": "sat/sat_3_uflia.cmd",
+            "script": "sat/sat_3_quantified.cmd",
             "output": "sat/sat_3.expect"
         },
         {
-            "script": "sat/sat_4_uflia.cmd",
+            "script": "sat/sat_4_quantified.cmd",
             "output": "sat/sat_4.expect"
         },
         {
-            "script": "sat/sat_5_uflia.cmd",
+            "script": "sat/sat_5_quantified.cmd",
             "output": "sat/sat_5.expect"
         },
         {
-            "script": "sat/sat_6_uflia.cmd",
+            "script": "sat/sat_6_quantified.cmd",
             "output": "sat/sat_6.expect"
         },
         {
-            "script": "sat/sat_7_uflia.cmd",
+            "script": "sat/sat_7_quantified.cmd",
             "output": "sat/sat_7.expect"
         },
         {
-            "script": "sat/unsat_1_uflia.cmd",
+            "script": "sat/unsat_1_quantified.cmd",
             "output": "sat/unsat_1.expect"
         },
         {
-            "script": "sat/unsat_2_uflia.cmd",
+            "script": "sat/unsat_2_quantified.cmd",
             "output": "sat/unsat_2.expect"
         },
         {
-            "script": "sat/unsat_3_uflia.cmd",
+            "script": "sat/unsat_3_quantified.cmd",
             "output": "sat/unsat_3.expect"
         },
         {
-            "script": "sat/unsat_4_uflia.cmd",
+            "script": "sat/unsat_4_quantified.cmd",
             "output": "sat/unsat_4.expect"
         },
         {
-            "script": "sat/unsat_5_uflia.cmd",
+            "script": "sat/unsat_5_quantified.cmd",
             "output": "sat/unsat_5.expect"
         },
         {
-            "script": "sat/unsat_6_uflia.cmd",
+            "script": "sat/unsat_6_quantified.cmd",
             "output": "sat/unsat_6.expect"
         },
         {
-            "script": "sat/unsat_7_uflia.cmd",
+            "script": "sat/unsat_7_quantified.cmd",
             "output": "sat/unsat_7.expect"
         },
         {
-            "script": "sat/unsat_8_uflia.cmd",
+            "script": "sat/unsat_8_quantified.cmd",
             "output": "sat/unsat_8.expect"
         },
         {
-            "script": "sat/unsat_9_uflia.cmd",
+            "script": "sat/unsat_9_quantified.cmd",
             "output": "sat/unsat_9.expect"
         },
         {
@@ -630,224 +630,224 @@
             "output": "sat/bz_unsat_3.expect"
         },
         {
-            "script": "sat/vacuous_global_uflia.cmd",
+            "script": "sat/vacuous_global_quantified.cmd",
             "output": "sat/vacuous_global.expect"
         },
         {
-            "script": "sat/negate_uflia.cmd",
-            "output": "sat/negate_uflia.expect"
+            "script": "sat/negate_quantified.cmd",
+            "output": "sat/negate_quantified.expect"
         },
         {
-            "script": "sat/enum_range_uflia.cmd",
-            "output": "sat/enum_range_uflia.expect"
+            "script": "sat/enum_range_quantified.cmd",
+            "output": "sat/enum_range_quantified.expect"
         },
         {
-            "script": "sat/unsupported_type_uflia.cmd",
-            "output": "sat/unsupported_type_uflia.expect"
+            "script": "sat/unsupported_type_quantified.cmd",
+            "output": "sat/unsupported_type_quantified.expect"
         },
         {
-            "script": "sat/name_clash_uflia.cmd",
+            "script": "sat/name_clash_quantified.cmd",
             "output": "sat/name_clash.expect"
         },
         {
-            "script": "sat/integer_uflia.cmd",
-            "output": "sat/integer_uflia.expect"
+            "script": "sat/integer_quantified.cmd",
+            "output": "sat/integer_quantified.expect"
         },
         {
-            "script": "sat/array_eq_uflia.cmd",
-            "output": "sat/array_eq_uflia.expect"
+            "script": "sat/array_eq_quantified.cmd",
+            "output": "sat/array_eq_quantified.expect"
         },
         {
             "script": "sat/nary_program.cmd",
             "output": "sat/nary_program.expect"
         },
         {
-            "script": "sat/release_uflia.cmd",
-            "output": "sat/release_uflia.expect"
+            "script": "sat/release_quantified.cmd",
+            "output": "sat/release_quantified.expect"
         }
     ],
-    "qf-bv-sat": [
+    "bitvector-sat": [
         {
-            "script": "sat/sat_1_qf_bv.cmd",
+            "script": "sat/sat_1_bitvector.cmd",
             "output": "sat/sat_1.expect"
         },
         {
-            "script": "sat/sat_2_qf_bv.cmd",
+            "script": "sat/sat_2_bitvector.cmd",
             "output": "sat/sat_2.expect"
         },
         {
-            "script": "sat/sat_3_qf_bv.cmd",
+            "script": "sat/sat_3_bitvector.cmd",
             "output": "sat/sat_3.expect"
         },
         {
-            "script": "sat/sat_4_qf_bv.cmd",
+            "script": "sat/sat_4_bitvector.cmd",
             "output": "sat/sat_4.expect"
         },
         {
-            "script": "sat/sat_5_qf_bv.cmd",
+            "script": "sat/sat_5_bitvector.cmd",
             "output": "sat/sat_5.expect"
         },
         {
-            "script": "sat/sat_6_qf_bv.cmd",
+            "script": "sat/sat_6_bitvector.cmd",
             "output": "sat/sat_6.expect"
         },
         {
-            "script": "sat/unsat_1_qf_bv.cmd",
+            "script": "sat/unsat_1_bitvector.cmd",
             "output": "sat/unsat_1.expect"
         },
         {
-            "script": "sat/unsat_2_qf_bv.cmd",
+            "script": "sat/unsat_2_bitvector.cmd",
             "output": "sat/unsat_2.expect"
         },
         {
-            "script": "sat/unsat_3_qf_bv.cmd",
+            "script": "sat/unsat_3_bitvector.cmd",
             "output": "sat/unsat_3.expect"
         },
         {
-            "script": "sat/unsat_4_qf_bv.cmd",
+            "script": "sat/unsat_4_bitvector.cmd",
             "output": "sat/unsat_4.expect"
         },
         {
-            "script": "sat/unsat_5_qf_bv.cmd",
+            "script": "sat/unsat_5_bitvector.cmd",
             "output": "sat/unsat_5.expect"
         },
         {
-            "script": "sat/unsat_6_qf_bv.cmd",
+            "script": "sat/unsat_6_bitvector.cmd",
             "output": "sat/unsat_6.expect"
         },
         {
-            "script": "sat/unsat_7_qf_bv.cmd",
+            "script": "sat/unsat_7_bitvector.cmd",
             "output": "sat/unsat_7.expect"
         },
         {
-            "script": "sat/vacuous_global_qf_bv.cmd",
+            "script": "sat/vacuous_global_bitvector.cmd",
             "output": "sat/vacuous_global.expect"
         },
         {
-            "script": "sat/sat_7_qf_bv.cmd",
+            "script": "sat/sat_7_bitvector.cmd",
             "output": "sat/sat_7.expect"
         },
         {
-            "script": "sat/unsat_8_qf_bv.cmd",
+            "script": "sat/unsat_8_bitvector.cmd",
             "output": "sat/unsat_8.expect"
         },
         {
-            "script": "sat/unsat_9_qf_bv.cmd",
+            "script": "sat/unsat_9_bitvector.cmd",
             "output": "sat/unsat_9.expect"
         },
         {
-            "script": "sat/name_clash_qf_bv.cmd",
+            "script": "sat/name_clash_bitvector.cmd",
             "output": "sat/name_clash.expect"
         },
         {
-            "script": "sat/release_qf_bv.cmd",
-            "output": "sat/release_qf_bv.expect"
+            "script": "sat/release_bitvector.cmd",
+            "output": "sat/release_bitvector.expect"
         }
     ],
-    "qf-uf-sat": [
+    "unrolled-sat": [
         {
-            "script": "sat/sat_1_qf_uf.cmd",
+            "script": "sat/sat_1_unrolled.cmd",
             "output": "sat/sat_1.expect"
         },
         {
-            "script": "sat/sat_2_qf_uf.cmd",
+            "script": "sat/sat_2_unrolled.cmd",
             "output": "sat/sat_2.expect"
         },
         {
-            "script": "sat/sat_3_qf_uf.cmd",
+            "script": "sat/sat_3_unrolled.cmd",
             "output": "sat/sat_3.expect"
         },
         {
-            "script": "sat/sat_4_qf_uf.cmd",
+            "script": "sat/sat_4_unrolled.cmd",
             "output": "sat/sat_4.expect"
         },
         {
-            "script": "sat/sat_5_qf_uf.cmd",
+            "script": "sat/sat_5_unrolled.cmd",
             "output": "sat/sat_5.expect"
         },
         {
-            "script": "sat/sat_6_qf_uf.cmd",
+            "script": "sat/sat_6_unrolled.cmd",
             "output": "sat/sat_6.expect"
         },
         {
-            "script": "sat/unsat_1_qf_uf.cmd",
+            "script": "sat/unsat_1_unrolled.cmd",
             "output": "sat/unsat_1.expect"
         },
         {
-            "script": "sat/unsat_2_qf_uf.cmd",
+            "script": "sat/unsat_2_unrolled.cmd",
             "output": "sat/unsat_2.expect"
         },
         {
-            "script": "sat/unsat_3_qf_uf.cmd",
+            "script": "sat/unsat_3_unrolled.cmd",
             "output": "sat/unsat_3.expect"
         },
         {
-            "script": "sat/unsat_4_qf_uf.cmd",
+            "script": "sat/unsat_4_unrolled.cmd",
             "output": "sat/unsat_4.expect"
         },
         {
-            "script": "sat/unsat_5_qf_uf.cmd",
+            "script": "sat/unsat_5_unrolled.cmd",
             "output": "sat/unsat_5.expect"
         },
         {
-            "script": "sat/unsat_6_qf_uf.cmd",
+            "script": "sat/unsat_6_unrolled.cmd",
             "output": "sat/unsat_6.expect"
         },
         {
-            "script": "sat/unsat_7_qf_uf.cmd",
+            "script": "sat/unsat_7_unrolled.cmd",
             "output": "sat/unsat_7.expect"
         },
         {
-            "script": "sat/vacuous_global_qf_uf.cmd",
+            "script": "sat/vacuous_global_unrolled.cmd",
             "output": "sat/vacuous_global.expect"
         },
         {
-            "script": "sat/sat_7_qf_uf.cmd",
+            "script": "sat/sat_7_unrolled.cmd",
             "output": "sat/sat_7.expect"
         },
         {
-            "script": "sat/unsat_8_qf_uf.cmd",
+            "script": "sat/unsat_8_unrolled.cmd",
             "output": "sat/unsat_8.expect"
         },
         {
-            "script": "sat/unsat_9_qf_uf.cmd",
+            "script": "sat/unsat_9_unrolled.cmd",
             "output": "sat/unsat_9.expect"
         },
         {
-            "script": "sat/release_qf_uf.cmd",
-            "output": "sat/release_qf_uf.expect"
+            "script": "sat/release_unrolled.cmd",
+            "output": "sat/release_unrolled.expect"
         },
         {
-            "script": "sat/until_qf_uf.cmd",
-            "output": "sat/until_qf_uf.expect"
+            "script": "sat/until_unrolled.cmd",
+            "output": "sat/until_unrolled.expect"
         },
         {
-            "script": "sat/negate_qf_uf.cmd",
-            "output": "sat/negate_qf_uf.expect"
+            "script": "sat/negate_unrolled.cmd",
+            "output": "sat/negate_unrolled.expect"
         },
         {
-            "script": "sat/enum_range_qf_uf.cmd",
-            "output": "sat/enum_range_qf_uf.expect"
+            "script": "sat/enum_range_unrolled.cmd",
+            "output": "sat/enum_range_unrolled.expect"
         },
         {
-            "script": "sat/array_eq_qf_uf.cmd",
-            "output": "sat/array_eq_qf_uf.expect"
+            "script": "sat/array_eq_unrolled.cmd",
+            "output": "sat/array_eq_unrolled.expect"
         },
         {
-            "script": "sat/qf_uf_len.cmd",
-            "output": "sat/qf_uf_len.expect"
+            "script": "sat/unrolled_len.cmd",
+            "output": "sat/unrolled_len.expect"
         },
         {
-            "script": "sat/name_clash_qf_uf.cmd",
+            "script": "sat/name_clash_unrolled.cmd",
             "output": "sat/name_clash.expect"
         },
         {
-            "script": "sat/integer_qf_uf.cmd",
-            "output": "sat/integer_qf_uf.expect"
+            "script": "sat/integer_unrolled.cmd",
+            "output": "sat/integer_unrolled.expect"
         },
         {
-            "script": "sat/unsupported_type_qf_uf.cmd",
-            "output": "sat/unsupported_type_qf_uf.expect"
+            "script": "sat/unsupported_type_unrolled.cmd",
+            "output": "sat/unsupported_type_unrolled.expect"
         }
     ],
     "eqsat-greedy": [

@@ -279,7 +279,7 @@ def cli(
     num_gurobi_threads: int,
     egglog_path: Optional[str],
     check_sat: bool,
-    smt_theory: str,
+    smt_encoding: str,
     smt_max_time: int,
     smt_max_memory: int,
     smt_solver_path: Optional[str],
@@ -323,7 +323,7 @@ def cli(
         script_lines.append("compute_atomics")
         cmd = f"optimize_eqsat --egglog-max-time {eqsat_max_time} --egglog-max-memory {eqsat_max_memory} " \
                   f"--num-gurobi-threads {num_gurobi_threads} " \
-                  f"--theory {smt_theory} --smt-max-time {smt_max_time} --smt-max-memory {smt_max_memory} " \
+                  f"--smt-encoding {smt_encoding} --smt-max-time {smt_max_time} --smt-max-memory {smt_max_memory} " \
                   f"--{'no-' if not enable_eqsat_equiv_check else ''}check-equiv " \
                   f"--{'no-' if not enable_eqsat_const_folding else ''}const-folding " \
                   f"--{'no-' if not enable_eqsat_associative else ''}associative " \
@@ -346,7 +346,7 @@ def cli(
 
     if check_sat:
         script_lines.append(
-            f"check_sat {smt_theory} --smt-max-time {smt_max_time} --smt-max-memory {smt_max_memory} --print"
+            f"check_sat {smt_encoding} --smt-max-time {smt_max_time} --smt-max-memory {smt_max_memory} --print"
         )
 
     if only_compile:
@@ -429,7 +429,7 @@ def main_rs(
         eqsat_max_memory=0,
         num_gurobi_threads=0,
         egglog_path="",
-        smt_theory="uflia",
+        smt_encoding="quantified",
         smt_max_memory=0,
         smt_solver_path="",
     )

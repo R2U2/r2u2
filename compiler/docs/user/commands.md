@@ -457,8 +457,8 @@ usage: optimize_eqsat [-h] [--extraction-method {greedy,ilp}] [--associative | -
                       [--egglog-bin EGGLOG_BIN] [--gurobi-max-time GUROBI_MAX_TIME]
                       [--gurobi-max-memory GUROBI_MAX_MEMORY] [--num-gurobi-threads NUM_GUROBI_THREADS]
                       [--check-equiv | --no-check-equiv] [--equiv-smt-encoding-filename EQUIV_SMT_ENCODING_FILENAME]
-                      [--theory {uflia,qf_bv,qf_uf}] [--smt-max-time SMT_MAX_TIME] [--smt-max-memory SMT_MAX_MEMORY]
-                      [--gurobi-model-filename GUROBI_MODEL_FILENAME]
+                      [--smt-encoding {quantified,unrolled,bitvector}] [--smt-max-time SMT_MAX_TIME]
+                      [--smt-max-memory SMT_MAX_MEMORY] [--gurobi-model-filename GUROBI_MODEL_FILENAME]
 ```
 
 #### Options
@@ -478,7 +478,7 @@ usage: optimize_eqsat [-h] [--extraction-method {greedy,ilp}] [--associative | -
 - `num-gurobi-threads` (optional, type: `int`, default: `0`) - Number of Gurobi solver threads if `extraction-method` is `ilp`, use 0 for Gurobi default
 - `check-equiv` (optional, type: `bool`, default: `False`) - Whether to check equivalence of the optimized formula
 - `equiv-smt-encoding-filename` (optional, type: `str`, default: none) - The path to write the SMT encoding for equivalence checking to
-- `theory` (optional, type: `str`, default: `uflia`, choices: `uflia, qf_bv, qf_uf`) - The SMT theory to use if `check-equiv` is enabled
+- `smt-encoding` (optional, type: `str`, default: `quantified`, choices: `quantified, unrolled, bitvector`) - The SMT encoding to use if `check-equiv` is enabled
 - `smt-max-time` (optional, type: `int`, default: `5`) - The maximum time to allow for the SMT solver in seconds
 - `smt-max-memory` (optional, type: `int`, default: `0`) - The maximum memory to allow for the SMT solver in MB, use 0 for no maximum
 - `gurobi-model-filename` (optional, type: `str`, default: none) - The path to write the Gurobi model to (prior to extraction, only supported if `extraction-method` is `ilp`)
@@ -629,12 +629,12 @@ Check that all formulas in the program are equivalent using the SMT encoding
 
 ```text
 usage: check_equiv [-h] [--quiet | --no-quiet] [--smt-max-time SMT_MAX_TIME] [--smt-max-memory SMT_MAX_MEMORY]
-                   {uflia,qf_bv,qf_uf}
+                   {quantified,unrolled,bitvector}
 ```
 
 #### Options
 
-- `theory` (required, type: `str`, default: none, choices: `uflia, qf_bv, qf_uf`) - The SMT theory to use
+- `smt-encoding` (required, type: `str`, default: none, choices: `quantified, unrolled, bitvector`) - The SMT encoding to use
 - `quiet` (optional, type: `bool`, default: `False`) - Whether to print the results of the equivalence checks.
 - `smt-max-time` (optional, type: `int`, default: `5`) - The maximum time to allow for the SMT solver in seconds
 - `smt-max-memory` (optional, type: `int`, default: `0`) - The maximum memory to allow for the SMT solver in MB, use 0 for no maximum
@@ -645,12 +645,12 @@ Check the satisfiability of the program using the SMT encoding
 
 ```text
 usage: check_sat [-h] [--print | --no-print] [--smt-max-time SMT_MAX_TIME] [--smt-max-memory SMT_MAX_MEMORY]
-                 {uflia,qf_bv,qf_uf}
+                 {quantified,unrolled,bitvector}
 ```
 
 #### Options
 
-- `theory` (required, type: `str`, default: none, choices: `uflia, qf_bv, qf_uf`) - The SMT theory to use
+- `smt-encoding` (required, type: `str`, default: none, choices: `quantified, unrolled, bitvector`) - The SMT encoding to use
 - `print` (optional, type: `bool`, default: `False`) - Whether to print the results of the satisfiability checks. If not provided, unsat and unknown results will be sent as warnings.
 - `smt-max-time` (optional, type: `int`, default: `5`) - The maximum time to allow for the SMT solver in seconds
 - `smt-max-memory` (optional, type: `int`, default: `0`) - The maximum memory to allow for the SMT solver in MB, use 0 for no maximum
@@ -660,26 +660,26 @@ usage: check_sat [-h] [--print | --no-print] [--smt-max-time SMT_MAX_TIME] [--sm
 Write the SMT encoding(s) for the equivalence of all formulas in the program to the given location. If there are more than two formulas, the encodings will be written to a directory.
 
 ```text
-usage: write_equiv_smt_encoding [-h] location {uflia,qf_bv,qf_uf}
+usage: write_equiv_smt_encoding [-h] location {quantified,unrolled,bitvector}
 ```
 
 #### Options
 
 - `location` (required, type: `str`, default: none) - The path to write the SMT encoding(s) to
-- `theory` (required, type: `str`, default: none, choices: `uflia, qf_bv, qf_uf`) - The SMT theory to use
+- `smt-encoding` (required, type: `str`, default: none, choices: `quantified, unrolled, bitvector`) - The SMT encoding to use
 
 ### `write_smt_encoding`
 
 Write the SMT encoding for the program or formula to the given location
 
 ```text
-usage: write_smt_encoding [-h] [--formula FORMULA] location {uflia,qf_bv,qf_uf}
+usage: write_smt_encoding [-h] [--formula FORMULA] location {quantified,unrolled,bitvector}
 ```
 
 #### Options
 
 - `location` (required, type: `str`, default: none) - The path to write the SMT encoding to
-- `theory` (required, type: `str`, default: none, choices: `uflia, qf_bv, qf_uf`) - The SMT theory to use
+- `smt-encoding` (required, type: `str`, default: none, choices: `quantified, unrolled, bitvector`) - The SMT encoding to use
 - `formula` (optional, type: `str`, default: none) - The formula to write the SMT encoding for. If not provided, all formulas will be written
 
 ## Source: `scq.py`

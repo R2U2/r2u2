@@ -421,7 +421,7 @@ def optimize_eqsat(program: cpt.Program, context: cpt.Context, options: dict[str
     - `num-gurobi-threads`: Number of Gurobi solver threads if `extraction-method` is `ilp`, use 0 for Gurobi default
     - `equiv-smt-encoding-filename`: The path to write the SMT encoding for equivalence checking to
     - `check-equiv`: Whether to check equivalence of the optimized formula
-    - `theory`: The SMT theory to use if `check-equiv` is enabled
+    - `smt-encoding`: The SMT encoding to use if `check-equiv` is enabled
     - `smt-max-time`: The maximum time to allow for the SMT solver in seconds if `check-equiv` is enabled
     - `smt-max-memory`: The maximum memory to allow for the SMT solver in MB, use 0 for no maximum if `check-equiv` is enabled
     - `gurobi-model-filename`: The path to write the Gurobi model to (prior to extraction, only supported if `extraction-method` is `ilp`)
@@ -590,8 +590,8 @@ def optimize_eqsat(program: cpt.Program, context: cpt.Context, options: dict[str
             continue
 
         # Otherwise, we check if the new expression is equivalent to the old expression
-        theory = sat.SMTTheory(options["theory"])
-        eqsat_smt_encoding = sat.to_smt_equiv(old, new, context, theory)
+        encoding = sat.SMTEncoding(options["smt_encoding"])
+        eqsat_smt_encoding = sat.to_smt_equiv(old, new, context, encoding)
         if eqsat_smt_encoding is None:
             log.error("failed to generate SMT encoding for equivalence", formula.loc)
             return command.ReturnCode.ERROR
@@ -602,7 +602,7 @@ def optimize_eqsat(program: cpt.Program, context: cpt.Context, options: dict[str
 
         sat_result = sat.run_smt_solver(
             eqsat_smt_encoding,
-            theory,
+            encoding,
             options["smt_max_time"],
             options["smt_max_memory"],
             context.stats,
@@ -754,12 +754,12 @@ optimize_eqsat_command = command.Command(
             "choices": None,
         },
         {
-            "name": "theory",
-            "description": "The SMT theory to use if `check-equiv` is enabled",
+            "name": "smt-encoding",
+            "description": "The SMT encoding to use if `check-equiv` is enabled",
             "required": False,
             "type": str,
-            "default": sat.SMTTheory.UFLIA.value,
-            "choices": [member.value for member in sat.SMTTheory],
+            "default": sat.SMTEncoding.QUANTIFIED.value,
+            "choices": [member.value for member in sat.SMTEncoding],
         },
         {
             "name": "smt-max-time",

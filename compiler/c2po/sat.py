@@ -23,10 +23,10 @@ def check_sat_result(result: SatResult) -> bool:
     """Checks the result of a SMT solver and returns True if the result is SAT, UNSAT, or UNKNOWN, False otherwise."""
     return result in [SatResult.SAT, SatResult.UNSAT, SatResult.UNKNOWN]
 
-class SMTTheory(enum.Enum):
-    UFLIA = "uflia"
-    QF_BV = "qf_bv"
-    QF_UF = "qf_uf"
+class SMTEncoding(enum.Enum):
+    QUANTIFIED = "quantified" # quantifies over time steps
+    UNROLLED = "unrolled" # one constant per expression and time step
+    BITVECTOR = "bitvector" # one bit-vector per expression with one bit per time step
 
 def find_smt_solver() -> Optional[str]:
     """Finds the SMT solver in the PATH. Returns the path to the SMT solver if found, otherwise returns None."""
@@ -38,7 +38,7 @@ def find_smt_solver() -> Optional[str]:
 
 def run_smt_solver(
     smt_encoding: str,
-    theory: SMTTheory,
+    encoding: SMTEncoding,
     max_time: int,
     max_memory: int,
     stats: stats.Stats,
@@ -55,8 +55,8 @@ def run_smt_solver(
     # command = [smt_solver_path] + [opt.replace('"', '') for opt in smt_options]
     command = [smt_solver_path]
     
-    if theory == SMTTheory.UFLIA and "cvc5" in smt_solver_path:
-        # cvc5 requires the --finite-model-find option for UFLIA encoding
+    if encoding == SMTEncoding.QUANTIFIED and "cvc5" in smt_solver_path:
+        # cvc5 requires the --finite-model-find option for the quantified encoding
         command += ["--finite-model-find", "--fmf-bound"]
     
     with tempfile.TemporaryDirectory() as temp_dir:
@@ -163,7 +163,7 @@ def smt_symbol(name: str) -> str:
     return "|" + name.replace("|", "_").replace("\\", "_") + "|"
 
 def is_lia_supported_type(t: types.Type) -> bool:
-    """Returns True if expressions of type `t` can be encoded in the UFLIA and QF_UF encodings: bools and
+    """Returns True if expressions of type `t` can be encoded in the quantified and unrolled encodings: bools and
     integers, including enums (see `smt_signal_value`)."""
     return types.is_bool_type(t) or types.is_integer_type(t)
 
@@ -204,23 +204,23 @@ def to_smt_type(t: types.Type) -> str:
         return "Real"
     return "NoType"
 
-def to_qf_bv_smtlib2(start: cpt.Expression, context: cpt.Context) -> Optional[str]:
-    """Encodes the given expression into an SMT encoding using the QF_BV theory and returns it. Returns None if the encoding fails."""
+def to_bitvector_smtlib2(start: cpt.Expression, context: cpt.Context) -> Optional[str]:
+    """Encodes the given expression into an SMT encoding using the QF_BV logic and returns it. Returns None if the encoding fails."""
     log.debug(
         1, f"encoding MLTL formula in QF_BV logic:\n\t{repr(start)}",
     )
 
     if len(context.bounds) > 0 or len(context.constraints) > 0:
-        log.error("symbolic bounds and constraints are not supported for QF_BV encoding")
+        log.error("symbolic bounds and constraints are not supported for the bitvector encoding")
         return None
 
     if len(context.assumptions) > 0:
-        log.error("assumptions are not supported for QF_BV encoding")
+        log.error("assumptions are not supported for the bitvector encoding")
         return None
 
     if uses_symbolic_intervals(start, context):
         log.error(
-            "symbolic temporal intervals are not supported for QF_BV encoding, use uflia instead "
+            "symbolic temporal intervals are not supported for the bitvector encoding, use quantified instead "
             "(all intervals in .equiv files are symbolic, even those with constant bounds)",
             start.loc,
         )
@@ -422,7 +422,7 @@ def to_qf_bv_smtlib2(start: cpt.Expression, context: cpt.Context) -> Optional[st
 
     return smt
 
-def to_qf_uf_smtlib2(start: cpt.Expression, context: cpt.Context) -> Optional[str]:
+def to_unrolled_smtlib2(start: cpt.Expression, context: cpt.Context) -> Optional[str]:
     """Returns a string representing an SMT-LIB2 encoding of the MLTL sat problem using the QF_UF logic.
 
     This is the "fast" Boolean translation of Hariharan et al., "Maximum Satisfiability of
@@ -434,16 +434,16 @@ def to_qf_uf_smtlib2(start: cpt.Expression, context: cpt.Context) -> Optional[st
     )
 
     if len(context.bounds) > 0 or len(context.constraints) > 0:
-        log.error("symbolic bounds and constraints are not supported for QF_UF encoding")
+        log.error("symbolic bounds and constraints are not supported for the unrolled encoding")
         return None
 
     if len(context.assumptions) > 0:
-        log.error("assumptions are not supported for QF_UF encoding")
+        log.error("assumptions are not supported for the unrolled encoding")
         return None
 
     if uses_symbolic_intervals(start, context):
         log.error(
-            "symbolic temporal intervals are not supported for QF_UF encoding, use uflia instead "
+            "symbolic temporal intervals are not supported for the unrolled encoding, use quantified instead "
             "(all intervals in .equiv files are symbolic, even those with constant bounds)",
             start.loc,
         )
@@ -669,11 +669,11 @@ def to_qf_uf_smtlib2(start: cpt.Expression, context: cpt.Context) -> Optional[st
 
     return smt
 
-def to_uflia_smtlib2(
+def to_quantified_smtlib2(
     start: cpt.Expression,
     context: cpt.Context,
 ) -> Optional[str]:
-    """Encodes the given expression into an SMT encoding using the UFLIA theory and returns it. Returns None if the encoding fails.
+    """Encodes the given expression into an SMT encoding using the UFLIA logic and returns it. Returns None if the encoding fails.
 
     The constraints and assumptions in `context` are asserted alongside `start`. Assumptions are MLTL
     formulas that hold at time 0."""
@@ -1094,20 +1094,20 @@ def to_uflia_smtlib2(
 def to_smt(
     expr: cpt.Expression,
     context: cpt.Context,
-    theory: SMTTheory,
+    encoding: SMTEncoding,
 ) -> Optional[str]:
     """Encodes the given expression into an SMT encoding and returns it. Returns None if the encoding fails."""
     log.debug(2, f"encoding expression:\n\t{repr(expr)}")
 
     start = util.get_rusage_time()
-    if theory == SMTTheory.UFLIA:
-        smt = to_uflia_smtlib2(expr, context)
-    elif theory == SMTTheory.QF_BV:
-        smt = to_qf_bv_smtlib2(expr, context)
-    elif theory == SMTTheory.QF_UF:
-        smt = to_qf_uf_smtlib2(expr, context)
+    if encoding == SMTEncoding.QUANTIFIED:
+        smt = to_quantified_smtlib2(expr, context)
+    elif encoding == SMTEncoding.BITVECTOR:
+        smt = to_bitvector_smtlib2(expr, context)
+    elif encoding == SMTEncoding.UNROLLED:
+        smt = to_unrolled_smtlib2(expr, context)
     else:
-        log.error(f"unsupported SMT theory {theory}")
+        log.error(f"unsupported SMT encoding {encoding}")
         return None
 
     end = util.get_rusage_time()
@@ -1121,7 +1121,7 @@ def write_smt_encoding(program: cpt.Program, context: cpt.Context, options: dict
     
     `options` is a dictionary of options for the writing.
     - `location`: The path to write the SMT encoding to
-    - `theory`: The SMT theory to use
+    - `smt-encoding`: The SMT encoding to use
     - `formula`: The formula to write the SMT encoding for. If not provided, all formulas will be written
 
     Returns:
@@ -1129,11 +1129,11 @@ def write_smt_encoding(program: cpt.Program, context: cpt.Context, options: dict
     """
     def write_smt(
         formula: cpt.Formula,
-        theory: SMTTheory,
+        encoding: SMTEncoding,
         location: pathlib.Path,
         output_is_dir: bool,
     ) -> command.ReturnCode:
-        smt_encoding = to_smt(formula.get_expr(), context, theory)
+        smt_encoding = to_smt(formula.get_expr(), context, encoding)
         if smt_encoding is None:
             log.error(f"failed to write SMT encoding for formula{cpt.spec_label(formula)}", formula.loc)
             return command.ReturnCode.ERROR
@@ -1153,7 +1153,7 @@ def write_smt_encoding(program: cpt.Program, context: cpt.Context, options: dict
     elif location.is_dir():
         output_is_dir = True
 
-    theory = SMTTheory(options["theory"])
+    encoding = SMTEncoding(options["smt_encoding"])
 
     if options["formula"] is not None:
         formula = program.get_spec(options["formula"])
@@ -1166,7 +1166,7 @@ def write_smt_encoding(program: cpt.Program, context: cpt.Context, options: dict
         elif cpt.is_past_time_spec(program, formula):
             log.error(f"formula '{options['formula']}' is past-time; only future-time formulas can be encoded to SMT", formula.loc)
             return command.ReturnCode.ERROR
-        return write_smt(formula, theory, location, output_is_dir)
+        return write_smt(formula, encoding, location, output_is_dir)
 
     cpt.warn_past_time_specs_ignored(program.pt_spec_set, "only future-time formulas are considered in SMT encoding")
 
@@ -1180,7 +1180,7 @@ def write_smt_encoding(program: cpt.Program, context: cpt.Context, options: dict
         if isinstance(formula, cpt.Contract):
             log.debug(2, f"found contract{cpt.spec_label(formula)}, skipping", formula.loc)
             continue
-        result = write_smt(formula, theory, location, output_is_dir)
+        result = write_smt(formula, encoding, location, output_is_dir)
         if result != command.ReturnCode.SUCCESS:
             return result
 
@@ -1197,12 +1197,12 @@ write_smt_encoding_command = command.Command(
         "default": None,
         "choices": None
     }, {
-        "name": "theory",
-        "description": "The SMT theory to use",
+        "name": "smt-encoding",
+        "description": "The SMT encoding to use",
         "required": True,
         "type": str,
         "default": None,
-        "choices": [member.value for member in SMTTheory]
+        "choices": [member.value for member in SMTEncoding]
     }, {
         "name": "formula",
         "description": "The formula to write the SMT encoding for. If not provided, all formulas will be written",
@@ -1220,7 +1220,7 @@ def check_sat(program: cpt.Program, context: cpt.Context, options: dict[str, Any
     """Checks the satisfiability of the program using the SMT encoding.
     
     `options` is a dictionary of options for the checking.
-    - `theory`: The SMT theory to use
+    - `smt-encoding`: The SMT encoding to use
     - `print`: Whether to print the results of the satisfiability checks. If not provided, unsat and unknown results will be sent as warnings.
     - `smt_max_time`: The maximum time to allow for the SMT solver in seconds
     - `smt_max_memory`: The maximum memory to allow for the SMT solver in MB, use 0 for no maximum
@@ -1228,7 +1228,7 @@ def check_sat(program: cpt.Program, context: cpt.Context, options: dict[str, Any
     Returns:
         a ReturnCode.SUCCESS if the satisfiability was checked successfully, ReturnCode.ERROR otherwise
     """
-    theory = SMTTheory(options["theory"]) # We have to cast to SMTTheory since the command parser will return a string
+    encoding = SMTEncoding(options["smt_encoding"]) # We have to cast to SMTEncoding since the command parser will return a string
 
     status = True
     exprs = []
@@ -1247,13 +1247,13 @@ def check_sat(program: cpt.Program, context: cpt.Context, options: dict[str, Any
         expr = spec.get_expr()
         exprs.append(expr)
 
-        sat_smt_encoding = to_smt(expr, context, theory)
+        sat_smt_encoding = to_smt(expr, context, encoding)
         if sat_smt_encoding is None:
             log.error("failed to generate SMT encoding for specification", spec.loc)
             return command.ReturnCode.ERROR
         result = run_smt_solver(
             sat_smt_encoding,
-            theory,
+            encoding,
             options["smt_max_time"],
             options["smt_max_memory"],
             context.stats,
@@ -1277,14 +1277,14 @@ def check_sat(program: cpt.Program, context: cpt.Context, options: dict[str, Any
         return command.ReturnCode.SUCCESS if status else command.ReturnCode.ERROR
 
     formula = cpt.Operator.LogicalAnd(program.loc, exprs, set_parents=False)
-    sat_smt_encoding = to_smt(formula, context, theory)
+    sat_smt_encoding = to_smt(formula, context, encoding)
     if sat_smt_encoding is None:
         log.error("failed to generate SMT encoding for program", program.loc)
         return command.ReturnCode.ERROR
 
     result = run_smt_solver(
         sat_smt_encoding,
-        theory,
+        encoding,
         options["smt_max_time"],
         options["smt_max_memory"],
         context.stats,
@@ -1306,12 +1306,12 @@ check_sat_command = command.Command(
     name="check_sat",
     description="Check the satisfiability of the program using the SMT encoding",
     options=[{
-        "name": "theory",
-        "description": "The SMT theory to use",
+        "name": "smt-encoding",
+        "description": "The SMT encoding to use",
         "required": True,
         "type": str,
         "default": None,
-        "choices": [member.value for member in SMTTheory]
+        "choices": [member.value for member in SMTEncoding]
     }, {
         "name": "print",
         "description": "Whether to print the results of the satisfiability checks. If not provided, unsat and unknown results will be sent as warnings.",
@@ -1343,7 +1343,7 @@ def to_smt_equiv(
     expr1: cpt.Expression,
     expr2: cpt.Expression,
     context: cpt.Context,
-    theory: SMTTheory,
+    encoding: SMTEncoding,
 ) -> Optional[str]:
     """Encodes the negation of `expr1 <-> expr2` into SMT and returns it, so "unsat" means they are
     equivalent (under the constraints and assumptions in `context`). Returns None if the encoding
@@ -1358,7 +1358,7 @@ def to_smt_equiv(
         set_parents=False,
     )
 
-    return to_smt(neg_equiv_expr, context, theory)
+    return to_smt(neg_equiv_expr, context, encoding)
 
 def write_equiv_smt(program: cpt.Program, context: cpt.Context, options: dict[str, Any]) -> command.ReturnCode:
     """
@@ -1366,7 +1366,7 @@ def write_equiv_smt(program: cpt.Program, context: cpt.Context, options: dict[st
 
     `options` is a dictionary of options for the writing.
     - `location`: The path to write the SMT encoding(s) to
-    - `theory`: The SMT theory to use
+    - `smt-encoding`: The SMT encoding to use
 
     Returns:
         a ReturnCode.SUCCESS if the encoding was written successfully, ReturnCode.ERROR otherwise
@@ -1382,7 +1382,7 @@ def write_equiv_smt(program: cpt.Program, context: cpt.Context, options: dict[st
     elif location.is_dir():
         output_is_dir = True
 
-    theory = SMTTheory(options["theory"])
+    encoding = SMTEncoding(options["smt_encoding"])
 
     cpt.warn_past_time_specs_ignored(program.pt_spec_set, "only future-time formulas are considered in SMT encoding")
 
@@ -1404,7 +1404,7 @@ def write_equiv_smt(program: cpt.Program, context: cpt.Context, options: dict[st
             log.debug(2, f"found contract{cpt.spec_label(formula2)}, skipping", formula2.loc)
             continue
 
-        equiv_smt = to_smt_equiv(formula1.get_expr(), formula2.get_expr(), context, theory)
+        equiv_smt = to_smt_equiv(formula1.get_expr(), formula2.get_expr(), context, encoding)
         if not equiv_smt:
             log.error("failed to generate SMT encoding for equivalence", formula1.loc)
             return command.ReturnCode.ERROR
@@ -1426,12 +1426,12 @@ write_equiv_smt_command = command.Command(
         "default": None,
         "choices": None
     }, {
-        "name": "theory",
-        "description": "The SMT theory to use",
+        "name": "smt-encoding",
+        "description": "The SMT encoding to use",
         "required": True,
         "type": str,
         "default": None,
-        "choices": [member.value for member in SMTTheory]
+        "choices": [member.value for member in SMTEncoding]
     }],
     func=write_equiv_smt,
     guards=[command.DESUGARED],
@@ -1442,7 +1442,7 @@ def check_equiv(program: cpt.Program, context: cpt.Context, options: dict[str, A
     """Checks that all formulas in the program are equivalent.
     
     `options` is a dictionary of options for the checking.
-    - `theory`: The SMT theory to use
+    - `smt-encoding`: The SMT encoding to use
     - `quiet`: Whether to print the results of the equivalence checks.
     - `smt_max_time`: The maximum time to allow for the SMT solver in seconds
     - `smt_max_memory`: The maximum memory to allow for the SMT solver in MB, use 0 for no maximum
@@ -1457,7 +1457,7 @@ def check_equiv(program: cpt.Program, context: cpt.Context, options: dict[str, A
 
     status = True
     equiv = EquivResult.EQUIV
-    theory = SMTTheory(options["theory"]) # We have to cast to SMTTheory since the command parser will return a string
+    encoding = SMTEncoding(options["smt_encoding"]) # We have to cast to SMTEncoding since the command parser will return a string
 
     # The SMT encoding only supports future-time operators
     cpt.warn_past_time_specs_ignored(
@@ -1482,14 +1482,14 @@ def check_equiv(program: cpt.Program, context: cpt.Context, options: dict[str, A
 
         expr1 = spec1.get_expr()
         expr2 = spec2.get_expr()
-        equiv_smt = to_smt_equiv(expr1, expr2, context, theory)
+        equiv_smt = to_smt_equiv(expr1, expr2, context, encoding)
         if equiv_smt is None:
             log.error("failed to generate SMT encoding for equivalence", spec1.loc)
             return command.ReturnCode.ERROR
 
         result = run_smt_solver(
             equiv_smt,
-            theory,
+            encoding,
             options["smt_max_time"],
             options["smt_max_memory"],
             context.stats,
@@ -1515,12 +1515,12 @@ check_equiv_command = command.Command(
     name="check_equiv",
     description="Check that all formulas in the program are equivalent using the SMT encoding",
     options=[{
-        "name": "theory",
-        "description": "The SMT theory to use",
+        "name": "smt-encoding",
+        "description": "The SMT encoding to use",
         "required": True,
         "type": str,
         "default": None,
-        "choices": [member.value for member in SMTTheory]
+        "choices": [member.value for member in SMTEncoding]
     },
     {
         "name": "quiet",

@@ -38,8 +38,8 @@ Example with an assumption (`equiv` with the `a:` line, `not-equiv` without it):
 
 Notes:
 
-- Only the `uflia` theory supports constraints, assumptions, and temporal operators in `.equiv` files. `qf_bv` and
-  `qf_uf` report an error, since every interval in a `.equiv` file is treated as symbolic.
+- Only the `quantified` encoding supports constraints, assumptions, and temporal operators in `.equiv` files. `bitvector` and
+  `unrolled` report an error, since every interval in a `.equiv` file is treated as symbolic.
 - Constraints (`c:`) are arithmetic relations over interval bounds. Assumptions (`a:`) are MLTL
   formulas over atomics and propositions. They may appear in any order, but must all come before the
   first formula.
@@ -59,7 +59,7 @@ Script-mode example, assuming the minimal example above is written to demo.equiv
     parse_equiv demo.equiv
     type_check
     desugar
-    check_equiv uflia --smt-max-time 5 --smt-max-memory 0
+    check_equiv quantified --smt-max-time 5 --smt-max-memory 0
 
 Run it with:
 
@@ -67,4 +67,4 @@ Run it with:
 
 You can also emit the SMT encodings used for equivalence by appending the following to `run_equiv.cmd`:
 
-    write_equiv_smt_encoding out/equiv_smt uflia
+    write_equiv_smt_encoding out/equiv_smt quantified

@@ -236,8 +236,8 @@ parser.add_argument(
 parser.add_argument(
     "--smt-encoding", 
     type=str,
-    default=c2po.sat.SMTTheory.UFLIA.value, 
-    choices=[v.value for v in c2po.sat.SMTTheory],
+    default=c2po.sat.SMTEncoding.QUANTIFIED.value, 
+    choices=[v.value for v in c2po.sat.SMTEncoding],
     help="specify the SMT encoding to use for satisfiability checking (default: %(default)s)"
 )
 parser.add_argument(
@@ -255,7 +255,7 @@ parser.add_argument(
 parser.add_argument(
     "--smt-solver", 
     type=str,
-    help="path to SMTLIB2-compliant executable, if not set will search for one in PATH"
+    help="path to SMTLIB2-compliant executable (or its name if it is in PATH), if not set will search for one in PATH"
 )
 
 args = parser.parse_args()
@@ -312,7 +312,7 @@ elif args.spec or args.formula:
             num_gurobi_threads=args.num_gurobi_threads,
             egglog_path=args.egglog_path,
             check_sat=args.check_sat,
-            smt_theory=args.smt_encoding,
+            smt_encoding=args.smt_encoding,
             smt_max_time=args.smt_max_time,
             smt_max_memory=args.smt_max_memory,
             smt_solver_path=args.smt_solver,

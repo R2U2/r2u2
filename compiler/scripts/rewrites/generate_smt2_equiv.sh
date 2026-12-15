@@ -42,7 +42,7 @@ for equiv_file in "$EQUIV_DIR"/*.equiv; do
     cat > "$temp_script" <<EOF
 parse_equiv $equiv_file
 type_check
-write_equiv_smt_encoding $output_file uflia
+write_equiv_smt_encoding $output_file quantified
 EOF
 
     echo "Processing $equiv_file -> $output_file"

@@ -135,7 +135,7 @@ the SAT result:
 
 Useful CLI options:
 
-- `--smt-encoding {uflia,qf_bv,qf_uf}` - SMT theory (default: `uflia`)
+- `--smt-encoding {quantified,unrolled,bitvector}` - SMT encoding (default: `quantified`)
 - `--smt-max-time` / `--smt-max-memory` - solver resource limits
 - `--smt-solver` - path to an SMTLIB2-compliant executable (otherwise C2PO searches `PATH`)
 
@@ -143,7 +143,7 @@ In script or interactive mode, use `check_sat` after parsing and type checking:
 
     parse_mltl test/sat/sat_5.mltl
     type_check
-    check_sat uflia --print
+    check_sat quantified --print
 
 `--print` prints one line per specification. The encodings only consider traces of length equal to
 the computed propagation delay. `write_smt_encoding` dumps the SMT-LIB2 encoding without running a
@@ -211,7 +211,7 @@ Then:
 
     parse_equiv demo.equiv
     desugar
-    check_equiv uflia --smt-max-time 5 --smt-max-memory 0
+    check_equiv quantified --smt-max-time 5 --smt-max-memory 0
 
 `write_equiv_smt_encoding` writes the SMT encodings used for those pairwise checks. See
 `docs/user/equiv.md` and `test/equiv/`.
@@ -253,6 +253,6 @@ and run it with `python3 c2po.py --script`:
 
     parse_mltl test/sat/sat_5.mltl
     type_check
-    check_sat uflia --print
+    check_sat quantified --print
     print_stats "%satres,%satenc,%sattime"
 
