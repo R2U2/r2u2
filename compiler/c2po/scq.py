@@ -4,8 +4,12 @@ from c2po import cpt, log, types, command
 
 
 def is_future_aggregate(expr: cpt.Expression) -> bool:
-    """Recognize desugared F/G nodes (True U or False R)."""
-    if not isinstance(expr, cpt.TemporalOperator) or len(expr.children) != 2:
+    """Recognize F/G before and after lowering to True U or False R."""
+    if not isinstance(expr, cpt.TemporalOperator):
+        return False
+    if expr.operator in (cpt.OperatorKind.FUTURE, cpt.OperatorKind.GLOBAL):
+        return True
+    if len(expr.children) != 2:
         return False
     left = expr.children[0]
     if not isinstance(left, cpt.Constant) or not types.is_bool_type(left.type):
@@ -29,14 +33,16 @@ def aggregated_verdict_changes(
     if expr in cache:
         return cache[expr]
     if is_future_aggregate(expr):
-        child = expr.children[1]
+        aggregate = cast(cpt.TemporalOperator, expr)
+        child = aggregate.children[-1]  # p in F p, G p, True U p, or False R p
         child_cap = max(aggregated_verdict_changes(child, cache))
         span = max(child.wpd - child.bpd, 0)
-        interval = cast(cpt.TemporalOperator, expr).interval
+        interval = aggregate.interval
         width = interval.ub - interval.lb
         early = min(child_cap, span // (width + 2) + (span + 1) // (width + 2))
         late = min(child_cap, span // (width + 2) + (span + width + 1) // (width + 2))
-        result = (early, late) if cpt.is_operator(expr, cpt.OperatorKind.UNTIL) else (late, early)
+        is_eventually = aggregate.operator in (cpt.OperatorKind.FUTURE, cpt.OperatorKind.UNTIL)
+        result = (early, late) if is_eventually else (late, early)
     elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_NEGATE):
         child_true, child_false = aggregated_verdict_changes(expr.children[0], cache)
         result = (child_false, child_true)
