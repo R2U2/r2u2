@@ -29,14 +29,16 @@ static r2u2_bool check_operand_data(r2u2_monitor_t* monitor, r2u2_mltl_instructi
           } else {
             *result = set_verdict_false(monitor->time_stamp + temp->upper_bound);
           }
-        } else {
+          return true;
+        } else if (monitor->time_stamp >= monitor->queue_arena.control_blocks[instr->memory_reference].next_time) {
           if (value) {
             *result = set_verdict_true(monitor->time_stamp);
           } else {
             *result = set_verdict_false(monitor->time_stamp);
           }
+          return true;
         }
-        return true;
+        return false;
 
       case R2U2_FT_OP_ATOMIC:
         // Only load in atomics on first loop of time step

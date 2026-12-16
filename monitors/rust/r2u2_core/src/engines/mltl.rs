@@ -31,10 +31,10 @@ fn check_operand_data(instr: MLTLInstruction, monitor: &mut Monitor, op_num: u8)
             }
         }
         MLTL_OP_TYPE_DIRECT => {
+            let queue_ctrl = &monitor.queue_arena.control_blocks[instr.memory_reference as usize];
             if instr.opcode == MLTL_OP_SINCE || instr.opcode == MLTL_OP_TRIGGER {
-                let queue_ctrl = monitor.queue_arena.control_blocks[instr.memory_reference as usize];
                 return Some(r2u2_verdict{time: monitor.time_stamp.saturating_add(queue_ctrl.temporal_block.upper_bound), truth: value != 0});
-            } else {
+            } else if monitor.time_stamp >= queue_ctrl.next_time {
                 return Some(r2u2_verdict{time: monitor.time_stamp, truth: value != 0});
             }
         }
