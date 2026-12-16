@@ -235,10 +235,10 @@ fn until_operator(ready_op0: r2u2_bool, value_op0: r2u2_verdict, ready_op1: r2u2
     requires 
         old(queue_ctrl).temporal_block.lower_bound <= old(queue_ctrl).temporal_block.upper_bound,
         old(queue_ctrl).next_time >= old(queue_ctrl).temporal_block.lower_bound,
-        value_op0.time > old(queue_ctrl).temporal_block.previous.time + old(queue_ctrl).temporal_block.lower_bound ||
-        (!old(queue_ctrl).temporal_block.previous.truth && value_op0.time >= old(queue_ctrl).temporal_block.lower_bound),
-        value_op1.time > old(queue_ctrl).temporal_block.previous.time + old(queue_ctrl).temporal_block.lower_bound ||
-        (!old(queue_ctrl).temporal_block.previous.truth && value_op1.time >= old(queue_ctrl).temporal_block.lower_bound),
+        ready_op0 ==> (value_op0.time >= old(queue_ctrl).next_time && (value_op0.time > old(queue_ctrl).temporal_block.previous.time + old(queue_ctrl).temporal_block.lower_bound ||
+        (!old(queue_ctrl).temporal_block.previous.truth && value_op0.time >= old(queue_ctrl).temporal_block.lower_bound))),
+        ready_op1 ==> (value_op1.time >= old(queue_ctrl).next_time && (value_op1.time > old(queue_ctrl).temporal_block.previous.time + old(queue_ctrl).temporal_block.lower_bound ||
+        (!old(queue_ctrl).temporal_block.previous.truth && value_op1.time >= old(queue_ctrl).temporal_block.lower_bound))),
     ensures        
         // previous always gets updated when a result is returned
         result.is_some() ==> final(queue_ctrl).temporal_block.previous.time == result.unwrap().time,
@@ -248,7 +248,21 @@ fn until_operator(ready_op0: r2u2_bool, value_op0: r2u2_verdict, ready_op1: r2u2
         result.is_some() ==> (result.unwrap().time > old(queue_ctrl).temporal_block.previous.time || 
         (!old(queue_ctrl).temporal_block.previous.truth)),
         result.is_some() ==> final(queue_ctrl).temporal_block.previous.truth,
+
+        // next_time is never decreasing
+            final(queue_ctrl).next_time >= old(queue_ctrl).next_time,
         
+        // next_time always gets updated when a result is returned
+        result.is_some() ==> (final(queue_ctrl).next_time > result.unwrap().time + final(queue_ctrl).temporal_block.lower_bound ||
+            final(queue_ctrl).next_time == r2u2_time::MAX),
+
+        // next_time always gets updated when there is a new true right operand
+        (ready_op1 && value_op1.truth) ==> final(queue_ctrl).next_time == value_op1.time.saturating_add(1),
+
+        // next_time advances past the earlier timestamp when both operands are ready
+        (ready_op0 && ready_op1) ==> (final(queue_ctrl).next_time > vstd::math::min(value_op0.time as int, value_op1.time as int) ||
+            final(queue_ctrl).next_time == r2u2_time::MAX),
+
         // if op1 is true, then the result is true
         (ready_op1 && value_op1.truth && result.is_some()) ==> result.unwrap().truth,
         
@@ -400,10 +414,10 @@ fn release_operator(ready_op0: r2u2_bool, value_op0: r2u2_verdict, ready_op1: r2
     requires 
         old(queue_ctrl).temporal_block.lower_bound <= old(queue_ctrl).temporal_block.upper_bound,
         old(queue_ctrl).next_time >= old(queue_ctrl).temporal_block.lower_bound,
-        value_op0.time > old(queue_ctrl).temporal_block.previous.time + old(queue_ctrl).temporal_block.lower_bound ||
-        (!old(queue_ctrl).temporal_block.previous.truth && value_op0.time >= old(queue_ctrl).temporal_block.lower_bound),
-        value_op1.time > old(queue_ctrl).temporal_block.previous.time + old(queue_ctrl).temporal_block.lower_bound ||
-        (!old(queue_ctrl).temporal_block.previous.truth && value_op1.time >= old(queue_ctrl).temporal_block.lower_bound),
+        ready_op0 ==> (value_op0.time >= old(queue_ctrl).next_time && (value_op0.time > old(queue_ctrl).temporal_block.previous.time + old(queue_ctrl).temporal_block.lower_bound ||
+        (!old(queue_ctrl).temporal_block.previous.truth && value_op0.time >= old(queue_ctrl).temporal_block.lower_bound))),
+        ready_op1 ==> (value_op1.time >= old(queue_ctrl).next_time && (value_op1.time > old(queue_ctrl).temporal_block.previous.time + old(queue_ctrl).temporal_block.lower_bound ||
+        (!old(queue_ctrl).temporal_block.previous.truth && value_op1.time >= old(queue_ctrl).temporal_block.lower_bound))),
     ensures        
         // previous always gets updated when a result is returned
         result.is_some() ==> final(queue_ctrl).temporal_block.previous.time == result.unwrap().time,
@@ -414,6 +428,20 @@ fn release_operator(ready_op0: r2u2_bool, value_op0: r2u2_verdict, ready_op1: r2
         (!old(queue_ctrl).temporal_block.previous.truth)),
         result.is_some() ==> final(queue_ctrl).temporal_block.previous.truth,
         
+        // next_time is never decreasing
+            final(queue_ctrl).next_time >= old(queue_ctrl).next_time,
+
+        // next_time always gets updated when a result is returned
+        result.is_some() ==> (final(queue_ctrl).next_time > result.unwrap().time + final(queue_ctrl).temporal_block.lower_bound ||
+            final(queue_ctrl).next_time == r2u2_time::MAX),
+
+        // next_time always gets updated when there is a new false right operand
+        (ready_op1 && !value_op1.truth) ==> final(queue_ctrl).next_time == value_op1.time.saturating_add(1),
+
+        // next_time advances past the earlier timestamp when both operands are ready
+        (ready_op0 && ready_op1) ==> (final(queue_ctrl).next_time > vstd::math::min(value_op0.time as int, value_op1.time as int) ||
+            final(queue_ctrl).next_time == r2u2_time::MAX),
+
         // if op1 is false, then the result is false
         (ready_op1 && !value_op1.truth && result.is_some()) ==> !result.unwrap().truth,
         
