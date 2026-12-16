@@ -780,6 +780,11 @@ fn since_operator(ready_op0: r2u2_bool, value_op0: r2u2_verdict, ready_op1: r2u2
         verdict.time = min(value_op0.time.saturating_add(queue_ctrl.temporal_block.lower_bound), queue_ctrl.temporal_block.edge.time.saturating_add(queue_ctrl.temporal_block.upper_bound));
         verdict.truth = true;
 
+        if ready_op1 && !value_op1.truth
+            && value_op1.time <= verdict.time.saturating_sub(queue_ctrl.temporal_block.lower_bound) {
+            queue_ctrl.next_time = max(queue_ctrl.next_time, value_op1.time.saturating_add(1));
+        }
+
         if verdict.time > queue_ctrl.temporal_block.previous.time ||
         (verdict.time == 0 && !queue_ctrl.temporal_block.previous.truth) {
             #[cfg(any(feature = "debug_print_semihosting", feature = "debug_print_std"))]
@@ -1012,6 +1017,11 @@ fn trigger_operator(ready_op0: r2u2_bool, value_op0: r2u2_verdict, ready_op1: r2
         ((queue_ctrl.temporal_block.edge.truth) && (start_interval.is_none() || queue_ctrl.temporal_block.edge.time > start_interval.unwrap_or(0))){
         verdict.time = min(value_op0.time.saturating_add(queue_ctrl.temporal_block.lower_bound), queue_ctrl.temporal_block.edge.time.saturating_add(queue_ctrl.temporal_block.upper_bound));
         verdict.truth = false;
+
+        if ready_op1 && value_op1.truth
+            && value_op1.time <= verdict.time.saturating_sub(queue_ctrl.temporal_block.lower_bound) {
+            queue_ctrl.next_time = max(queue_ctrl.next_time, value_op1.time.saturating_add(1));
+        }
 
         if verdict.time > queue_ctrl.temporal_block.previous.time ||
         (verdict.time == 0 && !queue_ctrl.temporal_block.previous.truth) {
