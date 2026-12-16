@@ -236,9 +236,9 @@ fn until_operator(ready_op0: r2u2_bool, value_op0: r2u2_verdict, ready_op1: r2u2
         old(queue_ctrl).temporal_block.lower_bound <= old(queue_ctrl).temporal_block.upper_bound,
         old(queue_ctrl).next_time >= old(queue_ctrl).temporal_block.lower_bound,
         ready_op0 ==> (value_op0.time >= old(queue_ctrl).next_time && (value_op0.time > old(queue_ctrl).temporal_block.previous.time + old(queue_ctrl).temporal_block.lower_bound ||
-        (!old(queue_ctrl).temporal_block.previous.truth && value_op0.time >= old(queue_ctrl).temporal_block.lower_bound))),
+            !old(queue_ctrl).temporal_block.previous.truth)),
         ready_op1 ==> (value_op1.time >= old(queue_ctrl).next_time && (value_op1.time > old(queue_ctrl).temporal_block.previous.time + old(queue_ctrl).temporal_block.lower_bound ||
-        (!old(queue_ctrl).temporal_block.previous.truth && value_op1.time >= old(queue_ctrl).temporal_block.lower_bound))),
+            !old(queue_ctrl).temporal_block.previous.truth)),
     ensures        
         // previous always gets updated when a result is returned
         result.is_some() ==> final(queue_ctrl).temporal_block.previous.time == result.unwrap().time,
@@ -415,9 +415,9 @@ fn release_operator(ready_op0: r2u2_bool, value_op0: r2u2_verdict, ready_op1: r2
         old(queue_ctrl).temporal_block.lower_bound <= old(queue_ctrl).temporal_block.upper_bound,
         old(queue_ctrl).next_time >= old(queue_ctrl).temporal_block.lower_bound,
         ready_op0 ==> (value_op0.time >= old(queue_ctrl).next_time && (value_op0.time > old(queue_ctrl).temporal_block.previous.time + old(queue_ctrl).temporal_block.lower_bound ||
-        (!old(queue_ctrl).temporal_block.previous.truth && value_op0.time >= old(queue_ctrl).temporal_block.lower_bound))),
+            !old(queue_ctrl).temporal_block.previous.truth)),
         ready_op1 ==> (value_op1.time >= old(queue_ctrl).next_time && (value_op1.time > old(queue_ctrl).temporal_block.previous.time + old(queue_ctrl).temporal_block.lower_bound ||
-        (!old(queue_ctrl).temporal_block.previous.truth && value_op1.time >= old(queue_ctrl).temporal_block.lower_bound))),
+            !old(queue_ctrl).temporal_block.previous.truth)),
     ensures        
         // previous always gets updated when a result is returned
         result.is_some() ==> final(queue_ctrl).temporal_block.previous.time == result.unwrap().time,
