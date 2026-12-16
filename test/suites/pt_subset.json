@@ -1,0 +1,16 @@
+{
+    "suite": "pt_subset",
+    "options": {
+        "booleanizer": true,
+        "disable-cse": true,
+        "disable-rewrite": true
+    },
+    "tests": [
+        {
+            "name": "pt_subset",
+            "mltl": "pt_subset.c2po",
+            "trace": "pt_subset.csv",
+            "oracle": "pt_subset.log"
+        }
+    ]
+}
