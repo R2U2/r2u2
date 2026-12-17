@@ -29,14 +29,16 @@ static r2u2_bool check_operand_data(r2u2_monitor_t* monitor, r2u2_mltl_instructi
           } else {
             *result = set_verdict_false(monitor->time_stamp + temp->upper_bound);
           }
-        } else {
+          return true;
+        } else if (monitor->time_stamp >= monitor->queue_arena.control_blocks[instr->memory_reference].next_time) {
           if (value) {
             *result = set_verdict_true(monitor->time_stamp);
           } else {
             *result = set_verdict_false(monitor->time_stamp);
           }
+          return true;
         }
-        return true;
+        return false;
 
       case R2U2_FT_OP_ATOMIC:
         // Only load in atomics on first loop of time step
@@ -355,6 +357,12 @@ r2u2_status_t r2u2_mltl_update(r2u2_monitor_t* monitor) {
         get_verdict_time(op0) >= sub_min_zero((get_verdict_time(temp->previous)), temp->lower_bound) && get_verdict_truth(temp->edge) && \
         ((get_verdict_time(temp->edge)) > sub_min_zero((get_verdict_time(temp->previous)), temp->upper_bound) || (get_verdict_time(temp->previous)) < temp->upper_bound)) {
         result = set_verdict_true(min(get_verdict_time(op0) + temp->lower_bound, (get_verdict_time(temp->edge)) + temp->upper_bound));
+        if (op1_rdy && !get_verdict_truth(op1)) {
+          r2u2_time tau = min(get_verdict_time(op0), get_verdict_time(op1));
+          if (tau <= sub_min_zero(get_verdict_time(result), temp->lower_bound)) {
+            ctrl->next_time = max(ctrl->next_time, tau + 1);
+          }
+        }
           if ((get_verdict_time(result) > (get_verdict_time(temp->previous))) || \
             ((get_verdict_time(result) == 0) && !(get_verdict_truth(temp->previous)))) {
               R2U2_DEBUG_PRINT("\tLeft Op True Since Right Op True\n");
@@ -451,6 +459,12 @@ r2u2_status_t r2u2_mltl_update(r2u2_monitor_t* monitor) {
         ((get_verdict_time(temp->edge)) > sub_min_zero((get_verdict_time(temp->previous)), temp->upper_bound) || (get_verdict_time(temp->previous)) < temp->upper_bound)) {
         R2U2_DEBUG_PRINT("We are here!\n");
         result = set_verdict_false(min(get_verdict_time(op0) + temp->lower_bound, (get_verdict_time(temp->edge)) + temp->upper_bound));
+        if (op1_rdy && get_verdict_truth(op1)) {
+          r2u2_time tau = min(get_verdict_time(op0), get_verdict_time(op1));
+          if (tau <= sub_min_zero(get_verdict_time(result), temp->lower_bound)) {
+            ctrl->next_time = max(ctrl->next_time, tau + 1);
+          }
+        }
         if ((get_verdict_time(result) > (get_verdict_time(temp->previous))) || \
             ((get_verdict_time(result) == 0) && !(get_verdict_truth(temp->previous)))) {
               R2U2_DEBUG_PRINT("\tLeft Op False Since Right Op False\n");

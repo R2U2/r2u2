@@ -23,7 +23,7 @@ jobs:
       working-directory: monitors/rust/r2u2_core
       run: |
         cargo update -p vstd --precise 0.0.0-2026-08-09-0044
-        cargo-verus verify --locked -- --rlimit 100 --smt-option smt.random_seed=7
+        cargo-verus verify -- --rlimit 100 --smt-option smt.random_seed=7
 
   test:
     runs-on: ubuntu-latest
@@ -106,10 +106,10 @@ jobs:
         cd test/
         python3 r2u2test.py --c2po ../compiler/c2po.py --monitor c --r2u2 ../monitors/c/build/r2u2 long_trace
 
-    - name: Test ft-subset (c implementation)
+    - name: Test ft_subset and pt_subset (c implementation)
       run: |
         cd test/
-        python3 r2u2test.py --c2po ../compiler/c2po.py --monitor c --r2u2 ../monitors/c/build/r2u2 ft_subset
+        python3 r2u2test.py --c2po ../compiler/c2po.py --monitor c --r2u2 ../monitors/c/build/r2u2 ft_subset pt_subset
 
     - name: Test ft-pt-test (c implementation)
       run: |
@@ -127,10 +127,10 @@ jobs:
         cd test/
         python3 r2u2test.py --c2po ../compiler/c2po.py --monitor rust --r2u2 ../monitors/rust/r2u2_cli/target/release/r2u2_cli long_trace
 
-    - name: Test ft-subset (rust implementation)
+    - name: Test ft_subset and pt_subset (rust implementation)
       run: |
         cd test/
-        python3 r2u2test.py --c2po ../compiler/c2po.py --monitor rust --r2u2 ../monitors/rust/r2u2_cli/target/release/r2u2_cli ft_subset
+        python3 r2u2test.py --c2po ../compiler/c2po.py --monitor rust --r2u2 ../monitors/rust/r2u2_cli/target/release/r2u2_cli ft_subset pt_subset
 
     - name: Test ft-pt-test (rust implementation)
       run: |
@@ -147,10 +147,10 @@ jobs:
         cd test/
         python3 r2u2test.py --c2po ../monitors/rust/r2u2_cli/target/release/r2u2_cli --monitor rust --r2u2 ../monitors/rust/r2u2_cli/target/release/r2u2_cli long_trace
 
-    - name: Test ft-subset (rust implementation with rust c2po)
+    - name: Test ft_subset and pt_subset (rust implementation with rust c2po)
       run: |
         cd test/
-        python3 r2u2test.py --c2po ../monitors/rust/r2u2_cli/target/release/r2u2_cli --monitor rust --r2u2 ../monitors/rust/r2u2_cli/target/release/r2u2_cli ft_subset
+        python3 r2u2test.py --c2po ../monitors/rust/r2u2_cli/target/release/r2u2_cli --monitor rust --r2u2 ../monitors/rust/r2u2_cli/target/release/r2u2_cli ft_subset pt_subset
 
     - name: Test ft-pt-test (rust implementation with rust c2po)
       run: |

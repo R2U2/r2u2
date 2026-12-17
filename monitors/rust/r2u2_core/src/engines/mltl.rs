@@ -31,10 +31,10 @@ fn check_operand_data(instr: MLTLInstruction, monitor: &mut Monitor, op_num: u8)
             }
         }
         MLTL_OP_TYPE_DIRECT => {
+            let queue_ctrl = &monitor.queue_arena.control_blocks[instr.memory_reference as usize];
             if instr.opcode == MLTL_OP_SINCE || instr.opcode == MLTL_OP_TRIGGER {
-                let queue_ctrl = monitor.queue_arena.control_blocks[instr.memory_reference as usize];
                 return Some(r2u2_verdict{time: monitor.time_stamp.saturating_add(queue_ctrl.temporal_block.upper_bound), truth: value != 0});
-            } else {
+            } else if monitor.time_stamp >= queue_ctrl.next_time {
                 return Some(r2u2_verdict{time: monitor.time_stamp, truth: value != 0});
             }
         }
@@ -235,20 +235,34 @@ fn until_operator(ready_op0: r2u2_bool, value_op0: r2u2_verdict, ready_op1: r2u2
     requires 
         old(queue_ctrl).temporal_block.lower_bound <= old(queue_ctrl).temporal_block.upper_bound,
         old(queue_ctrl).next_time >= old(queue_ctrl).temporal_block.lower_bound,
-        value_op0.time > old(queue_ctrl).temporal_block.previous.time + old(queue_ctrl).temporal_block.lower_bound ||
-        (!old(queue_ctrl).temporal_block.previous.truth && value_op0.time >= old(queue_ctrl).temporal_block.lower_bound),
-        value_op1.time > old(queue_ctrl).temporal_block.previous.time + old(queue_ctrl).temporal_block.lower_bound ||
-        (!old(queue_ctrl).temporal_block.previous.truth && value_op1.time >= old(queue_ctrl).temporal_block.lower_bound),
+        ready_op0 ==> (value_op0.time >= old(queue_ctrl).next_time && (value_op0.time > old(queue_ctrl).temporal_block.previous.time + old(queue_ctrl).temporal_block.lower_bound ||
+            !old(queue_ctrl).temporal_block.previous.truth)),
+        ready_op1 ==> (value_op1.time >= old(queue_ctrl).next_time && (value_op1.time > old(queue_ctrl).temporal_block.previous.time + old(queue_ctrl).temporal_block.lower_bound ||
+            !old(queue_ctrl).temporal_block.previous.truth)),
     ensures        
         // previous always gets updated when a result is returned
         result.is_some() ==> final(queue_ctrl).temporal_block.previous.time == result.unwrap().time,
         result.is_none() ==> final(queue_ctrl).temporal_block.previous.time == old(queue_ctrl).temporal_block.previous.time,
         
-        // results are strictly increasing
+        // results are never decreasing
         result.is_some() ==> (result.unwrap().time > old(queue_ctrl).temporal_block.previous.time || 
         (!old(queue_ctrl).temporal_block.previous.truth)),
         result.is_some() ==> final(queue_ctrl).temporal_block.previous.truth,
+
+        // next_time is never decreasing
+            final(queue_ctrl).next_time >= old(queue_ctrl).next_time,
         
+        // next_time always gets updated when a result is returned
+        result.is_some() ==> (final(queue_ctrl).next_time > result.unwrap().time + final(queue_ctrl).temporal_block.lower_bound ||
+            final(queue_ctrl).next_time == r2u2_time::MAX),
+
+        // next_time always gets updated when there is a new true right operand
+        (ready_op1 && value_op1.truth) ==> final(queue_ctrl).next_time == value_op1.time.saturating_add(1),
+
+        // next_time advances past the earlier timestamp when both operands are ready
+        (ready_op0 && ready_op1) ==> (final(queue_ctrl).next_time > vstd::math::min(value_op0.time as int, value_op1.time as int) ||
+            final(queue_ctrl).next_time == r2u2_time::MAX),
+
         // if op1 is true, then the result is true
         (ready_op1 && value_op1.truth && result.is_some()) ==> result.unwrap().truth,
         
@@ -400,20 +414,34 @@ fn release_operator(ready_op0: r2u2_bool, value_op0: r2u2_verdict, ready_op1: r2
     requires 
         old(queue_ctrl).temporal_block.lower_bound <= old(queue_ctrl).temporal_block.upper_bound,
         old(queue_ctrl).next_time >= old(queue_ctrl).temporal_block.lower_bound,
-        value_op0.time > old(queue_ctrl).temporal_block.previous.time + old(queue_ctrl).temporal_block.lower_bound ||
-        (!old(queue_ctrl).temporal_block.previous.truth && value_op0.time >= old(queue_ctrl).temporal_block.lower_bound),
-        value_op1.time > old(queue_ctrl).temporal_block.previous.time + old(queue_ctrl).temporal_block.lower_bound ||
-        (!old(queue_ctrl).temporal_block.previous.truth && value_op1.time >= old(queue_ctrl).temporal_block.lower_bound),
+        ready_op0 ==> (value_op0.time >= old(queue_ctrl).next_time && (value_op0.time > old(queue_ctrl).temporal_block.previous.time + old(queue_ctrl).temporal_block.lower_bound ||
+            !old(queue_ctrl).temporal_block.previous.truth)),
+        ready_op1 ==> (value_op1.time >= old(queue_ctrl).next_time && (value_op1.time > old(queue_ctrl).temporal_block.previous.time + old(queue_ctrl).temporal_block.lower_bound ||
+            !old(queue_ctrl).temporal_block.previous.truth)),
     ensures        
         // previous always gets updated when a result is returned
         result.is_some() ==> final(queue_ctrl).temporal_block.previous.time == result.unwrap().time,
         result.is_none() ==> final(queue_ctrl).temporal_block.previous.time == old(queue_ctrl).temporal_block.previous.time,
         
-        // results are strictly increasing
+        // results are never decreasing
         result.is_some() ==> (result.unwrap().time > old(queue_ctrl).temporal_block.previous.time || 
         (!old(queue_ctrl).temporal_block.previous.truth)),
         result.is_some() ==> final(queue_ctrl).temporal_block.previous.truth,
         
+        // next_time is never decreasing
+            final(queue_ctrl).next_time >= old(queue_ctrl).next_time,
+
+        // next_time always gets updated when a result is returned
+        result.is_some() ==> (final(queue_ctrl).next_time > result.unwrap().time + final(queue_ctrl).temporal_block.lower_bound ||
+            final(queue_ctrl).next_time == r2u2_time::MAX),
+
+        // next_time always gets updated when there is a new false right operand
+        (ready_op1 && !value_op1.truth) ==> final(queue_ctrl).next_time == value_op1.time.saturating_add(1),
+
+        // next_time advances past the earlier timestamp when both operands are ready
+        (ready_op0 && ready_op1) ==> (final(queue_ctrl).next_time > vstd::math::min(value_op0.time as int, value_op1.time as int) ||
+            final(queue_ctrl).next_time == r2u2_time::MAX),
+
         // if op1 is false, then the result is false
         (ready_op1 && !value_op1.truth && result.is_some()) ==> !result.unwrap().truth,
         
@@ -572,10 +600,32 @@ fn since_operator(ready_op0: r2u2_bool, value_op0: r2u2_verdict, ready_op1: r2u2
         result.is_some() ==> final(queue_ctrl).temporal_block.previous.time == result.unwrap().time,
         result.is_none() ==> final(queue_ctrl).temporal_block.previous.time == old(queue_ctrl).temporal_block.previous.time,
 
-        // results are strictly increasing
+        // results are never decreasing
         result.is_some() ==> (result.unwrap().time > old(queue_ctrl).temporal_block.previous.time || 
         (!old(queue_ctrl).temporal_block.previous.truth)),
         result.is_some() ==> final(queue_ctrl).temporal_block.previous.truth,
+
+        // next_time is never decreasing
+        final(queue_ctrl).next_time >= old(queue_ctrl).next_time,
+
+        // next_time always gets updated when a result is returned
+        result.is_some() ==> (final(queue_ctrl).next_time > result.unwrap().time - final(queue_ctrl).temporal_block.upper_bound ||
+            final(queue_ctrl).next_time == r2u2_time::MAX),
+
+        // next_time always gets updated when an edge is updated
+        final(queue_ctrl).temporal_block.edge != old(queue_ctrl).temporal_block.edge ==>
+            final(queue_ctrl).next_time >= value_op1.time.saturating_add(1),
+
+        // next_time always gets updated when the left operand is consumed
+        (ready_op0 && ready_op1 && value_op0.time <= value_op1.time &&
+            value_op0.time <= final(queue_ctrl).temporal_block.previous.time - final(queue_ctrl).temporal_block.lower_bound &&
+            (result.is_some() || value_op0.time == final(queue_ctrl).temporal_block.previous.time - final(queue_ctrl).temporal_block.lower_bound))
+            ==> final(queue_ctrl).next_time >= value_op0.time.saturating_add(1),
+
+        // next_time always gets updated when the right operand is consumed
+        (ready_op1 && value_op1.time <= final(queue_ctrl).temporal_block.previous.time - final(queue_ctrl).temporal_block.lower_bound &&
+            (result.is_some() || value_op1.truth || !final(queue_ctrl).temporal_block.edge.truth))
+            ==> final(queue_ctrl).next_time >= value_op1.time.saturating_add(1),
 
         // if op1 is true, then the result is true
         (ready_op1 && value_op1.truth && (final(queue_ctrl).temporal_block.previous.time-final(queue_ctrl).temporal_block.lower_bound >= 0) && result.is_some()) ==> result.unwrap().truth,
@@ -666,9 +716,9 @@ fn since_operator(ready_op0: r2u2_bool, value_op0: r2u2_verdict, ready_op1: r2u2
             value_op0.time + final(queue_ctrl).temporal_block.lower_bound <= r2u2_time::MAX)
             ==> result.unwrap().truth && 
                 ((value_op0.time + final(queue_ctrl).temporal_block.lower_bound >= final(queue_ctrl).temporal_block.edge.time + final(queue_ctrl).temporal_block.upper_bound && result.unwrap().time == final(queue_ctrl).temporal_block.edge.time + final(queue_ctrl).temporal_block.upper_bound &&
-                        (final(queue_ctrl).next_time == final(queue_ctrl).temporal_block.edge.time + 1 || final(queue_ctrl).next_time == r2u2_time::MAX || final(queue_ctrl).next_time == value_op1.time + 1 || final(queue_ctrl).next_time == old(queue_ctrl).next_time)) ||
+                        (final(queue_ctrl).next_time == final(queue_ctrl).temporal_block.edge.time + 1 || final(queue_ctrl).next_time == r2u2_time::MAX || final(queue_ctrl).next_time == value_op0.time + 1 || final(queue_ctrl).next_time == value_op1.time + 1 || final(queue_ctrl).next_time == old(queue_ctrl).next_time)) ||
                 (value_op0.time + final(queue_ctrl).temporal_block.lower_bound < final(queue_ctrl).temporal_block.edge.time + final(queue_ctrl).temporal_block.upper_bound && result.unwrap().time == value_op0.time + final(queue_ctrl).temporal_block.lower_bound &&
-                        (final(queue_ctrl).next_time == value_op0.time + final(queue_ctrl).temporal_block.lower_bound - final(queue_ctrl).temporal_block.upper_bound + 1 || final(queue_ctrl).next_time == 1 || final(queue_ctrl).next_time == value_op1.time + 1 || final(queue_ctrl).next_time == old(queue_ctrl).next_time)) ||
+                        (final(queue_ctrl).next_time == value_op0.time + final(queue_ctrl).temporal_block.lower_bound - final(queue_ctrl).temporal_block.upper_bound + 1 || final(queue_ctrl).next_time == 1 || final(queue_ctrl).next_time == value_op0.time + 1 || final(queue_ctrl).next_time == value_op1.time + 1 || final(queue_ctrl).next_time == old(queue_ctrl).next_time)) ||
                 result.unwrap().time == r2u2_time::MAX),
 
         ((!ready_op1 || (ready_op1 && !value_op1.truth) || (ready_op1 && value_op1.time < old(queue_ctrl).temporal_block.previous.time-final(queue_ctrl).temporal_block.lower_bound)) &&
@@ -780,6 +830,13 @@ fn since_operator(ready_op0: r2u2_bool, value_op0: r2u2_verdict, ready_op1: r2u2
         verdict.time = min(value_op0.time.saturating_add(queue_ctrl.temporal_block.lower_bound), queue_ctrl.temporal_block.edge.time.saturating_add(queue_ctrl.temporal_block.upper_bound));
         verdict.truth = true;
 
+        if ready_op1 && !value_op1.truth {
+            let tau = min(value_op0.time, value_op1.time);
+            if tau <= verdict.time.saturating_sub(queue_ctrl.temporal_block.lower_bound) {
+                queue_ctrl.next_time = max(queue_ctrl.next_time, tau.saturating_add(1));
+            }
+        }
+
         if verdict.time > queue_ctrl.temporal_block.previous.time ||
         (verdict.time == 0 && !queue_ctrl.temporal_block.previous.truth) {
             #[cfg(any(feature = "debug_print_semihosting", feature = "debug_print_std"))]
@@ -805,11 +862,33 @@ fn trigger_operator(ready_op0: r2u2_bool, value_op0: r2u2_verdict, ready_op1: r2
         result.is_some() ==> final(queue_ctrl).temporal_block.previous.time == result.unwrap().time,
         result.is_none() ==> final(queue_ctrl).temporal_block.previous.time == old(queue_ctrl).temporal_block.previous.time,
 
-        // results are strictly increasing
+        // results are never decreasing
         result.is_some() ==> (result.unwrap().time > old(queue_ctrl).temporal_block.previous.time || 
         (!old(queue_ctrl).temporal_block.previous.truth)),
         result.is_some() ==> final(queue_ctrl).temporal_block.previous.truth,
 
+        // next_time is never decreasing
+        final(queue_ctrl).next_time >= old(queue_ctrl).next_time,
+
+        // next_time always gets updated when a result is returned
+        result.is_some() ==> (final(queue_ctrl).next_time > result.unwrap().time - final(queue_ctrl).temporal_block.upper_bound ||
+            final(queue_ctrl).next_time == r2u2_time::MAX),
+
+        // next_time always gets updated when an edge is updated         
+        final(queue_ctrl).temporal_block.edge != old(queue_ctrl).temporal_block.edge ==>
+            final(queue_ctrl).next_time >= value_op1.time.saturating_add(1),
+
+        // next_time always gets updated when the left operand is consumed
+        (ready_op0 && ready_op1 && value_op0.time <= value_op1.time &&
+            value_op0.time <= final(queue_ctrl).temporal_block.previous.time - final(queue_ctrl).temporal_block.lower_bound &&
+            (result.is_some() || value_op0.time == final(queue_ctrl).temporal_block.previous.time - final(queue_ctrl).temporal_block.lower_bound))
+            ==> final(queue_ctrl).next_time >= value_op0.time.saturating_add(1),
+
+        // next_time always gets updated when the right operand is consumed
+        (ready_op1 && value_op1.time <= final(queue_ctrl).temporal_block.previous.time - final(queue_ctrl).temporal_block.lower_bound &&
+            (result.is_some() || !value_op1.truth || !final(queue_ctrl).temporal_block.edge.truth))
+            ==> final(queue_ctrl).next_time >= value_op1.time.saturating_add(1),
+        
         // if op1 is false, then the result is false
         (ready_op1 && !value_op1.truth && (final(queue_ctrl).temporal_block.previous.time-final(queue_ctrl).temporal_block.lower_bound >= 0) && result.is_some()) ==> !result.unwrap().truth,
 
@@ -899,9 +978,9 @@ fn trigger_operator(ready_op0: r2u2_bool, value_op0: r2u2_verdict, ready_op1: r2
             value_op0.time + final(queue_ctrl).temporal_block.lower_bound <= r2u2_time::MAX)
             ==> !result.unwrap().truth && 
                 ((value_op0.time + final(queue_ctrl).temporal_block.lower_bound >= final(queue_ctrl).temporal_block.edge.time + final(queue_ctrl).temporal_block.upper_bound && result.unwrap().time == final(queue_ctrl).temporal_block.edge.time + final(queue_ctrl).temporal_block.upper_bound &&
-                        (final(queue_ctrl).next_time == final(queue_ctrl).temporal_block.edge.time + 1 || final(queue_ctrl).next_time == r2u2_time::MAX || final(queue_ctrl).next_time == value_op1.time + 1 || final(queue_ctrl).next_time == old(queue_ctrl).next_time)) ||
+                        (final(queue_ctrl).next_time == final(queue_ctrl).temporal_block.edge.time + 1 || final(queue_ctrl).next_time == r2u2_time::MAX || final(queue_ctrl).next_time == value_op0.time + 1 || final(queue_ctrl).next_time == value_op1.time + 1 || final(queue_ctrl).next_time == old(queue_ctrl).next_time)) ||
                 (value_op0.time + final(queue_ctrl).temporal_block.lower_bound < final(queue_ctrl).temporal_block.edge.time + final(queue_ctrl).temporal_block.upper_bound && result.unwrap().time == value_op0.time + final(queue_ctrl).temporal_block.lower_bound &&
-                        (final(queue_ctrl).next_time == value_op0.time + final(queue_ctrl).temporal_block.lower_bound - final(queue_ctrl).temporal_block.upper_bound + 1 || final(queue_ctrl).next_time == 1 || final(queue_ctrl).next_time == value_op1.time + 1 || final(queue_ctrl).next_time == old(queue_ctrl).next_time)) ||
+                        (final(queue_ctrl).next_time == value_op0.time + final(queue_ctrl).temporal_block.lower_bound - final(queue_ctrl).temporal_block.upper_bound + 1 || final(queue_ctrl).next_time == 1 || final(queue_ctrl).next_time == value_op0.time + 1 || final(queue_ctrl).next_time == value_op1.time + 1 || final(queue_ctrl).next_time == old(queue_ctrl).next_time)) ||
                 result.unwrap().time == r2u2_time::MAX),
 
         ((!ready_op1 || (ready_op1 && value_op1.truth) || (ready_op1 && value_op1.time < old(queue_ctrl).temporal_block.previous.time-final(queue_ctrl).temporal_block.lower_bound)) &&
@@ -1012,6 +1091,13 @@ fn trigger_operator(ready_op0: r2u2_bool, value_op0: r2u2_verdict, ready_op1: r2
         ((queue_ctrl.temporal_block.edge.truth) && (start_interval.is_none() || queue_ctrl.temporal_block.edge.time > start_interval.unwrap_or(0))){
         verdict.time = min(value_op0.time.saturating_add(queue_ctrl.temporal_block.lower_bound), queue_ctrl.temporal_block.edge.time.saturating_add(queue_ctrl.temporal_block.upper_bound));
         verdict.truth = false;
+
+        if ready_op1 && value_op1.truth {
+            let tau = min(value_op0.time, value_op1.time);
+            if tau <= verdict.time.saturating_sub(queue_ctrl.temporal_block.lower_bound) {
+                queue_ctrl.next_time = max(queue_ctrl.next_time, tau.saturating_add(1));
+            }
+        }
 
         if verdict.time > queue_ctrl.temporal_block.previous.time ||
         (verdict.time == 0 && !queue_ctrl.temporal_block.previous.truth) {
