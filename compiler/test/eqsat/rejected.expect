@@ -1,0 +1,4 @@
+optimize_eqsat: warning: equality saturation produced non-equivalent formula, defaulting to non-optimized formula
+optimize_eqsat: warning: original: (-> a1 (-> a0 (U[0,10] a3 (F[0,10] a4))))
+optimize_eqsat: warning: optimized: (-> (&& a1 a0) (U[0,10] a3 (F[0,10] a4)))
+59 not-equiv 59

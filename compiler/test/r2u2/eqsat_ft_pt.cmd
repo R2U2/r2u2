@@ -1,0 +1,13 @@
+enable_booleanizer
+parse_c2po eqsat_ft_pt.c2po
+type_check
+desugar
+compute_atomics
+optimize_eqsat
+remove_extended_operators
+optimize_cse
+multi_operators_to_binary
+remove_extended_operators
+generate_map
+assemble eqsat_ft_pt.bin
+run_r2u2 eqsat_ft_pt.bin eqsat_ft_pt.csv --print

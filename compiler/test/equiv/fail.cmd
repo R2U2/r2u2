@@ -1,3 +1,3 @@
 parse_equiv fail.equiv
 type_check
-check_equiv uflia 
+check_equiv quantified 

@@ -40,10 +40,13 @@ From: python:3.11
 
 %files from build
     /home/deps/z3/bin/z3 /home/deps/z3
-    /home/deps/yices2/bin/yices-smt2 /home/deps/yices
+    /home/deps/yices2/bin/yices-smt2 /home/deps/yices-smt2
     /home/deps/cvc5/bin/cvc5 /home/deps/cvc5
     /home/deps/bitwuzla/build/src/main/bitwuzla /home/deps/bitwuzla
     /home/compiler/* /home/compiler/
+
+%files
+    benchmark.sh /home/benchmark.sh
 
 %post
     apt-get -y update
@@ -51,14 +54,20 @@ From: python:3.11
 
 %environment
     export PATH=$PATH:/home/deps
+    export C2PO_PATH=/home/compiler/c2po.py
 
 %test
     z3 --version
     cvc5 --version
-    yices --version
+    yices-smt2 --version
     bitwuzla --version
-    python3 /home/compiler/c2po.py -c --check-sat --extops /home/compiler/test/sat/sat_1.mltl --debug
+    # Run every configuration of generate_slurm.py, failing if a solver gives no answer
+    echo /home/compiler/test/sat/sat_1.mltl > /tmp/c2po-sat-test.txt
+    for config in "quantified z3" "bitvector z3" "quantified cvc5" "bitvector cvc5" "bitvector bitwuzla" "bitvector yices-smt2"; do
+        echo "$config"
+        /home/benchmark.sh /tmp/c2po-sat-test.txt 1 $config 60 | grep ",ok,.*,sat," || exit 1
+    done
+    rm /tmp/c2po-sat-test.txt
 
 %runscript
-    echo "filename,encoding_time,solver_result,solver_time,num_calls"
-    cat $1 | parallel -j$2 python3 /home/compiler/c2po.py -c --extops --quiet --stats "%F,%se,%sr,%st,%sn" --check-sat --smt-encoding $3 --smt-solver $4 
+    exec /home/benchmark.sh "$@"

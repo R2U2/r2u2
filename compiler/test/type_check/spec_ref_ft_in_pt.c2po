@@ -1,0 +1,6 @@
+INPUT
+    a, b: bool;
+FTSPEC
+    s1: G[0,1] a;
+PTSPEC
+    s2: s1 && b;

@@ -30,7 +30,7 @@ Each subset is a list of tests.
     },
     {
       "spec": "path/to/input.c2po",
-      "options": ["--check-sat", "--smt-encoding", "uflia"],
+      "options": ["--check-sat", "--smt-encoding", "quantified"],
       "output": "path/to/output.expect"
     }
   ]

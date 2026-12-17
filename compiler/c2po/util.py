@@ -15,10 +15,13 @@ def check_executable(executable: str) -> bool:
     if not pathlib.Path(executable).is_file():
         return False
     try:
-        proc1 = subprocess.run([executable, "--version"], capture_output=True)
-        proc2 = subprocess.run([executable, "-version"], capture_output=True)
-        proc3 = subprocess.run([executable, "-v"], capture_output=True)
-        return proc1.returncode == 0 or proc2.returncode == 0 or proc3.returncode == 0
+        # Stop at the first flag that works, with no stdin: e.g., `cvc5 -v` waits for input
+        return any(
+            subprocess.run(
+                [executable, flag], capture_output=True, stdin=subprocess.DEVNULL
+            ).returncode == 0
+            for flag in ("--version", "-version", "-v")
+        )
     except FileNotFoundError:
         return False
 

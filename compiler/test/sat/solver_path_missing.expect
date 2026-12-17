@@ -1,0 +1,2 @@
+check_sat: error: SMT solver './no_such_solver' not found or not executable
+check_sat: error: unexpected result from SMT solver for specification '(G[0,10] (a0 && (F[0,3] a1)))': SatResult.FAILURE

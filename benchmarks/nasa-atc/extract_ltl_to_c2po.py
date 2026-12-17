@@ -237,9 +237,8 @@ def convert_operators_to_c2po(formula: str) -> str:
     # Need to match & that's not followed by &
     formula = re.sub(r'&(?!&)', '&&', formula)
     
-    # Replace | with || (but not || which is already correct, and not | in !=)
-    # Need to be careful - | can appear in !=
-    formula = re.sub(r'(?<!!)\b\|\b(?!\|)', '||', formula)
+    # Replace | with || (but not || which is already correct)
+    formula = re.sub(r'(?<!\|)\|(?!\|)', '||', formula)
     
     # Replace = with == (but not == which is already correct, and not = in !=, <=, >=, :=, ->)
     # Pattern: = that's not part of ==, !=, <=, >=, :=, ->

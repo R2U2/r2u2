@@ -1,0 +1,7 @@
+parse_c2po define_ft_pt_temporal.c2po
+type_check
+desugar
+remove_extended_operators
+generate_map
+assemble define_ft_pt_temporal.bin
+run_r2u2 define_ft_pt_temporal.bin define_ft_pt_temporal.csv --print

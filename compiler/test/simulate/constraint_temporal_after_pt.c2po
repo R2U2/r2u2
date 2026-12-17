@@ -1,0 +1,8 @@
+INPUT
+    x: int;
+
+FTSPEC
+    x == 7;
+
+PTSPEC
+    H[0,1] (x == 7);

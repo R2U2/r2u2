@@ -1,0 +1,8 @@
+INPUT
+    a: bool;
+FTSPEC
+    a;
+DEFINE
+    n := H[0,1] a;
+PTSPEC
+    n;

@@ -1,47 +1,48 @@
-# The results have the following encodings:
-#   - UFLIA (control)
-#   - QF_UFLIA
-#   - QF_BV (linear)
-#   - QF_BV (linear, incremental)
-#   - QF_BV (logarithmic)
-#   - QF_BV (logarithmic, incremental)
+#!/bin/bash
+#
+# Generates cactus plots from results/SOLVER.ENCODING.BENCHMARK.csv (see README.md):
+#   - BENCHMARK.png compares the encodings on a benchmark
+#   - ENCODING.png compares the benchmarks for an encoding
+#
+# Each line is the virtual best of all solvers, which is written to results/vb.ENCODING.BENCHMARK.csv.
+# Each plot has cumulative time on the x axis and number of formulas solved on the y axis.
 
-# Eacu encoding was run over the following benchmarks, with each having 10,000 formulas a piece:
-#   - random-10
-#   - random-100
-#   - random-1000
-#   - random-10000
+set -euo pipefail
+shopt -s nullglob
 
-# Each plot has cumulative time on the x axis, number of formulas solved on the y axis
+cd "$(dirname "${BASH_SOURCE[0]}")"
 
-# First generate virtual best for each encoding/benchmark pair
-python3 vb.py plot/uflia.random-10.txt results/vb.uflia.random-10.csv
-python3 vb.py plot/uflia.random-100.txt results/vb.uflia.random-100.csv
-python3 vb.py plot/uflia.random-1000.txt results/vb.uflia.random-1000.csv
-python3 vb.py plot/uflia.random-10000.txt results/vb.uflia.random-10000.csv
+LISTS="$(mktemp -d)"
+trap 'rm -rf "$LISTS"' EXIT
 
-python3 vb.py plot/qf_uflia.random-10.txt results/vb.qf_uflia.random-10.csv
-python3 vb.py plot/qf_uflia.random-100.txt results/vb.qf_uflia.random-100.csv
-python3 vb.py plot/qf_uflia.random-1000.txt results/vb.qf_uflia.random-1000.csv
-python3 vb.py plot/qf_uflia.random-10000.txt results/vb.qf_uflia.random-10000.csv
+# List the result files for each encoding/benchmark pair
+for file in results/*.csv; do
+    IFS=. read -r solver encoding benchmark <<< "$(basename "$file" .csv)"
+    [ "$solver" = "vb" ] && continue
+    if [ -z "$benchmark" ]; then
+        echo "Skipping $file: not named SOLVER.ENCODING.BENCHMARK.csv" >&2
+        continue
+    fi
+    echo "$file" >> "$LISTS/$encoding.$benchmark.vb"
+done
 
-python3 vb.py plot/qf_bv.random-10.txt results/vb.qf_bv.random-10.csv
-python3 vb.py plot/qf_bv.random-100.txt results/vb.qf_bv.random-100.csv
-python3 vb.py plot/qf_bv.random-1000.txt results/vb.qf_bv.random-1000.csv
-python3 vb.py plot/qf_bv.random-10000.txt results/vb.qf_bv.random-10000.csv
-python3 vb.py plot/qf_bv_incr.random-1000.txt results/vb.qf_bv_incr.random-1000.csv
-python3 vb.py plot/qf_bv_incr.random-10000.txt results/vb.qf_bv_incr.random-10000.csv
+pairs=("$LISTS"/*.vb)
+if [ "${#pairs[@]}" -eq 0 ]; then
+    echo "Error: no results in $PWD/results" >&2
+    exit 1
+fi
 
-python3 vb.py plot/qf_bv_log.random-10.txt results/vb.qf_bv_log.random-10.csv
-python3 vb.py plot/qf_bv_log.random-100.txt results/vb.qf_bv_log.random-100.csv
-python3 vb.py plot/qf_bv_log.random-1000.txt results/vb.qf_bv_log.random-1000.csv
-python3 vb.py plot/qf_bv_log.random-10000.txt results/vb.qf_bv_log.random-10000.csv
-python3 vb.py plot/qf_bv_log_incr.random-1000.txt results/vb.qf_bv_log_incr.random-1000.csv
-python3 vb.py plot/qf_bv_log_incr.random-10000.txt results/vb.qf_bv_log_incr.random-10000.csv
+# First generate the virtual best for each encoding/benchmark pair
+for list in "${pairs[@]}"; do
+    pair="$(basename "$list" .vb)"
+    python3 vb.py "$list" "results/vb.$pair.csv"
+    echo "results/vb.$pair.csv" >> "$LISTS/${pair#*.}.plot"
+    echo "results/vb.$pair.csv" >> "$LISTS/${pair%%.*}.plot"
+done
 
-# Then plot the stuff
-python3 cactus.py plot/random-10.txt random-10.png
-python3 cactus.py plot/random-100.txt random-100.png
-python3 cactus.py plot/random-1000.txt random-1000.png
-python3 cactus.py plot/random-10000.txt random-10000.png
-python3 cactus.py plot/qf_bv.txt qf_bv.png
+# Then plot
+for list in "$LISTS"/*.plot; do
+    output="$(basename "$list" .plot).png"
+    python3 cactus.py "$list" "$output"
+    echo "Wrote $output"
+done

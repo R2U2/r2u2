@@ -1,0 +1,2 @@
+parse_c2po define_prop_ft_pt.c2po
+type_check

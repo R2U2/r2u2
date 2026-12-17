@@ -1,0 +1,1 @@
+type_check: error: define_mixed_ft_pt.c2po:5: mixed-time formulas unsupported, definition 'm' contains both FT and PT operators

@@ -1,0 +1,3 @@
+parse_equiv assumption_time_zero.equiv
+type_check
+check_equiv quantified

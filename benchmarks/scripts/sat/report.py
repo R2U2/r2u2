@@ -1,78 +1,93 @@
-import pathlib
+"""Checks the results in results/ (or the given directory) for errors, failures, missing formulas and
+disagreements.
+
+Result files must be named [SOLVER].[ENCODING].[BENCHMARK].csv, in the format that `benchmark.sh` prints:
+    filename,status,encoding_time,solver_result,solver_time,num_calls
+
+Virtual best files (`vb.*.csv`, from `vb.py`) are skipped. Results are only compared between files of
+the same benchmark, and formulas are identified by their full path.
+"""
+import argparse
+import collections
 import csv
-import itertools
-import pprint
+import pathlib
 
 CURDIR = pathlib.Path(__file__).parent
 
-# this dict will be of the form:
-# results["benchmarkname"]["testname"] = ("c2po_status", "result", "time")
-results: dict[str, dict[str, tuple[str, str, str]]] = {}
+parser = argparse.ArgumentParser(description="check benchmark results for errors and disagreements")
+parser.add_argument(
+    "results", nargs="?", type=pathlib.Path, default=CURDIR / "results",
+    help="directory of result files (default: results/ next to this script)",
+)
+args = parser.parse_args()
 
-# CSV files are of the form:
-# "filename", "status", "result", "time", "calls"
-for file in (CURDIR / "results").glob("*.csv"):
-    benchmark_name = file.stem
-    results[benchmark_name] = {}
+# results[benchmark][config][formula] = (status, solver_result), where config is SOLVER.ENCODING
+results: dict[str, dict[str, dict[str, tuple[str, str]]]] = collections.defaultdict(dict)
+
+for file in sorted(args.results.glob("*.csv")):
+    parts = file.stem.split(".", 2)
+    if parts[0] == "vb":
+        continue
+    if len(parts) != 3:
+        print(f"Skipping {file.name}: not named [SOLVER].[ENCODING].[BENCHMARK].csv")
+        continue
+    solver, encoding, benchmark = parts
+    config = f"{solver}.{encoding}"
+    rows: dict[str, tuple[str, str]] = {}
     with open(file, newline="") as csvfile:
-        reader = csv.reader(csvfile)
-        for row in reader:
-            testpath = pathlib.Path(row[0])
-            testname = testpath.stem
-            results[benchmark_name][testname] = (row[1], row[3], row[4])
+        for row in csv.reader(csvfile):
+            if not row:
+                continue
+            if row[0] in rows:
+                print(f"Warning: {row[0]} appears more than once in {file.name}")
+            rows[row[0]] = (row[1], row[3])
+    results[benchmark][config] = rows
 
-benchmarks = sorted(list(results.keys()))
+if not results:
+    parser.error(f"no result files in {args.results}")
 
-# report number of c2po errors in each benchmark
-print("C2PO Errors:")
-for benchmark in benchmarks:
-    tests = results[benchmark].keys()
-    failures = sum([1 for test in tests if test in results[benchmark] and results[benchmark][test][0] == "err"])
-    print(f"{benchmark:31}: {failures}")
-print()
+found_problem = False
 
-# report number of failures in each benchmark
-print("Failures:")
-for benchmark in benchmarks:
-    tests = results[benchmark].keys()
-    failures = sum([1 for test in tests if test in results[benchmark] and results[benchmark][test][1] == "fail"])
-    print(f"{benchmark:31}: {failures}")
-print()
+for benchmark in sorted(results):
+    configs = results[benchmark]
+    formulas = set().union(*(rows.keys() for rows in configs.values()))
+    print(f"== {benchmark} ({len(formulas)} formulas)")
 
-benchmark_sizes = [len(results[benchmark]) for benchmark in benchmarks]
-CORRECT_SIZE = 1_000
-if any(size != benchmark_sizes[0] for size in benchmark_sizes):
-    print("\nDifferent number of tests in each benchmark")
-    print("\n".join([f"{benchmark:31}: {len(results[benchmark])}" for benchmark in benchmarks]))
-    for i in range(len(benchmarks)):
-        benchmark = benchmarks[i]
-        if len(results[benchmark]) != CORRECT_SIZE:
-            print(f"Removing {benchmark}")
-            del results[benchmark]
+    # Count each solver result per configuration
+    outcomes = ["sat", "unsat", "unknown", "timeout", "memout", "fail", "err"]
+    width = max(len(c) for c in configs)
+    print(f"  {'':{width}}  " + " ".join(f"{o:>7}" for o in outcomes) + "  missing")
+    for config in sorted(configs):
+        rows = configs[config]
+        counts = collections.Counter("err" if status == "err" else result for status, result in rows.values())
+        missing = len(formulas) - len(rows)
+        print(
+            f"  {config:{width}}  " + " ".join(f"{counts[o]:>7}" for o in outcomes) + f"  {missing:>7}"
+        )
+        if counts["err"] or counts["fail"] or missing:
+            found_problem = True
 
-# update benchmarks after removing any
-benchmarks = sorted(list(results.keys()))
+    # A formula's answers disagree if one configuration says sat and another unsat
+    disagreements = []
+    for formula in sorted(formulas):
+        answers = {
+            config: rows[formula][1]
+            for config, rows in configs.items()
+            if formula in rows and rows[formula][1] in ("sat", "unsat")
+        }
+        if len(set(answers.values())) > 1:
+            disagreements.append((formula, answers))
 
-# this will store "filename" -> list of results for all files if there are any disagreements
-disagreements = {}
+    if disagreements:
+        found_problem = True
+        print(f"  Disagreements ({len(disagreements)}):")
+        for formula, answers in disagreements:
+            print(f"    {formula}")
+            for config, answer in sorted(answers.items()):
+                print(f"      {config}: {answer}")
+    else:
+        print("  No disagreements")
+    print()
 
-# now we can iterate over the results see if there are any diagreements
-for b1,b2 in itertools.combinations(results.values(), 2):
-    tests = set(b1.keys()) | set(b2.keys())
-    for test in tests:
-        if test not in b1 or test not in b2:
-            continue
-        if (
-            (
-                (b1[test][1] == "sat" and b2[test][1] == "unsat") or
-                (b1[test][1] == "unsat" and b2[test][1] == "sat")
-            ) and test not in disagreements
-        ):
-            disagreements[test] = [(b, results[b][test]) for b in benchmarks if test in results[b]]
-
-if len(disagreements) == 0:
-    print("No disagreements")
-else:
-    print("Disagreements:")
-    pprint.pprint(disagreements)
-
+if not found_problem:
+    print("No errors, failures, missing formulas or disagreements")

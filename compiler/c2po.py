@@ -205,6 +205,12 @@ parser.add_argument(
     help="enable temporal rewrite rule for equality saturation"
 )
 parser.add_argument(
+    "--eqsat-multi-formula",
+    action=argparse.BooleanOptionalAction,
+    default=True,
+    help="optimize all formulas together for their total size in equality saturation, instead of each individually"
+)
+parser.add_argument(
     "--eqsat-max-time", 
     type=int, 
     default=5, 
@@ -236,8 +242,8 @@ parser.add_argument(
 parser.add_argument(
     "--smt-encoding", 
     type=str,
-    default=c2po.sat.SMTTheory.UFLIA.value, 
-    choices=[v.value for v in c2po.sat.SMTTheory],
+    default=c2po.sat.SMTEncoding.QUANTIFIED.value, 
+    choices=[v.value for v in c2po.sat.SMTEncoding],
     help="specify the SMT encoding to use for satisfiability checking (default: %(default)s)"
 )
 parser.add_argument(
@@ -255,7 +261,7 @@ parser.add_argument(
 parser.add_argument(
     "--smt-solver", 
     type=str,
-    help="path to SMTLIB2-compliant executable, if not set will search for one in PATH"
+    help="path to SMTLIB2-compliant executable (or its name if it is in PATH), if not set will search for one in PATH"
 )
 
 args = parser.parse_args()
@@ -307,12 +313,13 @@ elif args.spec or args.formula:
             enable_eqsat_commutative=args.eqsat_commutative,
             enable_eqsat_multi_arity=args.eqsat_multi_arity,
             enable_eqsat_temporal=args.eqsat_temporal,
+            enable_eqsat_multi_formula=args.eqsat_multi_formula,
             eqsat_max_time=args.eqsat_max_time,
             eqsat_max_memory=args.eqsat_max_memory,
             num_gurobi_threads=args.num_gurobi_threads,
             egglog_path=args.egglog_path,
             check_sat=args.check_sat,
-            smt_theory=args.smt_encoding,
+            smt_encoding=args.smt_encoding,
             smt_max_time=args.smt_max_time,
             smt_max_memory=args.smt_max_memory,
             smt_solver_path=args.smt_solver,

@@ -1,9 +1,9 @@
 #type: ignore
 from __future__ import annotations
-from typing import Optional, Any
+from typing import Optional
 
 from c2po import sly
-from c2po import types, cpt, log, type_check
+from c2po import types, cpt, log
 
 class EgglogOutputLexer(sly.Lexer):
     tokens = { 
@@ -158,16 +158,51 @@ class EgglogOutputParser(sly.Parser):
         return [p[0]]
 
 
-def parse(egglog_output: str, context: cpt.Context, options: dict[str, Any]) -> Optional[cpt.Expression]:
-    """Parse egglog output string and returns corresponding expression on success, else returns None.
-    
-    `options` is a dictionary of options that must contain the following key (same as those needed for type checking):
-    - `spec_filename`: The path to the specification file
+def split_output(egglog_output: str) -> list[str]:
+    """Returns each top-level S-expression in `egglog_output`, one for each `extract` command."""
+    exprs: list[str] = []
+    depth = start = 0
+    for i, char in enumerate(egglog_output):
+        if char == "(":
+            if depth == 0:
+                start = i
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth == 0:
+                exprs.append(egglog_output[start : i + 1])
+    return exprs
+
+
+def parse(
+    egglog_output: str,
+    context: cpt.Context,
+    atomic_exprs: dict[int, cpt.Expression],
+) -> Optional[list[cpt.Expression]]:
+    """Parse egglog output string and returns the expression of each `extract` command on success, else
+    returns None.
+
+    Atomics are resolved via `atomic_exprs`. (Not via `context.atomic_expr_map`, which may hold a node
+    from the other spec set, e.g., the PT copy of a signal also used in FT.) The expressions only share
+    atomics, and the atomics keep their current parents.
     """
     log.debug(1, "parsing egglog output")
-    
-    contents = egglog_output.strip()
 
+    outputs: list[cpt.Expression] = []
+    for contents in split_output(egglog_output):
+        output = parse_expr(contents, context, atomic_exprs)
+        if output is None:
+            return None
+        outputs.append(output)
+    return outputs
+
+
+def parse_expr(
+    contents: str,
+    context: cpt.Context,
+    atomic_exprs: dict[int, cpt.Expression],
+) -> Optional[cpt.Expression]:
+    """Parses a single S-expression, see `parse`."""
     lexer: EgglogOutputLexer = EgglogOutputLexer("")
     parser: EgglogOutputParser = EgglogOutputParser("")
     output: cpt.Expression = parser.parse(lexer.tokenize(contents))
@@ -175,31 +210,21 @@ def parse(egglog_output: str, context: cpt.Context, options: dict[str, Any]) -> 
     if not parser.status:
         return None
 
-    exprs_in_use: set[cpt.Expression] = set()
-    for expr in cpt.postorder(output, context):
-        exprs_in_use.add(expr)
-
     # Replace atomics with their corresponding expressions
     for expr in cpt.postorder(output, context):
         if not isinstance(expr, cpt.Signal):
             continue
 
         aid = int(str(expr)[1:]) # atomics are of the form 'a<id>'
-        new_expr = context.atomic_expr_map[aid]
+        if aid not in atomic_exprs:
+            log.error(f"no expression found for atomic 'a{aid}' in egglog output")
+            return None
+        new_expr = atomic_exprs[aid]
+        # `replace` sets the type of `new_expr` to that of `expr`, which has none
+        expr.type = new_expr.type
         expr.replace(new_expr)
-
-        # Clear unused parents of atomic expression from the original expression
-        to_remove = set()
-        for parent in new_expr.parents:
-            if parent not in exprs_in_use:
-                to_remove.add(parent)
-        for parent in to_remove:
-            new_expr.parents.remove(parent)
-
-    # Compute types for the new expression
-    if not type_check.type_check_expr(output, context, options):
-        log.error("failed to type check egglog output")
-        return None
+        if expr is output:
+            # The whole output is a single atomic, which has no parent to update
+            output = new_expr
 
     return output
-

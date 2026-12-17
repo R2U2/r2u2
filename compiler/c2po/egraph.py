@@ -10,7 +10,7 @@ import signal
 import sys
 from typing import Optional, NewType, Any
 
-from c2po import cpt, log, util
+from c2po import cpt, log, scq, util
 
 try:
     import gurobipy as gp # type: ignore
@@ -243,20 +243,25 @@ class ENode:
         return s + f" ({self.eclass_id})"
 
 class EGraph:
-    """An EGraph is a set of equivalence classes (EClasses) and a root ENode."""
+    """An EGraph is a set of equivalence classes (EClasses) and the root EClass of each formula that it
+    represents. Formulas can have the same root."""
     
     def __init__(
         self,
         eclasses: dict[EClassID, set[ENode]],
-        root_eclass: EClassID,
-        original_expr: cpt.Expression,
+        root_eclasses: list[EClassID],
+        atomic_exprs: dict[int, cpt.Expression],
         context: cpt.Context,
     ):
         self.eclasses = eclasses
-        self.root_eclass = root_eclass
-        self.original_expr = original_expr
+        self.root_eclasses = root_eclasses
+        # Map from atomic ID to the expression to use for it when building the extracted expressions.
+        # Not `context.atomic_id_map`, which also holds nodes from the other spec set (e.g., the PT
+        # copy of a signal also used in FT).
+        self.atomic_exprs = atomic_exprs
         self.gurobi_enode_vars_ = {}
         self.gurobi_eclass_vars_ = {}
+        self.gurobi_eclass_order_vars_ = {}
         self.context = context
         self.enodes = { n for n in eclasses.values() for n in n }
         self.gurobi_status = "ok"
@@ -264,14 +269,15 @@ class EGraph:
     @staticmethod
     def from_json(
         content: dict[str, dict],
-        root_eclass: EClassID,
-        start: cpt.Expression,
+        atomic_exprs: dict[int, cpt.Expression],
         context: cpt.Context,
         timeout: int,
         memout_budget: Optional[EncodingMemoutBudget] = None,
-    ) -> Optional[EGraph]:
-        """Return an `EClass` from egglog-generated JSON. Content should the "nodes" key of the JSON."""
+    ) -> EGraph:
+        """Return an `EGraph` from egglog-generated JSON. Content should the "nodes" key of the JSON.
+        The roots are the operands of the `Formula` nodes, see `eqsat.to_egglog`."""
         eclasses: dict[EClassID, set[ENode]] = {}
+        roots: dict[int, EClassID] = {}
 
         signal.signal(signal.SIGALRM, encoding_timeout_handler)
         signal.alarm(timeout)
@@ -286,6 +292,11 @@ class EGraph:
             ):
                 continue
 
+            if content[enode_id]["op"] == "Formula":
+                index, root = content[enode_id]["children"]
+                roots[int(content[index]["op"])] = content[root]["eclass"]
+                continue
+
             enode = ENode.from_json(enode_id, content)
 
             if enode.eclass_id not in eclasses:
@@ -294,7 +305,7 @@ class EGraph:
             if memout_budget is not None:
                 memout_budget.tick()
 
-        egraph = EGraph(eclasses, root_eclass, start, context)
+        egraph = EGraph(eclasses, [roots[i] for i in sorted(roots)], atomic_exprs, context)
         log.debug(3, "egraph:")
         log.debug(3, "\n" + str(egraph))
 
@@ -323,6 +334,19 @@ class EGraph:
                 siblings_with_parent.add((sibling_eclass_id, parent))
         return siblings_with_parent
 
+    def max_delay_(self) -> int:
+        """Returns an upper bound on the propagation delay of every ENode in the Gurobi model.
+
+        An extracted expression is acyclic, so each path through it visits an EClass at most once
+        and its delay is at most the sum of the largest interval upper bound in each EClass. An
+        inactive ENode can sit on top of such a path, which adds at most one more interval.
+        """
+        largest = [
+            max((enode.interval[1] for enode in enodes if enode.interval), default=0)
+            for enodes in self.eclasses.values()
+        ]
+        return sum(largest) + max(largest, default=0)
+
     def build_gurobi_model_(self, env: gp.Env, extended: bool, memout_budget: EncodingMemoutBudget) -> gp.Model:
         """Returns a Gurobi model representing the EGraph."""
         start_time = util.get_rusage_time()
@@ -346,20 +370,26 @@ class EGraph:
             cost_vars: dict[ENode, gp.Var] = {}
             cost_active_vars: dict[ENode, gp.Var] = {}
             eclass_order_vars: dict[EClassID, gp.Var] = {}
+
+            # Every integer variable needs an upper bound: without one, Gurobi cannot linearize the
+            # products of binary and integer variables below and falls back to much weaker SOS
+            # constraints.
+            max_delay = self.max_delay_()
+            max_order = len(self.eclasses)
     
             for eclass_id in self.get_eclasses():
                 memout_budget.tick()
                 eclass_vars[eclass_id] = model.addVar(vtype=GRB.BINARY, name=f"eclass({eclass_id})")
-                eclass_order_vars[eclass_id] = model.addVar(vtype=GRB.INTEGER, name=f"eclass_order({eclass_id})")
-                eclass_wpd_vars[eclass_id] = model.addVar(vtype=GRB.INTEGER, name=f"wpd_eclass({eclass_id})")
-                eclass_bpd_vars[eclass_id] = model.addVar(vtype=GRB.INTEGER, name=f"bpd_eclass({eclass_id})")
+                eclass_order_vars[eclass_id] = model.addVar(ub=max_order, vtype=GRB.INTEGER, name=f"eclass_order({eclass_id})")
+                eclass_wpd_vars[eclass_id] = model.addVar(ub=max_delay, vtype=GRB.INTEGER, name=f"wpd_eclass({eclass_id})")
+                eclass_bpd_vars[eclass_id] = model.addVar(ub=max_delay, vtype=GRB.INTEGER, name=f"bpd_eclass({eclass_id})")
     
             for enode in self.get_enodes():
                 memout_budget.tick()
                 enode_vars[enode] = model.addVar(vtype=GRB.BINARY, name=f"enode({enode.enode_id})")
-                enode_wpd_vars[enode] = model.addVar(vtype=GRB.INTEGER, name=f"wpd_enode({enode.enode_id})")
-                enode_bpd_vars[enode] = model.addVar(vtype=GRB.INTEGER, name=f"bpd_enode({enode.enode_id})")
-                wpd_active_vars[enode] = model.addVar(vtype=GRB.INTEGER, name=f"wpd_active({enode.enode_id})")
+                enode_wpd_vars[enode] = model.addVar(ub=max_delay, vtype=GRB.INTEGER, name=f"wpd_enode({enode.enode_id})")
+                enode_bpd_vars[enode] = model.addVar(ub=max_delay, vtype=GRB.INTEGER, name=f"bpd_enode({enode.enode_id})")
+                wpd_active_vars[enode] = model.addVar(ub=max_delay, vtype=GRB.INTEGER, name=f"wpd_active({enode.enode_id})")
     
                 wpd_active_siblings_vars[enode] = {}
                 for sibling_enode, parent_enode in [
@@ -374,19 +404,19 @@ class EGraph:
                         wpd_active_siblings_vars[enode][parent_enode] = {}
                     wpd_active_siblings_vars[enode][parent_enode][sibling_enode] = (
                         model.addVar(
+                            ub=max_delay,
                             vtype=GRB.INTEGER,
                             name=f"wpd_active_sibling({enode.enode_id},{parent_enode.enode_id},{sibling_enode.enode_id})",
                         )
                     )
     
-                max_sib_wpd_vars[enode] = model.addVar(vtype=GRB.INTEGER, name=f"max_sib_wpd({enode.enode_id})")
-                wpb_bpd_diff_vars[enode] = model.addVar(lb=(- self.original_expr.wpd), vtype=GRB.INTEGER, name=f"wpb_bpd_diff({enode.enode_id})")
-                cost_vars[enode] = model.addVar(vtype=GRB.INTEGER, name=f"cost({enode.enode_id})")
-                cost_active_vars[enode] = model.addVar(vtype=GRB.INTEGER, name=f"cost_active({enode.enode_id})")
+                max_sib_wpd_vars[enode] = model.addVar(ub=max_delay, vtype=GRB.INTEGER, name=f"max_sib_wpd({enode.enode_id})")
+                wpb_bpd_diff_vars[enode] = model.addVar(lb=-max_delay, ub=max_delay, vtype=GRB.INTEGER, name=f"wpb_bpd_diff({enode.enode_id})")
+                cost_vars[enode] = model.addVar(ub=max_delay, vtype=GRB.INTEGER, name=f"cost({enode.enode_id})")
+                cost_active_vars[enode] = model.addVar(ub=max_delay + 1, vtype=GRB.INTEGER, name=f"cost_active({enode.enode_id})")
     
-            model.addConstr(
-                eclass_vars[self.root_eclass] == 1,
-            )
+            for root_eclass in set(self.root_eclasses):
+                model.addConstr(eclass_vars[root_eclass] == 1)
     
             if not extended:
                 for enode in [enode for enode in self.enodes if enode.is_extended_operator()]:
@@ -433,14 +463,13 @@ class EGraph:
                         )
                     )
                     model.addConstr(
-                        enode_bpd_var == gp.max_(
-                            *[eclass_bpd_vars[c] for c in enode.child_eclass_ids],
-                            constant=0
+                        enode_bpd_var == gp.min_(
+                            *[eclass_bpd_vars[c] for c in enode.child_eclass_ids]
                         )
                     )
                 else:
-                    tmp_wpd_var = model.addVar(vtype=GRB.INTEGER, name=f"wpd_tmp_{enode.enode_id}")
-                    tmp_bpd_var = model.addVar(vtype=GRB.INTEGER, name=f"bpd_tmp_{enode.enode_id}")
+                    tmp_wpd_var = model.addVar(ub=max_delay, vtype=GRB.INTEGER, name=f"wpd_tmp_{enode.enode_id}")
+                    tmp_bpd_var = model.addVar(ub=max_delay, vtype=GRB.INTEGER, name=f"bpd_tmp_{enode.enode_id}")
                     model.addConstr(
                         tmp_wpd_var == gp.max_(
                             *[eclass_wpd_vars[c] for c in enode.child_eclass_ids],
@@ -450,8 +479,7 @@ class EGraph:
                     model.addConstr(enode_wpd_var == tmp_wpd_var + enode.interval[1])
                     model.addConstr(
                         tmp_bpd_var == gp.min_(
-                            *[eclass_bpd_vars[c] for c in enode.child_eclass_ids],
-                            constant=0
+                            *[eclass_bpd_vars[c] for c in enode.child_eclass_ids]
                         )
                     )
                     model.addConstr(enode_bpd_var == tmp_bpd_var + enode.interval[0])
@@ -528,6 +556,7 @@ class EGraph:
     
             self.gurobi_enode_vars_ = enode_vars
             self.gurobi_eclass_vars_ = eclass_vars
+            self.gurobi_eclass_order_vars_ = eclass_order_vars
     
             self.context.stats.eqsat_gurobi_encoding_time = util.get_rusage_time() - start_time
     
@@ -545,20 +574,112 @@ class EGraph:
             if not finished and model is not None:
                 model.dispose()
 
+    def match_exprs_(self, exprs: list[cpt.Expression]) -> Optional[dict[EClassID, ENode]]:
+        """Returns a map from each EClass that `exprs` use to the ENode that represents it, where
+        `exprs` has an expression for each root. Returns None if the EGraph does not represent them."""
+        operators = {
+            cpt.OperatorKind.LOGICAL_NEGATE: "Not",
+            cpt.OperatorKind.LOGICAL_IMPLIES: "Implies",
+            cpt.OperatorKind.LOGICAL_EQUIV: "Equiv",
+            cpt.OperatorKind.GLOBAL: "Global",
+            cpt.OperatorKind.FUTURE: "Future",
+            cpt.OperatorKind.UNTIL: "Until",
+            cpt.OperatorKind.RELEASE: "Release",
+        }
+
+        enodes: dict[tuple, ENode] = {}
+        for enode in self.get_enodes():
+            data = enode.string if enode.op == "Var" else enode.value
+            interval = tuple(enode.interval) if enode.interval else None
+            enodes.setdefault((enode.op, data, interval, tuple(enode.child_eclass_ids)), enode)
+
+        repr_map: dict[EClassID, ENode] = {}
+        eclass_ids: dict[int, EClassID] = {}
+
+        stack = [(expr, False) for expr in reversed(exprs)]
+        while stack:
+            expr, visited_children = stack.pop()
+            if id(expr) in eclass_ids:
+                continue
+            is_atomic = expr in self.context.atomic_id_map
+            if not visited_children and not is_atomic:
+                stack.append((expr, True))
+                stack.extend((child, False) for child in reversed(expr.children))
+                continue
+
+            key: tuple
+            if is_atomic:
+                key = ("Var", f"a{self.context.atomic_id_map[expr]}", None, ())
+            elif isinstance(expr, cpt.Constant):
+                key = ("Bool", bool(expr.value), None, ())
+            elif isinstance(expr, cpt.Operator):
+                children = tuple(eclass_ids[id(child)] for child in expr.children)
+                op = operators.get(expr.operator)
+                if expr.operator is cpt.OperatorKind.LOGICAL_AND:
+                    op = f"And{len(children)}"
+                elif expr.operator is cpt.OperatorKind.LOGICAL_OR:
+                    op = f"Or{len(children)}"
+                interval = None
+                if isinstance(expr, cpt.TemporalOperator):
+                    interval = (expr.interval.lb, expr.interval.ub)
+                key = (op, None, interval, children)
+            else:
+                return None
+
+            enode = enodes.get(key)
+            if enode is None:
+                log.debug(2, f"not in e-graph: {repr(expr)}")
+                return None
+            eclass_ids[id(expr)] = enode.eclass_id
+            # Only one ENode can represent an EClass, even if `exprs` use several
+            repr_map.setdefault(enode.eclass_id, enode)
+
+        if [eclass_ids[id(expr)] for expr in exprs] != self.root_eclasses:
+            return None
+        return repr_map
+
+    def set_start_(self, repr_map: dict[EClassID, ENode]) -> bool:
+        """Sets the solution that Gurobi starts from to the expressions in `repr_map`, which can have
+        unused EClasses. Returns False if there are no such expressions, i.e., they are cyclic."""
+        # Maps each EClass to the length of its longest path to a leaf, or 0 while visiting it
+        order: dict[EClassID, int] = {}
+        stack = [(root_eclass, False) for root_eclass in self.root_eclasses]
+        while stack:
+            eclass_id, visited_children = stack.pop()
+            children = repr_map[eclass_id].child_eclass_ids
+            if visited_children:
+                order[eclass_id] = 1 + max((order[child] for child in children), default=0)
+            elif eclass_id not in order:
+                order[eclass_id] = 0
+                stack.append((eclass_id, True))
+                stack.extend((child, False) for child in children)
+            elif order[eclass_id] == 0:
+                return False
+
+        # Gurobi computes the values of the other variables from these
+        for eclass_id, enodes in self.eclasses.items():
+            self.gurobi_eclass_vars_[eclass_id].Start = int(eclass_id in order)
+            self.gurobi_eclass_order_vars_[eclass_id].Start = order.get(eclass_id, 1)
+            for enode in enodes:
+                self.gurobi_enode_vars_[enode].Start = int(
+                    eclass_id in order and repr_map[eclass_id] == enode
+                )
+        return True
+
     def build_repr_map_(self) -> dict[EClassID, ENode]:
         """
         Builds a map of ENode representative for each active EClass based on the Gurobi variables.
         The representative is the ENode that is active in the EClass. An EClass or ENode is active
-        if its Gurobi variable value is 1.
+        if its Gurobi variable value is 1 (up to the solver's integrality tolerance).
         """
         log.debug(2, "building repr map")
 
         repr_map: dict[EClassID, ENode] = {}
         for eclass_id in [
-            c for c in self.eclasses if self.gurobi_eclass_vars_[c].X == 1
+            c for c in self.eclasses if self.gurobi_eclass_vars_[c].X > 0.5
         ]:
             for enode in self.eclasses[eclass_id]:
-                if self.gurobi_enode_vars_[enode].X == 1:
+                if self.gurobi_enode_vars_[enode].X > 0.5:
                     repr_map[eclass_id] = enode
                     break
 
@@ -567,10 +688,11 @@ class EGraph:
 
         return repr_map
 
-    def build_expr_(self, repr_map: dict[EClassID, ENode]) -> cpt.Expression:
+    def build_exprs_(self, repr_map: dict[EClassID, ENode]) -> list[cpt.Expression]:
         """
-        Converts the repr_map into a CPT Expression. The repr_map is a map of active EClassIDs to
-        ENodes, where each ENode is the representative of the EClass.
+        Converts the repr_map into a CPT Expression for each root. The repr_map is a map of active
+        EClassIDs to ENodes, where each ENode is the representative of the EClass. The expressions
+        only share atomics, and the atomics keep their current parents.
         """
         log.debug(2, "building expr")
 
@@ -581,19 +703,11 @@ class EGraph:
                 if not enode.string:
                     raise ValueError("No string for Var")
 
-                expr = None
-                for e, i in self.context.atomic_id_map.items():
-                    if i == int(enode.string.replace('"', "")[1:]):
-                        expr = e
-                        break
+                expr = self.atomic_exprs.get(int(enode.string.replace('"', "")[1:]))
 
                 if expr is None:
                     raise ValueError(f"No expression found for atomic {enode.string}")
 
-                # Clear the parents since we are building a new expression.
-                # If we keep the old parents, the new expression will have the old expression's
-                # parents, which will cause incorrect sibling relationships during SCQ computation.
-                expr.parents.clear()
                 return expr
             elif enode.op == "Not":
                 return cpt.Operator.LogicalNegate(
@@ -655,7 +769,7 @@ class EGraph:
             else:
                 raise ValueError(f"Invalid node type {enode.op}")
 
-        return build_expr_recur(repr_map[self.root_eclass])
+        return [build_expr_recur(repr_map[root_eclass]) for root_eclass in self.root_eclasses]
 
     def extract(
         self,
@@ -665,9 +779,11 @@ class EGraph:
         extended: bool,
         model_filename: Optional[str] = None,
         memout_budget: Optional[EncodingMemoutBudget] = None,
-    ) -> Optional[cpt.Expression]:
+        start: Optional[list[cpt.Expression]] = None,
+    ) -> Optional[list[cpt.Expression]]:
         """
-        Extracts an optimal expression from the EGraph using Gurobi optimizer.
+        Extracts an expression for each root from the EGraph using Gurobi optimizer, such that the
+        total SCQ size of all expressions is minimal. Nodes that expressions share are counted once.
 
         Args:
             max_time: The maximum time to allow for the Gurobi optimizer in seconds
@@ -676,6 +792,7 @@ class EGraph:
             extended: Whether to include extended operators in the expression
             model_filename: The path to write the Gurobi model to (prior to extraction, only supported if `extraction-method` is `ilp`)
             memout_budget: Optional shared RSS budget (JSON ingest through pre-optimize); if omitted, one is created from ``max_memory``.
+            start: An expression for each root that Gurobi starts from, if the EGraph represents them
         """
         budget = memout_budget if memout_budget is not None else EncodingMemoutBudget(int(max_memory))
         with gp.Env(empty=True) as env:
@@ -688,6 +805,10 @@ class EGraph:
                 env.setParam('MemLimit', max_memory_)
             if num_gurobi_threads > 0:
                 env.setParam('Threads', int(num_gurobi_threads))
+            # By default, Gurobi stops within 0.01% of the optimum, which is more than 1 for sizes over
+            # 10,000. Sizes are integers, so a solution less than 1 above the bound is optimal.
+            env.setParam('MIPGap', 0)
+            env.setParam('MIPGapAbs', 0.5)
 
             try:
                 env.start()
@@ -727,6 +848,11 @@ class EGraph:
                 self.context.stats.eqsat_gurobi_solver_status = "encoding_timeout"
                 self.gurobi_status = "timeout"
                 return None
+
+            if start is not None:
+                start_repr_map = self.match_exprs_(start)
+                if start_repr_map is None or not self.set_start_(start_repr_map):
+                    log.debug(1, "e-graph does not represent the greedy solution, starting without it")
 
             # This is where encoding is complete. We disable the alarm to avoid the timeout
             # handler from interrupting the optimization.
@@ -778,7 +904,11 @@ class EGraph:
                 self.context.stats.eqsat_gurobi_solver_status = "timeout"
                 self.context.stats.eqsat_gurobi_solver_time = -1.0
                 self.gurobi_status = "timeout"
-                return None
+
+                # Use the best solution found so far, if any
+                if model.SolCount == 0:
+                    return None
+                log.warning("using best solution found by gurobi, which may not be optimal")
             elif model.status == GRB.MEM_LIMIT:
                 log.warning(f"gurobi ran out of memory after {max_memory} MB")
                 self.context.stats.eqsat_gurobi_solver_status = "memout"
@@ -795,16 +925,28 @@ class EGraph:
                 log.debug(3, f"  {v.VarName:33} {v.X:g}")
             log.debug(3, f"Minimum cost: {model.ObjVal:g}")
 
+            objective = round(model.ObjVal)
+
             log.debug(3, f"num enodes active: {sum(1 for enode in self.enodes if self.gurobi_enode_vars_[enode].X == 1)}")
             log.debug(3, f"enodes active: {[enode.enode_id for enode in self.enodes if self.gurobi_enode_vars_[enode].X == 1]}")
 
         repr_map = self.build_repr_map_()
-        result = self.build_expr_(repr_map)
+        result = self.build_exprs_(repr_map)
+
+        size = scq.compute_expr_size(result, self.context)
+        # A solution that is not optimal can have active ENodes that no root uses, which only the
+        # objective counts
+        if size > objective or (size < objective and self.gurobi_status == "ok"):
+            log.warning(
+                f"size of extracted formulas ({size}) does not match gurobi objective ({objective}), "
+                "the formulas may not be optimal"
+            )
+
         return result
 
     def __str__(self) -> str:
         """Returns a string representation of the entire EGraph."""
-        result = f"Root: {self.root_eclass}\n"
+        result = f"Roots: {', '.join(self.root_eclasses)}\n"
         for eclass_id, enodes in sorted(self.eclasses.items()):
             result += f"EClass({eclass_id}):\n"
             for enode in sorted(enodes, key=lambda x: x.enode_id):

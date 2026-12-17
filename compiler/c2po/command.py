@@ -492,7 +492,7 @@ set_smt_solver_path_command = Command(
     options=[
         {
             "name": "smt-solver-path",
-            "description": "Path to SMT solver executable",
+            "description": "Path to SMT solver executable, or its name if it is in PATH",
             "required": True,
             "type": str,
             "default": None,

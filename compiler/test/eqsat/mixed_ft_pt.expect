@@ -1,0 +1,35 @@
+optimize_eqsat: warning: eqsat/mixed_ft_pt.c2po:12: ignoring past-time formula; only future-time formulas are considered in eqsat
+TL n0  load   a0
+TL n1  load   a1
+TL n2  and    n0 n1
+TL n3  release False n2
+TL n4  return n3 0
+TL n5  or     n2 n1
+TL n6  until  True n5
+TL n7  return n6 1
+TL n8  load   a0
+TL n9  load   a1
+TL n10 and    n8 n9
+TL n11 and    n10 n8
+TL n12 trigger False n11
+TL n13 return n12 2
+CG TL SCQ q0 |1|
+CG TL SCQ q1 |1|
+CG TL SCQ q2 |1|
+CG TL SCQ q3 |1|
+CG TL SCQ q4 |1|
+CG TL SCQ q5 |1|
+CG TL SCQ q6 |1|
+CG TL SCQ q7 |1|
+CG TL SCQ q8 |1|
+CG TL SCQ q9 |1|
+CG TL SCQ q10 |1|
+CG TL SCQ q11 |1|
+CG TL SCQ q12 |1|
+CG TL SCQ q13 |1|
+CG TL TEMP q3 [0, 1]
+CG TL TEMP q6 [0, 2]
+CG TL TEMP q12 [0, 1]
+F __f0__ 0
+F __f1__ 1
+F __f2__ 2

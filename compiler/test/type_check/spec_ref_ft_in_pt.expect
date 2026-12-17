@@ -1,0 +1,1 @@
+type_check: error: spec_ref_ft_in_pt.c2po:6: mixed-time formulas unsupported, 's1' contains FT operators but is used in PTSPEC

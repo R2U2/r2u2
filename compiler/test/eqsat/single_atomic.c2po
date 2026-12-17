@@ -1,0 +1,6 @@
+INPUT
+    b0: bool;
+
+FTSPEC
+    b0;
+    b0 && b0;

@@ -12,13 +12,15 @@ class MLTLEquivLexer(sly.Lexer):
                LOG_NEG, LOG_AND, LOG_OR, LOG_IMPL, LOG_IFF, 
                REL_EQ, REL_NEQ, REL_GTE, REL_LTE, REL_GT, REL_LT,
                ARITH_ADD, ARITH_SUB, ARITH_MUL, ARITH_DIV, MIN, MAX,
-               NEWLINE, NUMERAL, COMMA, LBRACK, RBRACK, LPAREN, RPAREN, CONSTRAINT_LABEL }
+               NEWLINE, NUMERAL, COMMA, LBRACK, RBRACK, LPAREN, RPAREN, CONSTRAINT_LABEL,
+               ASSUMPTION_LABEL }
 
     # String containing ignored characters between tokens
     ignore = " \t"
     ignore_comment = r"\#.*\n"
 
     CONSTRAINT_LABEL = r"c:"
+    ASSUMPTION_LABEL = r"a:"
 
     REL_NEQ = r"!=" # longer tokens must come first
     NUMERAL = r"[1-9][0-9]*|0"
@@ -109,6 +111,7 @@ class MLTLEquivParser(sly.Parser):
         self.variables = {}
         self.bounds = []
         self.constraints = []
+        self.assumptions = []
         self.is_ft = False
         self.is_pt = False
         self.status = True
@@ -129,9 +132,8 @@ class MLTLEquivParser(sly.Parser):
     def fresh_label(self) -> str:
         return f"__f{self.spec_num}__"
 
-    @_("constraint_list spec_list")
+    @_("header_list spec_list")
     def program(self, p):
-        self.constraints = p[0]
         declaration = [cpt.VariableDeclaration(0, list(self.atomics), types.BoolType())]
         input_section = cpt.InputSection(0, declaration)
         spec_section = cpt.FutureTimeSpecSection(0, p[1])
@@ -143,17 +145,22 @@ class MLTLEquivParser(sly.Parser):
 
         return cpt.Program(log.FileLocation(self.filename, 0), [input_section, spec_section]), signal_mapping
 
-    @_("constraint_list constraint")
-    def constraint_list(self, p):
-        return p[0] + [p[1]]
+    # Constraints and assumptions may be interleaved, but must come before the formulas
+    @_("header_list constraint", "header_list assumption")
+    def header_list(self, p):
+        pass
 
     @_("")
-    def constraint_list(self, p):
-        return []
+    def header_list(self, p):
+        pass
 
     @_("CONSTRAINT_LABEL constraint_expr NEWLINE")
     def constraint(self, p):
-        return p[1]
+        self.constraints.append(p[1])
+
+    @_("ASSUMPTION_LABEL expr NEWLINE")
+    def assumption(self, p):
+        self.assumptions.append(p[1])
 
     @_("constraint_expr REL_EQ constraint_expr")
     def constraint_expr(self, p):
@@ -331,10 +338,12 @@ def parse_equiv(context: cpt.Context, options: dict[str, Any]) -> Optional[cpt.P
     program, signal_mapping = output
     context.bounds = parser.bounds
     context.constraints = parser.constraints
+    context.assumptions = parser.assumptions
     context.signal_mapping = signal_mapping
     context.variables = parser.variables
 
     log.debug(1, f"constraints: {context.constraints}")
+    log.debug(1, f"assumptions: {context.assumptions}")
     log.debug(1, f"bounds: {context.bounds}")
 
     return program

@@ -1,0 +1,10 @@
+optimize_eqsat: warning: eqsat_ft_pt.c2po:12: ignoring past-time formula; only future-time formulas are considered in eqsat
+1:0,T
+2:0,T
+0:1,F
+2:1,F
+2:2,F
+0:2,F
+1:2,T
+2:3,F
+1:3,T

@@ -1,0 +1,7 @@
+INPUT
+    a0, a1, a2: bool;
+
+FTSPEC
+    a0;
+    a1;
+    F[5,5] a2;

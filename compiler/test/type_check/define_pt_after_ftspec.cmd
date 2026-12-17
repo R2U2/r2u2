@@ -1,0 +1,2 @@
+parse_c2po define_pt_after_ftspec.c2po
+type_check

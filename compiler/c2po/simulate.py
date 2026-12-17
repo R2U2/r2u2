@@ -326,7 +326,8 @@ def simulate_sat(
     z3_vars = _make_z3_vars(context, z3)
 
     z3_exprs = []
-    for spec in [s for s in program.get_specs() if isinstance(s, cpt.Formula)]:
+    # Only future-time formulas are simulated; `simulate` warns about any past-time ones.
+    for spec in [s for s in program.ft_spec_set.get_specs() if isinstance(s, cpt.Formula)]:
         # We unroll the temporal operators to avoid quantifier alternation; so long as the interval
         # sizes are <1000 or so this is fine.
         unrolled = cpt.unroll_temporal_operators(spec.get_expr(), context)
@@ -429,11 +430,13 @@ def simulate(
     Successful traces (those with at least one data row) are appended to
     `context.simulation_trace_cache` so later simulates cannot repeat them.
     The cache is cleared when a new spec is parsed.
-
-    FIXME: Shall we consider a way to model the system
     """
     if length < 0:
         length = program.max_wpd + 1
+
+    cpt.warn_past_time_specs_ignored(
+        program.pt_spec_set, "only future-time formulas are considered in simulation"
+    )
 
     if mode == SimulateMode.SATISFY:
         trace = simulate_sat(program, context, length, True)
@@ -572,7 +575,10 @@ def add_constraint_command(
     prev_booleanizer = context.enable_booleanizer
     context.enable_booleanizer = True
     try:
-        if not type_check.type_check_expr(expr, context, options):
+        # Constraints are unrolled with the future-time semantics (see `_constraint_z3_exprs`)
+        if not type_check.type_check_expr(
+            expr, context, options, type_check.TimeMode.FUTURE, "simulation constraint"
+        ):
             return command.ReturnCode.ERROR
     finally:
         context.enable_booleanizer = prev_booleanizer

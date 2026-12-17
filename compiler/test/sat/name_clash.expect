@@ -1,0 +1,6 @@
+(b && (! e0)) : sat
+((e0 && b) && (! e1)) : sat
+(e1 && (! e1)) : unsat
+((b && e2) && (b && (! e2))) : unsat
+((F[0,2] (e0 && b)) && (G[0,2] (! e0))) : unsat
+program : unsat

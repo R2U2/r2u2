@@ -1,0 +1,6 @@
+INPUT
+    a: bool;
+DEFINE
+    n := G[0,1] a;
+FTSPEC
+    n;

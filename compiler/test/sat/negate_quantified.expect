@@ -1,0 +1,3 @@
+((- i0) > 0) : sat
+(((- i0) > 0) && (i0 > 0)) : unsat
+program : unsat

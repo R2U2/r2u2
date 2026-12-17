@@ -12,7 +12,7 @@ INPUT_FILE_LIST=""
 
 print_usage() {
   cat <<'EOF'
-Usage: ./generate_slurm_benchmarks_txt.sh \
+Usage: ./generate_slurm.sh \
   --benchmark-sif PATH \
   --input-file-list PATH \
   --output-dir DIR \
@@ -124,6 +124,9 @@ write_slurm() {
 #SBATCH --ntasks-per-node=20   # Use 20 processor cores per node 
 #SBATCH --time=2-0:0:0   # Walltime limit (DD-HH:MM:SS)
 #SBATCH --mem=0   # Maximum memory per node
+#SBATCH --constraint=nova25
+#SBATCH --mail-user=cgjohann@iastate.edu   # Email address
+#SBATCH --mail-type=END,FAIL
 
 # LOAD MODULES, INSERT CODE, AND RUN YOUR PROGRAMS HERE
 module load apptainer

@@ -1,0 +1,10 @@
+BZ b0  iload  0 0
+BZ b1  store  0 0
+TL n0  load   a0
+TL n1  return n0 0
+TL n2  return n0 1
+CG TL SCQ q0 |1|
+CG TL SCQ q1 |1|
+CG TL SCQ q2 |1|
+F __f0__ 0
+F __f1__ 1

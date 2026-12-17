@@ -1,0 +1,2 @@
+add_constraint: error: <constraint>:2: mixed-time formulas unsupported, found PT formula in simulation constraint
+    (H[0,1] (x == 7))

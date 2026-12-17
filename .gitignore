@@ -305,3 +305,4 @@ r2u2env/
 # equivalence checking generated files
 *.equiv
 *.smt2
+!compiler/test/equiv/*.equiv

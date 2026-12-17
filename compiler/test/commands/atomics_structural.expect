@@ -1,0 +1,102 @@
+BZ b0  iload  8 0
+BZ b1  iconst 5 0
+BZ b2  igt    0 1
+BZ b3  store  2 0
+BZ b4  iload  0 0
+BZ b5  store  4 1
+BZ b6  fload  12 0
+BZ b7  fconst 2.5 0
+BZ b8  flt    6 7
+BZ b9  store  8 2
+BZ b10 iload  9 0
+BZ b11 iconst 3 0
+BZ b12 ieq    10 11
+BZ b13 store  12 3
+BZ b14 iload  8 0
+BZ b15 iload  9 0
+BZ b16 iadd   14 15
+BZ b17 iconst 7 0
+BZ b18 igt    16 17
+BZ b19 store  18 4
+BZ b20 iload  1 0
+BZ b21 store  20 5
+TL n0  load   a0
+TL n1  load   a1
+TL n2  and    n0 n1
+TL n3  release False n2
+TL n4  return n3 0
+TL n5  load   a2
+TL n6  or     n0 n5
+TL n7  until  True n6
+TL n8  return n7 1
+TL n9  load   a3
+TL n10 until  n0 n9
+TL n11 return n10 2
+TL n12 load   a4
+TL n13 not    n12
+TL n14 until  True n12
+TL n15 or     n13 n14
+TL n16 release False n15
+TL n17 return n16 3
+TL n18 load   a0
+TL n19 load   a1
+TL n20 and    n18 n19
+TL n21 trigger False n20
+TL n22 return n21 4
+TL n23 load   a2
+TL n24 load   a3
+TL n25 and    n23 n24
+TL n26 since  True n25
+TL n27 return n26 5
+TL n28 load   a4
+TL n29 load   a5
+TL n30 since  n28 n29
+TL n31 return n30 6
+CG TL SCQ q0 |1|
+CG TL SCQ q1 |1|
+CG TL SCQ q2 |1|
+CG TL SCQ q3 |1|
+CG TL SCQ q4 |1|
+CG TL SCQ q5 |1|
+CG TL SCQ q6 |1|
+CG TL SCQ q7 |1|
+CG TL SCQ q8 |1|
+CG TL SCQ q9 |1|
+CG TL SCQ q10 |1|
+CG TL SCQ q11 |1|
+CG TL SCQ q12 |1|
+CG TL SCQ q13 |2|
+CG TL SCQ q14 |1|
+CG TL SCQ q15 |1|
+CG TL SCQ q16 |1|
+CG TL SCQ q17 |1|
+CG TL SCQ q18 |1|
+CG TL SCQ q19 |1|
+CG TL SCQ q20 |1|
+CG TL SCQ q21 |1|
+CG TL SCQ q22 |1|
+CG TL SCQ q23 |1|
+CG TL SCQ q24 |1|
+CG TL SCQ q25 |1|
+CG TL SCQ q26 |1|
+CG TL SCQ q27 |1|
+CG TL SCQ q28 |1|
+CG TL SCQ q29 |1|
+CG TL SCQ q30 |1|
+CG TL SCQ q31 |1|
+CG TL TEMP q3 [0, 3]
+CG TL TEMP q7 [1, 4]
+CG TL TEMP q10 [0, 2]
+CG TL TEMP q14 [0, 1]
+CG TL TEMP q16 [0, 2]
+CG TL TEMP q21 [0, 3]
+CG TL TEMP q26 [0, 2]
+CG TL TEMP q30 [0, 2]
+F __f0__ 0
+F __f1__ 1
+F __f2__ 2
+F __f3__ 3
+F __f4__ 4
+F __f5__ 5
+F __f6__ 6
+6
