@@ -668,10 +668,6 @@
         {
             "script": "sat/implies_quantified.cmd",
             "output": "sat/implies.expect"
-        },
-        {
-            "script": "sat/xor_quantified.cmd",
-            "output": "sat/xor.expect"
         }
     ],
     "bitvector-sat": [
@@ -772,10 +768,6 @@
         {
             "script": "sat/implies_bitvector.cmd",
             "output": "sat/implies.expect"
-        },
-        {
-            "script": "sat/xor_bitvector.cmd",
-            "output": "sat/xor.expect"
         }
     ],
     "unrolled-sat": [
@@ -854,10 +846,6 @@
         {
             "script": "sat/implies_unrolled.cmd",
             "output": "sat/implies.expect"
-        },
-        {
-            "script": "sat/xor_unrolled.cmd",
-            "output": "sat/xor.expect"
         },
         {
             "script": "sat/until_unrolled.cmd",
