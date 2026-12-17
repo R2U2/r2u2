@@ -52,11 +52,13 @@ completeness (`apptainer/benchmark.sif`) and some utilities for using it. First,
 There is a `generate_slurm.sh` script for generating the five slurm files, which can be run via:
 
 ```bash
-./generate_slurm_benchmarks_txt.sh \
+./generate_slurm.sh \
   --benchmark-sif /path/to/benchmark.sif \
   --input-file-list /path/to/benchmarks.txt \
   --output-dir /path/to/output
 ```
+
+To build the image from the sources in this repository, run `apptainer_build.sh` in `apptainer/`.
 
 This option requires a non-named-user (i.e., institutional) Gurobi license to run the ILP extraction
 methods (see Dependencies below).
@@ -118,8 +120,8 @@ Run inside the Docker image:
     ./smoke_test.sh
 ```
 
-The script writes four JSON outputs to `benchmarks/scripts/eqsat/smoke-test-results/`:
-`greedy_ac.json`, `greedy_no_ac.json`, `ilp_ac.json`, and `ilp_no_ac.json`. For the AC runs,
+The script writes four JSON outputs to `/opt/benchmarks/results/`, `smoke_test_<method>.json` for the
+methods `greedy_ac`, `greedy_no_ac`, `ilp_ac`, and `ilp_no_ac`. For the AC runs,
 /opt/benchmarks/mavlink/mltl/dangerous_mavlink.M65535.mltl should timeout.
 
 ## Running the Benchmarks
@@ -187,6 +189,10 @@ Each benchmark driver writes a single JSON object with a top-level `"results"` a
 is one benchmark instance: an absolute path in `"filename"` (from the machine that ran the job, for
 example under `/work/...` in the frozen paper copies under
 `benchmarks/scripts/eqsat/paper-results/`) plus exactly one nested object of statistics.
+
+Files that could not be processed are not in `"results"`. They are listed in a second top-level array,
+`"errors"`, with the `"filename"`, the `"return-code"` of C2PO, and the first `"error"` message. The
+benchmark driver returns an error if there are any. (The frozen paper results have no such array.)
 
 Across files, rows that refer to the same benchmark share the same `"filename"` string; downstream
 scripts (for example `benchmarks/scripts/eqsat/analysis/plot_results.py`) align rows by that field.
@@ -262,18 +268,19 @@ issues with multiprocessing with the WLS license. We did not see these issues wi
 license on the Nova cluster. These errors will look like: 
 
 ```
-environment: line 1: 50881 Bus error               python3 "$(basename "$c2po_path")" -s "$temp_template" 2> "$stderr_file"
-ERROR,/opt/benchmarks/boeing-wbs/c2po/0_100/properties_3/wbs_arch2bis_inst_never_loss_of_all_wheel_braking_norm_guarantee.c2po,Processing failed
+environment: line 1: 50881 Bus error               python3 "$(basename "$c2po_path")" -s "$temp_template" > "$stdout_file" 2> "$stderr_file"
+ERROR,/opt/benchmarks/boeing-wbs/c2po/0_100/properties_3/wbs_arch2bis_inst_never_loss_of_all_wheel_braking_norm_guarantee.c2po,no error message
 ```
 or 
 ```
-environment: line 1: 43329 Segmentation fault      python3 "$(basename "$c2po_path")" -s "$temp_template" 2> "$stderr_file"
-ERROR,/opt/benchmarks/boeing-wbs/c2po/10_100/properties_1/wbs_arch1_inst_never_loss_of_all_wheel_braking_norm_guarantee.c2po,Processing failed
+environment: line 1: 43329 Segmentation fault      python3 "$(basename "$c2po_path")" -s "$temp_template" > "$stdout_file" 2> "$stderr_file"
+ERROR,/opt/benchmarks/boeing-wbs/c2po/10_100/properties_1/wbs_arch1_inst_never_loss_of_all_wheel_braking_norm_guarantee.c2po,no error message
 ```
 
 If this occurs, *either* run the benchmark script again with `NUMJOBS=1` or do the following:
 
-1. Create a new benchmark file with just the file path(s) that failed (named, say, `failures.txt`)
+1. Create a new benchmark file with just the file path(s) that failed, as listed in `"errors"` (named,
+   say, `failures.txt`)
 2. Run the following:
 
 ```bash
@@ -289,5 +296,5 @@ If this occurs, *either* run the benchmark script again with `NUMJOBS=1` or do t
   --[no-]assoc-comm \
 ```
 
-3. Insert the resulting JSON object(s) into the respective results JSON. If that file created an
-   error message in the original JSON, remove it.
+3. Move the resulting JSON object(s) from `"results"` into the `"results"` of the original JSON, and
+   remove the file(s) from its `"errors"`.

@@ -29,7 +29,9 @@ Stage: build
     set -euo pipefail
     export DEBIAN_FRONTEND=noninteractive
 
-    apt-get update && apt-get install -y \
+    # Separate commands, since `set -e` ignores failures in all but the last command of an && chain
+    apt-get update
+    apt-get install -y \
         python3 \
         python3-pip \
         python3-venv \
@@ -42,8 +44,8 @@ Stage: build
         parallel \
         locales \
         patch \
-        vim \
-        && rm -rf /var/lib/apt/lists/*
+        vim
+    rm -rf /var/lib/apt/lists/*
 
     sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen
     locale-gen en_US.UTF-8
@@ -87,7 +89,9 @@ Stage: build
 EOF
 
 # ------------------------------------------------------------------------------
-# runtime: assemble cached dependencies, then copy application sources.
+# runtime: assemble cached dependencies, then copy application sources. Only the
+# needed parts of the compiler are copied, since compiler/deps can hold gigabytes
+# of local egglog builds.
 # ------------------------------------------------------------------------------
 Bootstrap: docker
 From: ubuntu:24.04
@@ -114,7 +118,13 @@ Stage: runtime
     ../../../../benchmarks/scripts/eqsat/docker/paper-results/greedy_ac.json /opt/benchmarks/paper-results/greedy_ac.json
     ../../../../benchmarks/scripts/eqsat/docker/paper-results/ilp_no_ac.json /opt/benchmarks/paper-results/ilp_no_ac.json
     ../../../../benchmarks/scripts/eqsat/docker/paper-results/ilp_ac.json /opt/benchmarks/paper-results/ilp_ac.json
-    ../../../../compiler /opt/compiler
+    ../../../../compiler/c2po.py /opt/compiler/c2po.py
+    ../../../../compiler/c2po /opt/compiler/c2po
+    ../../../../compiler/scripts /opt/compiler/scripts
+    ../../../../compiler/test /opt/compiler/test
+    ../../../../compiler/docs /opt/compiler/docs
+    ../../../../compiler/README.md /opt/compiler/README.md
+    ../../../../compiler/pyproject.toml /opt/compiler/pyproject.toml
     ../../../../benchmarks/scripts/eqsat/benchmark.sh /opt/benchmarks/scripts/benchmark.sh
     ../../../../benchmarks/scripts/eqsat/docker/benchmarks.txt /opt/benchmarks/benchmarks.txt
     ../../../../benchmarks/scripts/eqsat/docker/subset.txt /opt/benchmarks/subset.txt
@@ -128,15 +138,17 @@ Stage: runtime
     set -euo pipefail
     export DEBIAN_FRONTEND=noninteractive
 
-    apt-get update && apt-get install -y \
+    # Separate commands, since `set -e` ignores failures in all but the last command of an && chain
+    apt-get update
+    apt-get install -y \
         python3 \
         parallel \
         locales \
         vim \
-        ca-certificates \
-        && rm -rf /var/lib/apt/lists/* \
-        && sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen \
-        && locale-gen en_US.UTF-8
+        ca-certificates
+    rm -rf /var/lib/apt/lists/*
+    sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen
+    locale-gen en_US.UTF-8
 
     mkdir -p /opt/benchmarks /opt/benchmarks/paper-results /opt/benchmarks/results /root
 

@@ -16,6 +16,7 @@ usage: c2po.py [-h] [--version] [--plugin PLUGIN] [-s SCRIPT] [-i]
                [--eqsat-commutative | --no-eqsat-commutative]
                [--eqsat-multi-arity | --no-eqsat-multi-arity]
                [--eqsat-temporal | --no-eqsat-temporal]
+               [--eqsat-multi-formula | --no-eqsat-multi-formula]
                [--eqsat-max-time EQSAT_MAX_TIME]
                [--eqsat-max-memory EQSAT_MAX_MEMORY]
                [--num-gurobi-threads NUM_GUROBI_THREADS]
@@ -64,6 +65,7 @@ None.
 - `--eqsat-commutative, --no-eqsat-commutative` - enable commutative rewrite rule for equality saturation
 - `--eqsat-multi-arity, --no-eqsat-multi-arity` - enable multi-arity rewrite rule for equality saturation
 - `--eqsat-temporal, --no-eqsat-temporal` - enable temporal rewrite rule for equality saturation
+- `--eqsat-multi-formula, --no-eqsat-multi-formula` - optimize all formulas together for their total size in equality saturation, instead of each individually
 - `--eqsat-max-time EQSAT_MAX_TIME` - set the maximum time to allow for egglog in seconds (default: 5)
 - `--eqsat-max-memory EQSAT_MAX_MEMORY` - set the maximum memory to allow for egglog in MB, use 0 for no maximum (default: 0)
 - `--num-gurobi-threads NUM_GUROBI_THREADS` - set number of Gurobi threads for EQSat ILP extraction, use 0 for Gurobi default (default: 0)
@@ -72,4 +74,4 @@ None.
 - `--smt-encoding {quantified,unrolled,bitvector}` - specify the SMT encoding to use for satisfiability checking (default: quantified)
 - `--smt-max-time SMT_MAX_TIME` - set the total maximum time to allow for SMT calls in seconds (default: 5)
 - `--smt-max-memory SMT_MAX_MEMORY` - set the total maximum memory to allow for SMT calls in MB, use 0 for no maximum (default: 0)
-- `--smt-solver SMT_SOLVER` - path to SMTLIB2-compliant executable, if not set will search for one in PATH
+- `--smt-solver SMT_SOLVER` - path to SMTLIB2-compliant executable (or its name if it is in PATH), if not set will search for one in PATH

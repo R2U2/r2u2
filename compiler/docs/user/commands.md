@@ -327,7 +327,7 @@ usage: set_smt_solver_path [-h] smt-solver-path
 
 #### Options
 
-- `smt-solver-path` (required, type: `str`, default: none) - Path to SMT solver executable
+- `smt-solver-path` (required, type: `str`, default: none) - Path to SMT solver executable, or its name if it is in PATH
 
 ### `suppress_warnings`
 
@@ -450,7 +450,9 @@ No options.
 Optimize the program via EQSat
 
 ```text
-usage: optimize_eqsat [-h] [--extraction-method {greedy,ilp}] [--associative | --no-associative]
+usage: optimize_eqsat [-h] [--extraction-method {greedy,ilp}]
+                      [--greedy-start | --no-greedy-start]
+                      [--multi-formula | --no-multi-formula] [--associative | --no-associative]
                       [--commutative | --no-commutative] [--multi-arity | --no-multi-arity]
                       [--const-folding | --no-const-folding] [--extended | --no-extended] [--temporal | --no-temporal]
                       [--egglog-max-time EGGLOG_MAX_TIME] [--egglog-max-memory EGGLOG_MAX_MEMORY]
@@ -464,6 +466,8 @@ usage: optimize_eqsat [-h] [--extraction-method {greedy,ilp}] [--associative | -
 #### Options
 
 - `extraction-method` (optional, type: `str`, default: `greedy`, choices: `greedy, ilp`) - The method to use for extraction
+- `greedy-start` (optional, type: `bool`, default: `True`) - Whether to also run greedy extraction if `extraction-method` is `ilp`, start Gurobi from its result, and use it if Gurobi finds nothing smaller
+- `multi-formula` (optional, type: `bool`, default: `True`) - Whether to optimize all formulas together for their total size, instead of each individually
 - `associative` (optional, type: `bool`, default: `True`) - Whether to enable associative rewrites
 - `commutative` (optional, type: `bool`, default: `True`) - Whether to enable commutative rewrites
 - `multi-arity` (optional, type: `bool`, default: `True`) - Whether to enable multi-arity rewrites
@@ -473,7 +477,7 @@ usage: optimize_eqsat [-h] [--extraction-method {greedy,ilp}] [--associative | -
 - `egglog-max-time` (optional, type: `int`, default: `5`) - The maximum time to allow for egglog in seconds
 - `egglog-max-memory` (optional, type: `int`, default: `0`) - The maximum memory to allow for egglog in MB, use 0 for no maximum
 - `egglog-bin` (optional, type: `str`, default: none) - The path to the egglog executable
-- `gurobi-max-time` (optional, type: `int`, default: `10`) - The maximum time to allow for Gurobi in seconds if `extraction-method` is `ilp`
+- `gurobi-max-time` (optional, type: `int`, default: `10`) - The maximum time to allow for Gurobi in seconds if `extraction-method` is `ilp`. On a timeout, the best solution found is used
 - `gurobi-max-memory` (optional, type: `int`, default: `0`) - The maximum memory to allow for Gurobi in MB, use 0 for no maximum if `extraction-method` is `ilp`
 - `num-gurobi-threads` (optional, type: `int`, default: `0`) - Number of Gurobi solver threads if `extraction-method` is `ilp`, use 0 for Gurobi default
 - `check-equiv` (optional, type: `bool`, default: `False`) - Whether to check equivalence of the optimized formula

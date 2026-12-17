@@ -890,7 +890,7 @@ def convert_mltl_to_c2po_syntax(formula: str) -> str:
     # Convert = to == (but not == or != or <= or >= already)
     # Need to be careful: = can be part of ->, <=, >=, !=
     # Pattern: = that's not part of ->, <=, >=, !=, :=, =>
-    formula = re.sub(r'(?<![-<:!])=(?![=>])', '==', formula)
+    formula = re.sub(r'(?<![-<>:!])=(?![=>])', '==', formula)
     
     return formula
 

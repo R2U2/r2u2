@@ -201,6 +201,12 @@ if [ "$EXTRACTION_METHOD" != "ilp" ] && [ "$EXTRACTION_METHOD" != "greedy" ]; th
     exit 1
 fi
 
+# C2PO starts Gurobi from the greedy solution by default, but ILP runs measure ILP extraction alone
+GREEDY_START_OPTION=""
+if [ "$EXTRACTION_METHOD" = "ilp" ]; then
+    GREEDY_START_OPTION="--no-greedy-start"
+fi
+
 # Convert to absolute paths (resolve relative to current working directory)
 if [[ "$INPUT_FILE" != /* ]]; then
     INPUT_FILE="$PWD/$INPUT_FILE"
@@ -263,6 +269,17 @@ trap "rm -rf $TEMPLATE_TMPDIR" EXIT
 # TEMPLATE_TMPDIR="${PROJECT_ROOT}/tmp/template_${BASHPID}"
 # mkdir -p "$TEMPLATE_TMPDIR"
 
+# Records a failed file, which is then listed under "errors" in the output JSON. PARALLEL_SEQ is the
+# number of the job, set by parallel.
+record_error() {
+    local filename="$1"
+    local return_code="$2"
+    local message="$3"
+    echo "ERROR,$filename,$message" >&2
+    python3 -c 'import json, sys; json.dump({"filename": sys.argv[1], "return-code": int(sys.argv[2]), "error": sys.argv[3]}, sys.stdout)' \
+        "$filename" "$return_code" "$message" > "$TEMPLATE_TMPDIR/error_${PARALLEL_SEQ}.json"
+}
+
 # Function to process a single file
 process_file() {
     local input_file="$1"
@@ -293,7 +310,7 @@ process_file() {
     
     # Check if file exists
     if [ ! -f "$abs_input_file" ]; then
-        echo "Error: File '$input_file' does not exist" >&2
+        record_error "$input_file" 1 "file does not exist"
         return 1
     fi
     
@@ -318,7 +335,7 @@ process_file() {
         run_label="control"
     else
         run_label="${extraction_method_label}-${assoc_comm_label}"
-        optimize_line="optimize_eqsat --extraction-method $extraction_method $multi_arity_option $assoc_comm_option --egglog-max-time $timeout --egglog-max-memory $memout --gurobi-max-time $timeout --gurobi-max-memory $memout --num-gurobi-threads $num_gurobi_threads"
+        optimize_line="optimize_eqsat --extraction-method $extraction_method $GREEDY_START_OPTION $multi_arity_option $assoc_comm_option --egglog-max-time $timeout --egglog-max-memory $memout --gurobi-max-time $timeout --gurobi-max-memory $memout --num-gurobi-threads $num_gurobi_threads"
     fi
     
     # Generate template by writing the embedded template contents directly
@@ -403,7 +420,7 @@ print_stats "        }\n"
 print_stats "    },\n"
 EOF
     else
-        echo "Error: File '$input_file' must have .c2po or .mltl extension" >&2
+        record_error "$abs_input_file" 1 "file must have .c2po or .mltl extension"
         return 1
     fi
 
@@ -416,33 +433,43 @@ EOF
     local compiler_dir="$(dirname "$c2po_path")"
     cd "$compiler_dir"
     
-    # Run c2po and capture stdout (JSON output from print_stats)
-    # Capture stderr to a temp file for debugging and save it to a file on error, but don't show it in parallel output
-    local stderr_file="$tmpdir/stderr_${BASHPID}_$(basename "$abs_input_file" | tr '/' '_').log"
-    if ! python3 "$(basename "$c2po_path")" -s "$temp_template" 2>"$stderr_file"; then
-        # If there's an error, include it in the error message for debugging
-        local error_msg="Processing failed"
-        if [ -s "$stderr_file" ]; then
-            error_msg="Processing failed: $stderr_file"
-            cp "$stderr_file" "$abs_input_file.stderr.log"
+    # Run c2po, capturing stdout (JSON output from print_stats) and stderr. The output is only added to
+    # the results if the run succeeds, since a failed run can print part of its JSON.
+    local job_name="${BASHPID}_$(basename "$abs_input_file" | tr '/' '_')"
+    local stdout_file="$tmpdir/stdout_${job_name}.json"
+    local stderr_file="$tmpdir/stderr_${job_name}.log"
+    local return_code=0
+    python3 "$(basename "$c2po_path")" -s "$temp_template" >"$stdout_file" 2>"$stderr_file" || return_code=$?
+
+    local error_msg
+    if [ "$return_code" -eq 0 ]; then
+        if error_msg="$(python3 -c 'import json, sys; json.loads(open(sys.argv[1]).read().strip().removesuffix(","))' "$stdout_file" 2>&1)"; then
+            cat "$stdout_file"
+            return 0
         fi
-        echo "ERROR,$input_file,$error_msg" >&2
-        # Also output to stdout so it appears in JSON (as an error line)
-        echo "ERROR,$input_file,$error_msg"
-        return 1
+        error_msg="invalid JSON from c2po: $(tail -n 1 <<< "$error_msg")"
+    else
+        # The first error is the cause, any others usually follow from it
+        error_msg="$(grep -m 1 -iE 'error|internal:' "$stderr_file" || grep -m 1 . "$stderr_file" || echo "no error message")"
+        # Keep the full error output next to the input file, if that directory is writable
+        if [ -s "$stderr_file" ]; then
+            cp "$stderr_file" "$abs_input_file.stderr.log" 2>/dev/null || true
+        fi
     fi
+    record_error "$abs_input_file" "$return_code" "$error_msg"
+    return 1
 }
 
 # Export function and variables for parallel
-export -f process_file
-export C2PO_PATH TEMPLATE_TMPDIR TIMEOUT MEMOUT EXTRACTION_METHOD MULTI_ARITY_OPTION ASSOC_COMM_OPTION MULTI_ARITY_LABEL ASSOC_COMM_LABEL CONTROL_ENABLED NUM_JOBS NUM_GUROBI_THREADS
+export -f process_file record_error
+export C2PO_PATH TEMPLATE_TMPDIR TIMEOUT MEMOUT EXTRACTION_METHOD GREEDY_START_OPTION MULTI_ARITY_OPTION ASSOC_COMM_OPTION MULTI_ARITY_LABEL ASSOC_COMM_LABEL CONTROL_ENABLED NUM_JOBS NUM_GUROBI_THREADS
 
 echo "{" > "$OUTPUT_FILE"
 echo "  \"results\": [" >> "$OUTPUT_FILE"
 
 # Process files in parallel with progress bar
 # Use --progress/--bar to show progress bar (unless --quiet is set)
-# Use --line-buffer to show output as it arrives
+# Use --group to keep the output of each job together, so that JSON objects are not interleaved
 # Use --jobs to limit number of parallel jobs
 # Filter out empty lines and whitespace-only lines
 # Collect all outputs to JSON file
@@ -450,16 +477,35 @@ PARALLEL_OPTS=()
 if [ "$QUIET" = false ]; then
     PARALLEL_OPTS+=(--progress --bar)
 fi
-PARALLEL_OPTS+=(--line-buffer --jobs "$NUM_JOBS")
+PARALLEL_OPTS+=(--group --jobs "$NUM_JOBS")
 
+# parallel fails if any job does. Continue in that case, so that the JSON file is always completed.
+PARALLEL_STATUS=0
 grep -v '^[[:space:]]*$' "$INPUT_FILE" | parallel "${PARALLEL_OPTS[@]}" \
-    process_file {} "$TIMEOUT" "$MEMOUT" "$C2PO_PATH" "$TEMPLATE_TMPDIR" "$EXTRACTION_METHOD" "$MULTI_ARITY_OPTION" "$NUM_GUROBI_THREADS" {%} >> "$OUTPUT_FILE"
+    process_file {} "$TIMEOUT" "$MEMOUT" "$C2PO_PATH" "$TEMPLATE_TMPDIR" "$EXTRACTION_METHOD" "$MULTI_ARITY_OPTION" "$NUM_GUROBI_THREADS" {%} >> "$OUTPUT_FILE" || PARALLEL_STATUS=$?
 
 # Remove trailing comma from last line only
 sed -i '$s/,$//' "$OUTPUT_FILE"
+
+# List the files that failed separately, so that "results" only has complete entries
+NUM_ERRORS=0
+echo "  ]," >> "$OUTPUT_FILE"
+echo "  \"errors\": [" >> "$OUTPUT_FILE"
+for error_file in "$TEMPLATE_TMPDIR"/error_*.json; do
+    [ -f "$error_file" ] || continue
+    [ "$NUM_ERRORS" -gt 0 ] && echo "," >> "$OUTPUT_FILE"
+    printf '    %s' "$(cat "$error_file")" >> "$OUTPUT_FILE"
+    NUM_ERRORS=$((NUM_ERRORS + 1))
+done
+[ "$NUM_ERRORS" -gt 0 ] && echo >> "$OUTPUT_FILE"
 echo "  ]" >> "$OUTPUT_FILE"
 echo "}" >> "$OUTPUT_FILE"
 
 if [ "$QUIET" = false ]; then
     echo "Processing complete. Results saved to: $OUTPUT_FILE"
+fi
+
+if [ "$PARALLEL_STATUS" -ne 0 ]; then
+    echo "Error: $NUM_ERRORS file(s) failed, see \"errors\" in $OUTPUT_FILE" >&2
+    exit 1
 fi

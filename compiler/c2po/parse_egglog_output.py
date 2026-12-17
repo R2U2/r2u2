@@ -1,9 +1,9 @@
 #type: ignore
 from __future__ import annotations
-from typing import Optional, Any
+from typing import Optional
 
 from c2po import sly
-from c2po import types, cpt, log, type_check
+from c2po import types, cpt, log
 
 class EgglogOutputLexer(sly.Lexer):
     tokens = { 
@@ -158,43 +158,57 @@ class EgglogOutputParser(sly.Parser):
         return [p[0]]
 
 
+def split_output(egglog_output: str) -> list[str]:
+    """Returns each top-level S-expression in `egglog_output`, one for each `extract` command."""
+    exprs: list[str] = []
+    depth = start = 0
+    for i, char in enumerate(egglog_output):
+        if char == "(":
+            if depth == 0:
+                start = i
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth == 0:
+                exprs.append(egglog_output[start : i + 1])
+    return exprs
+
+
 def parse(
     egglog_output: str,
     context: cpt.Context,
-    options: dict[str, Any],
-    original: cpt.Expression,
-    time_mode: type_check.TimeMode,
-    atomic_exprs: Optional[dict[int, cpt.Expression]] = None,
-) -> Optional[cpt.Expression]:
-    """Parse egglog output string and returns corresponding expression on success, else returns None.
+    atomic_exprs: dict[int, cpt.Expression],
+) -> Optional[list[cpt.Expression]]:
+    """Parse egglog output string and returns the expression of each `extract` command on success, else
+    returns None.
 
-    `original` is the expression that was optimized. Atomics are resolved via `atomic_exprs` if
-    given, else to nodes of `original`. (Not via `context.atomic_expr_map`, which may hold a node
-    from the other spec set, e.g., the PT copy of a signal also used in FT.) `time_mode` is the
-    tense the output is type checked in, i.e., that of the spec set `original` belongs to.
-    
-    `options` is a dictionary of options that must contain the following key (same as those needed for type checking):
-    - `spec_filename`: The path to the specification file
+    Atomics are resolved via `atomic_exprs`. (Not via `context.atomic_expr_map`, which may hold a node
+    from the other spec set, e.g., the PT copy of a signal also used in FT.) The expressions only share
+    atomics, and the atomics keep their current parents.
     """
     log.debug(1, "parsing egglog output")
-    
-    contents = egglog_output.strip()
 
+    outputs: list[cpt.Expression] = []
+    for contents in split_output(egglog_output):
+        output = parse_expr(contents, context, atomic_exprs)
+        if output is None:
+            return None
+        outputs.append(output)
+    return outputs
+
+
+def parse_expr(
+    contents: str,
+    context: cpt.Context,
+    atomic_exprs: dict[int, cpt.Expression],
+) -> Optional[cpt.Expression]:
+    """Parses a single S-expression, see `parse`."""
     lexer: EgglogOutputLexer = EgglogOutputLexer("")
     parser: EgglogOutputParser = EgglogOutputParser("")
     output: cpt.Expression = parser.parse(lexer.tokenize(contents))
 
     if not parser.status:
         return None
-
-    exprs_in_use: set[cpt.Expression] = set()
-    for expr in cpt.postorder(output, context):
-        exprs_in_use.add(expr)
-
-    original_exprs = {id(expr) for expr in cpt.postorder(original, context)}
-
-    if atomic_exprs is None:
-        atomic_exprs = cpt.get_atomic_exprs(original, context)
 
     # Replace atomics with their corresponding expressions
     for expr in cpt.postorder(output, context):
@@ -206,26 +220,11 @@ def parse(
             log.error(f"no expression found for atomic 'a{aid}' in egglog output")
             return None
         new_expr = atomic_exprs[aid]
+        # `replace` sets the type of `new_expr` to that of `expr`, which has none
+        expr.type = new_expr.type
         expr.replace(new_expr)
         if expr is output:
             # The whole output is a single atomic, which has no parent to update
             output = new_expr
 
-        # Clear unused parents of atomic expression from the original expression. Parents outside
-        # of the original expression (e.g., in other formulas sharing this node) are kept.
-        to_remove = set()
-        for parent in new_expr.parents:
-            if parent in exprs_in_use:
-                continue
-            if id(parent) in original_exprs:
-                to_remove.add(parent)
-        for parent in to_remove:
-            new_expr.parents.remove(parent)
-
-    # Compute types for the new expression
-    if not type_check.type_check_expr(output, context, options, time_mode):
-        log.error("failed to type check egglog output")
-        return None
-
     return output
-

@@ -190,7 +190,8 @@ In script or interactive mode:
     optimize_eqsat --check-equiv
 
 `optimize_eqsat --extraction-method ilp` uses Gurobi ILP extraction instead of the default greedy
-extractor. Equality saturation currently runs on each formula individually. See
+extractor. All formulas are optimized together for their total size, use `--no-multi-formula` to
+optimize each individually. See
 `docs/user/optimizations.md` and `test/eqsat/` for details and examples.
 
 ### Equivalence Checking and Rewrite Correctness

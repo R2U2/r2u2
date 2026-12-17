@@ -664,9 +664,35 @@
         {
             "script": "sat/release_quantified.cmd",
             "output": "sat/release_quantified.expect"
+        },
+        {
+            "script": "sat/implies_quantified.cmd",
+            "output": "sat/implies.expect"
+        },
+        {
+            "script": "sat/xor_quantified.cmd",
+            "output": "sat/xor.expect"
         }
     ],
     "bitvector-sat": [
+        {
+            "script": "sat/solver_path.cmd",
+            "output": "sat/solver_path.expect"
+        },
+        {
+            "script": "sat/solver_path_missing.cmd",
+            "output": "sat/solver_path_missing.expect"
+        },
+        {
+            "spec": "sat/sat_1.mltl",
+            "options": [
+                "--compile",
+                "--check-sat",
+                "--smt-solver",
+                "sat/fake_solver.sh"
+            ],
+            "output": "sat/solver_path_cli.expect"
+        },
         {
             "script": "sat/sat_1_bitvector.cmd",
             "output": "sat/sat_1.expect"
@@ -742,6 +768,14 @@
         {
             "script": "sat/release_bitvector.cmd",
             "output": "sat/release_bitvector.expect"
+        },
+        {
+            "script": "sat/implies_bitvector.cmd",
+            "output": "sat/implies.expect"
+        },
+        {
+            "script": "sat/xor_bitvector.cmd",
+            "output": "sat/xor.expect"
         }
     ],
     "unrolled-sat": [
@@ -816,6 +850,14 @@
         {
             "script": "sat/release_unrolled.cmd",
             "output": "sat/release_unrolled.expect"
+        },
+        {
+            "script": "sat/implies_unrolled.cmd",
+            "output": "sat/implies.expect"
+        },
+        {
+            "script": "sat/xor_unrolled.cmd",
+            "output": "sat/xor.expect"
         },
         {
             "script": "sat/until_unrolled.cmd",
@@ -1001,6 +1043,14 @@
         {
             "script": "eqsat/multi_formula.cmd",
             "output": "eqsat/multi_formula.expect"
+        },
+        {
+            "script": "eqsat/shared_subformula.cmd",
+            "output": "eqsat/shared_subformula.expect"
+        },
+        {
+            "script": "eqsat/rejected.cmd",
+            "output": "eqsat/rejected.expect"
         }
     ],
     "eqsat-ilp": [
@@ -1123,6 +1173,18 @@
         {
             "script": "eqsat/multi_formula_ilp.cmd",
             "output": "eqsat/multi_formula.expect"
+        },
+        {
+            "script": "eqsat/nested_delay_ilp.cmd",
+            "output": "eqsat/nested_delay_ilp.expect"
+        },
+        {
+            "script": "eqsat/joint_ilp.cmd",
+            "output": "eqsat/joint_ilp.expect"
+        },
+        {
+            "script": "eqsat/greedy_fallback_ilp.cmd",
+            "output": "eqsat/greedy_fallback_ilp.expect"
         }
     ],
     "r2u2": [

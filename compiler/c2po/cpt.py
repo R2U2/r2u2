@@ -1951,6 +1951,26 @@ def rename(
 
     return new
 
+def repair_links(program: Program, context: Context) -> None:
+    """Recomputes the parents and propagation delays of the FT expressions in `program` from their
+    children. Does not recompute SCQ sizes."""
+    # Postorder visits children first, so a node's parents are cleared before any parent is added, and
+    # its children's delays are up to date
+    for expr in postorder(program.ft_spec_set, context):
+        expr.parents = set()
+        for child in expr.children:
+            child.parents.add(expr)
+
+        if isinstance(expr, Formula):
+            expr.wpd = expr.get_expr().wpd
+            expr.bpd = expr.get_expr().bpd
+        elif isinstance(expr, Operator) and expr.engine == types.R2U2Engine.TEMPORAL_LOGIC:
+            expr.wpd = max(child.wpd for child in expr.children)
+            expr.bpd = min(child.bpd for child in expr.children)
+            if isinstance(expr, TemporalOperator):
+                expr.wpd += expr.interval.ub
+                expr.bpd += expr.interval.lb
+
 def unroll_temporal_operators(expr: Expression, context: Context) -> Expression:
     """Unrolls the given expression `expr` using the given context `context`"""
     new = expr.deepcopy(context)
@@ -2394,7 +2414,8 @@ def is_desugared(program: Program, context: Context) -> bool:
     return True
 
 def has_valid_scq_sizes(program: Program, context: Context) -> bool:
-    """Returns True if the program is SCQ sized. All temporal logic and atomic expressions must have a valid SCQ size."""
+    """Returns True if the program is SCQ sized. All temporal logic and atomic expressions must have
+    a valid SCQ size."""
     return all(
         expr.scq_size >= 0
         for expr in program.postorder(context)
@@ -2440,17 +2461,17 @@ def get_atomic_exprs(start: Expression, context: Context) -> dict[int, Expressio
         if expr in context.atomic_id_map
     }
 
-
 def has_computed_atomics(program: Program, context: Context) -> bool:
-    """Returns True if the program contains computed atomics. Computed atomics should be present for all Atomics or, if the booleanizer is disabled, for all Signals.
-    If the booleanizer is enabled, every non-constant Booleanizer child of a TL expression must also be wrapped in an Atomic (otherwise this would be trivially true before atomics are computed)."""
+    """Returns True if the program contains computed atomics. Computed atomics should be present for 
+    all Atomics or, if the booleanizer is disabled, for all Signals.
+    If the booleanizer is enabled, every non-constant Booleanizer child of a TL expression must also 
+    be wrapped in an Atomic (otherwise this would be trivially true before atomics are computed)."""
     for expr in program.postorder(context):
         if isinstance(expr, Atomic) or (not context.enable_booleanizer and isinstance(expr, Signal)):
             if expr not in context.atomic_id_map:
                 return False
         elif context.enable_booleanizer and expr.engine == types.R2U2Engine.TEMPORAL_LOGIC:
-            # Check children rather than parents: `compute_atomics` does not remove the TL parents
-            # of the expressions it wraps
+            # Check children rather than parents, since other passes can leave stale parents
             if any(
                 child.engine == types.R2U2Engine.BOOLEANIZER
                 and not isinstance(child, (Atomic, Constant))
@@ -2458,7 +2479,6 @@ def has_computed_atomics(program: Program, context: Context) -> bool:
             ):
                 return False
     return True
-
 
 def is_pure_mltl(program: Program, context: Context) -> bool:
     """Returns True if the program is pure MLTL. This means that the program contains only signals, logical operators and temporal operators."""

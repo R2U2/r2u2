@@ -49,20 +49,30 @@ a0)` is `(G[0,8] a1)`, which has a wpd of 8. In its rewritten form, the sibling 
 **This optimization requires [egglog](https://github.com/egraphs-good/egglog) to be installed. See the requirements section of the README.**
 
 Equality saturation applies the formula rewrites above in a systematic way, resulting in a maximally
-reduced monitor encoding. The technique is described fully in [Chapter 4 of this
-thesis](https://cgjohannsen.com/docs/ms-thesis.pdf). It uses
-[egglog](https://github.com/egraphs-good/egglog) to compute the minimally-sized encoding of each
-formula with respect to a set of pre-defined rewrites.
+reduced monitor encoding. The technique is described fully in [the FMCAD 2026 paper](https://repositum.tuwien.at/handle/20.500.12708/230490). It uses
+[egglog](https://github.com/egraphs-good/egglog) to compute a small encoding of the specification with
+respect to a set of pre-defined rewrites.
+
+All future-time formulas are optimized together, for their total size. They share one e-graph, so a
+rewrite that makes one formula larger can still be chosen if it lets other formulas share more:
+
+- `optimize_eqsat --extraction-method ilp` minimizes the total size, counting shared sub-expressions
+  once. The result is optimal with respect to the rewrites, unless Gurobi times out. It also runs
+  greedy extraction, which Gurobi starts from and which is used if Gurobi finds nothing smaller. Use
+  `--no-greedy-start` to turn this off.
+- `greedy` extraction (the default) is faster but not optimal. It picks the cheapest encoding of each
+  sub-expression without considering what else is shared.
+
+In both cases C2PO keeps original formulas if the specification would otherwise grow. If optimizing all
+formulas together runs out of time or memory, each formula is optimized individually.
 
 The following CLI options control EQSat behavior:
 
 - `--eqsat-max-time` / `--eqsat-max-memory`: resource limits for egglog
 - `--egglog-path`: explicit path to the egglog binary
+- `--no-eqsat-multi-formula`: optimize each formula individually
 - `--eqsat-check-equiv`: check equivalence of EQSat results
 - `--eqsat-const-folding`, `--eqsat-associative`, `--eqsat-commutative`, `--eqsat-multi-arity`, `--eqsat-temporal`: enable or disable specific rewrite families (each also supports a `--no-...` form)
-
-This feature currently only runs on each formula individually. There are plans to extend this
-feature to this feature to the [entire formula set](https://github.com/R2U2/r2u2/issues/8).
 
 ## Extended Operators
 

@@ -6,7 +6,7 @@ import pathlib
 import shutil
 import tempfile
 from typing import cast, Any, Optional
-from c2po import cpt, log, util, types, stats, command
+from c2po import cpt, log, util, types, command
 
 PREAMBLE = f"""(set-info :source |SMT encoding for satisfiability checking of Mission-time Linear Temporal Logic (MLTL) formulas.
 Encoded by C2PO v{log.VERSION}, see https://github.com/R2U2/r2u2/tree/develop/compiler.|)"""
@@ -28,12 +28,25 @@ class SMTEncoding(enum.Enum):
     UNROLLED = "unrolled" # one constant per expression and time step
     BITVECTOR = "bitvector" # one bit-vector per expression with one bit per time step
 
-def find_smt_solver() -> Optional[str]:
-    """Finds the SMT solver in the PATH. Returns the path to the SMT solver if found, otherwise returns None."""
+def find_smt_solver(context: cpt.Context) -> Optional[str]:
+    """Returns the path to the SMT solver, or None if there is no usable one.
+
+    If a solver is set in `context` (a path, or a name to look up in the PATH), only that solver is
+    considered, Otherwise, the first known solver in the PATH is used."""
+    if context.smt_solver_path is not None:
+        smt_solver_path = shutil.which(context.smt_solver_path)
+        if smt_solver_path is None or not util.check_executable(smt_solver_path):
+            log.error(f"SMT solver '{context.smt_solver_path}' not found or not executable")
+            return None
+        return smt_solver_path
+
     for solver in ["z3", "cvc5", "yices-smt2", "mathsat", "bitwuzla"]:
         smt_solver_path = shutil.which(solver)
         if smt_solver_path is not None:
-            return smt_solver_path if util.check_executable(smt_solver_path) else None
+            if util.check_executable(smt_solver_path):
+                return smt_solver_path
+            break
+    log.error("could not find SMT solver")
     return None
 
 def run_smt_solver(
@@ -41,14 +54,14 @@ def run_smt_solver(
     encoding: SMTEncoding,
     max_time: int,
     max_memory: int,
-    stats: stats.Stats,
+    context: cpt.Context,
 ) -> SatResult:
-    """Runs the SMT solver on the given SMT-LIB2 encoding string and returns the result."""
+    """Runs the SMT solver on the given SMT-LIB2 encoding string and returns the result. Uses the
+    solver set in `context` if there is one, and records the result and time in `context.stats`."""
     log.debug(2, "running SMT solver.")
 
-    smt_solver_path = find_smt_solver()
+    smt_solver_path = find_smt_solver(context)
     if smt_solver_path is None:
-        log.error("could not find SMT solver")
         return SatResult.FAILURE
 
     # TODO: Add options to the command, will have to address list[str] type for command parser
@@ -68,10 +81,19 @@ def run_smt_solver(
         log.debug(2, f"running '{' '.join(command)}'")
 
         start_time = util.get_children_rusage_time()
+
+        def record(result: SatResult) -> SatResult:
+            """Records a finished solver call in the stats, including ones without an answer."""
+            context.stats.smt_solver_time += util.get_children_rusage_time() - start_time
+            context.stats.smt_num_calls += 1
+            context.stats.smt_solver_result = result.value
+            return result
+
         try:
             proc = subprocess.Popen(
                 command,
                 preexec_fn=util.set_max_memory_offset(max_memory),
+                stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
             )
@@ -83,10 +105,10 @@ def run_smt_solver(
             (stdout, stderr) = proc.communicate(timeout=max_time)
         except subprocess.TimeoutExpired:
             proc.kill()
+            proc.communicate() # reap the solver so that its time is counted
             log.warning(f"{smt_solver_path} timed out")
-            return SatResult.TIMEOUT
+            return record(SatResult.TIMEOUT)
     
-    end_time = util.get_children_rusage_time()
     stdout = stdout.decode() if stdout else ""
     stderr = stderr.decode() if stderr else ""
 
@@ -97,7 +119,7 @@ def run_smt_solver(
         #   returncode=101
         if "z3" in smt_solver_path and "(error \"out of memory\")" in stderr:
             log.warning(f"{smt_solver_path} ran out of memory")
-            return SatResult.MEMOUT
+            return record(SatResult.MEMOUT)
 
         # cvc5 memout: 
         #   stdout(error "std::bad_alloc")
@@ -105,7 +127,7 @@ def run_smt_solver(
         #   returncode=1
         if "cvc5" in smt_solver_path and "std::bad_alloc" in stdout or "std::bad_alloc" in stderr:
             log.warning(f"{smt_solver_path} ran out of memory")
-            return SatResult.MEMOUT
+            return record(SatResult.MEMOUT)
 
         # yices memout:
         #   stdout=
@@ -113,7 +135,7 @@ def run_smt_solver(
         #   returncode=16
         if "yices" in smt_solver_path and "Out of memory" in stderr:
             log.warning(f"{smt_solver_path} ran out of memory")
-            return SatResult.MEMOUT
+            return record(SatResult.MEMOUT)
 
         # mathsat memout
         #   stdout=
@@ -121,7 +143,7 @@ def run_smt_solver(
         #   returncode=6
         if "mathsat" in smt_solver_path and proc.returncode == -6:
             log.warning(f"{smt_solver_path} ran out of memory")
-            return SatResult.MEMOUT
+            return record(SatResult.MEMOUT)
 
         # bitwuzla memout
         #   stdout=
@@ -130,14 +152,14 @@ def run_smt_solver(
         #   returncode=-6
         if "bitwuzla" in smt_solver_path and "std::bad_alloc" in stderr:
             log.warning(f"{smt_solver_path} ran out of memory")
-            return SatResult.MEMOUT
+            return record(SatResult.MEMOUT)
         
         log.error(
             f"{smt_solver_path} failed with return code {proc.returncode}",
         )
         log.debug(2, "stdout:" + stdout[:-1])
         log.debug(2, "stderr:" + stderr[:-1])
-        return SatResult.FAILURE
+        return record(SatResult.FAILURE)
 
     if stdout.find("unsat") > -1:
         log.debug(2, "unsat")
@@ -149,11 +171,7 @@ def run_smt_solver(
         log.debug(2, "unknown")
         result = SatResult.UNKNOWN
 
-    stats.smt_solver_time += end_time - start_time
-    stats.smt_num_calls += 1
-    stats.smt_solver_result = result.value
-
-    return result
+    return record(result)
 
 def smt_symbol(name: str) -> str:
     """Returns `name` as an SMT-LIB symbol, quoting it if it is not a simple symbol (e.g., the
@@ -335,6 +353,15 @@ def to_bitvector_smtlib2(start: cpt.Expression, context: cpt.Context) -> Optiona
             for child in expr.children[2:]:
                 op = f"(bvor {op} {expr_map[child]})"
             smt_commands.append(f"({fun_signature.format(expr_id)} {op})")
+        elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_XOR):
+            op = f"(bvxor {expr_map[expr.children[0]]} {expr_map[expr.children[1]]})"
+            for child in expr.children[2:]:
+                op = f"(bvxor {op} {expr_map[child]})"
+            smt_commands.append(f"({fun_signature.format(expr_id)} {op})")
+        elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_IMPLIES):
+            smt_commands.append(
+                f"({fun_signature.format(expr_id)} (bvor (bvnot {expr_map[expr.children[0]]}) {expr_map[expr.children[1]]}))"
+            )
         elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_EQUIV):
             smt_commands.append(
                 f"({fun_signature.format(expr_id)} (bvxnor {expr_map[expr.children[0]]} {expr_map[expr.children[1]]}))"
@@ -614,6 +641,9 @@ def to_unrolled_smtlib2(start: cpt.Expression, context: cpt.Context) -> Optional
             elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_OR):
                 operands = " ".join([at(child, k) for child in expr.children])
                 smt_commands.append(f"(assert (= {at(expr, k)} (or {operands})))")
+            elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_XOR):
+                operands = " ".join([at(child, k) for child in expr.children])
+                smt_commands.append(f"(assert (= {at(expr, k)} (xor {operands})))")
             elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_IMPLIES):
                 smt_commands.append(
                     f"(assert (= {at(expr, k)} (=> {at(expr.children[0], k)} {at(expr.children[1], k)})))"
@@ -829,6 +859,9 @@ def to_quantified_smtlib2(
         elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_OR):
             operands = " ".join([f"({expr_map[child]} k len)" for child in expr.children])
             return f"({fun_signature} (or {operands}))"
+        elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_XOR):
+            operands = " ".join([f"({expr_map[child]} k len)" for child in expr.children])
+            return f"({fun_signature} (xor {operands}))"
         elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_IMPLIES):
             return f"({fun_signature} (=> ({expr_map[expr.children[0]]} k len) ({expr_map[expr.children[1]]} k len)))"
         elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_EQUIV):
@@ -966,8 +999,8 @@ def to_quantified_smtlib2(
                 cplen = "1"
             elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_NEGATE):
                 cplen = cplen_cache[expr.children[0]]
-            elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_AND) or cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_OR):
-                # AND/OR may have any number of operands (e.g., the conjunction of all specs in check_sat)
+            elif cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_AND) or cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_OR) or cpt.is_operator(expr, cpt.OperatorKind.LOGICAL_XOR):
+                # AND/OR/XOR may have any number of operands (e.g., the conjunction of all specs in check_sat)
                 cplen = cplen_cache[expr.children[0]]
                 for child in expr.children[1:]:
                     cplen = smt_max_expr(cplen, cplen_cache[child])
@@ -1256,7 +1289,7 @@ def check_sat(program: cpt.Program, context: cpt.Context, options: dict[str, Any
             encoding,
             options["smt_max_time"],
             options["smt_max_memory"],
-            context.stats,
+            context,
         )
         status = status and check_sat_result(result)
         spec_str_reference = cpt.get_spec_str_reference(spec)
@@ -1287,7 +1320,7 @@ def check_sat(program: cpt.Program, context: cpt.Context, options: dict[str, Any
         encoding,
         options["smt_max_time"],
         options["smt_max_memory"],
-        context.stats,
+        context,
     )
     status = status and check_sat_result(result)
 
@@ -1492,7 +1525,7 @@ def check_equiv(program: cpt.Program, context: cpt.Context, options: dict[str, A
             encoding,
             options["smt_max_time"],
             options["smt_max_memory"],
-            context.stats,
+            context,
         )
         status = status and check_sat_result(result)
         spec_str_reference = f"{cpt.get_spec_str_reference(spec1)} = {cpt.get_spec_str_reference(spec2)}"

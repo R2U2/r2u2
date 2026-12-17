@@ -18,7 +18,7 @@ template = """#!/bin/bash
 # LOAD MODULES, INSERT CODE, AND RUN YOUR PROGRAMS HERE
 module load apptainer
 cd /work/kyrozier/cgjohann/mltlsat
-apptainer run container.sif {} {} {} {} {}
+apptainer run container.sif {} {} {} {}
 """
 
 benchmarks = [
@@ -37,44 +37,27 @@ benchmarks = [
 configurations = [
     {
         "solver": "z3",
-        "encoding": "uflia",
+        "encoding": "quantified",
     },
     {
         "solver": "z3",
-        "encoding": "qf_bv",
-    },
-    {
-        "solver": "z3",
-        "encoding": "qf_bv_incr",
+        "encoding": "bitvector",
     },
     {
         "solver": "cvc5",
-        "encoding": "uflia",
-        "options": ["--fmf-bound", "--finite-model-find"],
+        "encoding": "quantified",
     },
     {
         "solver": "cvc5",
-        "encoding": "qf_bv",
-    },
-    {
-        "solver": "cvc5",
-        "encoding": "qf_bv_incr",
+        "encoding": "bitvector",
     },
     {
         "solver": "bitwuzla",
-        "encoding": "qf_bv",
+        "encoding": "bitvector",
     },
     {
-        "solver": "bitwuzla",
-        "encoding": "qf_bv_incr",
-    },
-    {
-        "solver": "yices",
-        "encoding": "qf_bv",
-    },
-    {
-        "solver": "yices",
-        "encoding": "qf_bv_incr",
+        "solver": "yices-smt2",
+        "encoding": "bitvector",
     },
 ]
 
@@ -82,13 +65,6 @@ os.makedirs("slurm", exist_ok=True)
 
 for config in configurations:
     for benchmark in benchmarks:
-        if (
-            (config["encoding"] == "qf_bv_incr"
-            or config["encoding"] == "qf_bv_incr")
-            and (benchmark == "random-10" or benchmark == "random-100")
-        ):
-            continue
-
         experiment_name = f"{config['solver']}.{config['encoding']}.{benchmark}"
         with open(f"slurm/{experiment_name}.slurm", "w") as f:
             content = template.format(
@@ -100,8 +76,5 @@ for config in configurations:
                 NPROCS,
                 config["encoding"],
                 config["solver"],
-                " ".join(
-                    [f'--smt-option="{opt}"' for opt in config.get("options", [])]
-                ) if "options" in config else "",
             )
             f.write(content)

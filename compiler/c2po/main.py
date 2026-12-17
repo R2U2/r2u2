@@ -274,6 +274,7 @@ def cli(
     enable_eqsat_commutative: bool,
     enable_eqsat_multi_arity: bool,
     enable_eqsat_temporal: bool,
+    enable_eqsat_multi_formula: bool,
     eqsat_max_time: int,
     eqsat_max_memory: int,
     num_gurobi_threads: int,
@@ -294,6 +295,8 @@ def cli(
         script_lines.append(f"set_mission_time {mission_time}")
     if debug:
         script_lines.append("set_debug")
+    if smt_solver_path:
+        script_lines.append(f"set_smt_solver_path {shlex.quote(smt_solver_path)}")
 
     spec_path = pathlib.Path(spec_filename)
     if spec_path.suffix == ".c2po":
@@ -330,8 +333,8 @@ def cli(
                   f"--{'no-' if not enable_eqsat_commutative else ''}commutative " \
                   f"--{'no-' if not enable_eqsat_multi_arity else ''}multi-arity " \
                   f"--{'no-' if not enable_eqsat_temporal else ''}temporal " \
-                  f"{f'--egglog-bin {egglog_path}' if egglog_path else ''} " \
-                  f"{f'--smt-solver-path {smt_solver_path}' if smt_solver_path else ''}"
+                  f"--{'no-' if not enable_eqsat_multi_formula else ''}multi-formula " \
+                  f"{f'--egglog-bin {egglog_path}' if egglog_path else ''}"
         script_lines.append(cmd)
     elif enable_rewrite:
         script_lines.append(
@@ -425,6 +428,7 @@ def main_rs(
         enable_eqsat_commutative=False,
         enable_eqsat_multi_arity=False,
         enable_eqsat_temporal=False,
+        enable_eqsat_multi_formula=False,
         eqsat_max_time=5,
         eqsat_max_memory=0,
         num_gurobi_threads=0,
